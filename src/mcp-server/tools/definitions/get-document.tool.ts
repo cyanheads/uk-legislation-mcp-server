@@ -18,6 +18,7 @@ import {
   isCalendarDate,
   normalizeProvision,
   parseItemInput,
+  splitProvisionExtent,
 } from '@/services/legislation/provision-path.js';
 import { attributionLines, blockquote, inline, renderEffect, uri } from './_markdown.js';
 import {
@@ -37,15 +38,15 @@ const MAX_OUTLINE_INDENT = 6;
 export const getDocumentTool = tool('uklaw_get_document', {
   title: 'Read UK legislation text',
   description:
-    'Read one item or one provision of UK legislation from legislation.gov.uk — as it stands now (revised), as enacted/made, or as it stood on a date — in Markdown, with its editorial status, annotations (the applied amendment history), the unapplied effects touching it, the versions available, the item’s made, laid and coming-into-force dates, links to its explanatory notes or memorandum and other associated documents, and attribution. Provision-level reads are the main path; an item-level read returns the whole text only for small items and otherwise an outline of provision paths to read next. With match_text (item level), returns the provisions whose text matches. Revised text is an editorial consolidation that can lag: read editorial.caveat and unapplied_effects before relying on it, and use uklaw_get_amendments for every recorded effect on an item, applied or not.',
+    'Read one item or one provision of UK legislation from legislation.gov.uk — as it stands now (revised), as enacted/made, or as it stood on a date — in Markdown, with its editorial status, annotations (the applied amendment history), the unapplied effects touching it, the versions available, the item’s made, laid and coming-into-force dates, links to its explanatory notes or memorandum and other associated documents, and attribution. Provision-level reads are the main path; an item-level read returns the whole text only for small items and otherwise an outline of provision paths to read next. A provision too large to return whole comes back as an outline of its child provisions, or, with none to list, in chunks; text_offset reads any provision’s whole text in chunks. With match_text (item level), returns the provisions whose text matches. Revised text is an editorial consolidation that can lag: read editorial.caveat and unapplied_effects before relying on it, and use uklaw_get_amendments for every recorded effect on an item, applied or not.',
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
   auth: ['tool:uklaw_get_document:read'],
   input: z.object({
     item: FullItemInput.describe(
-      'Item path {type}/{year}/{number} — ukpga/2018/12, uksi/2019/419, eur/2016/679, ukpga/Eliz2/3-4/19 — or any legislation.gov.uk URI (a URI carrying a provision, version, or /welsh is split into those parts; a version or /welsh in the URI applies unless the version or language input is set). Get it from uklaw_lookup_citation or uklaw_search_legislation. A path legislation.gov.uk serves at another path — a pre-1963 Act by calendar year (ukpga/1925/20 is ukpga/Geo5/15-16/20), a Welsh SI as uksi — is read there, and item.path reports the served path, with a notice.',
+      'Item path {type}/{year}/{number} — ukpga/2018/12, uksi/2019/419, eur/2016/679, ukpga/Eliz2/3-4/19 — or any legislation.gov.uk URI (a URI carrying a provision, extent, version, or /welsh is split into those parts; a version or /welsh in the URI applies unless the version or language input is set). An extent segment after the provision (…/schedule/7/paragraph/15/ni, /england+wales) reads the text for that extent of a provision held as separate per-extent texts; an item-level read ignores it. Get it from uklaw_lookup_citation or uklaw_search_legislation. A path legislation.gov.uk serves at another path — a pre-1963 Act by calendar year (ukpga/1925/20 is ukpga/Geo5/15-16/20), a Welsh SI as uksi — is read there, and item.path reports the served path, with a notice.',
     ),
     provision: blankAsUnset(ProvisionInput.optional()).describe(
-      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. Omit to read the item; an item-level outline lists the paths.',
+      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
     ),
     version: blankAsUnset(
       z
@@ -70,8 +71,11 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .min(0)
       .default(0)
       .describe(
-        'Where a returned outline starts: 0 lists entries 1–100, 100 the next 100. Applies only when kind is outline (ignored when text is returned); a notice names the next offset while entries remain.',
+        'Where a returned outline starts: 0 lists entries 1–100, 100 the next 100. Applies only when kind is outline (ignored when text is returned, as with text_offset); a notice names the next offset while entries remain.',
       ),
+    text_offset: blankAsUnset(z.number().int().min(0).optional()).describe(
+      'Provision level only (ignored without provision): read the provision’s text in chunks of at most 40,000 characters, starting at this character position in its text. Only a chunk start is accepted: 0, then each next text_offset the notice names; the notice of every chunk lists them all. A provision that would come back as an outline returns its whole text this way instead, text outside its child provisions included. Omitted, a provision over 40,000 characters with no smaller child provisions returns its first chunk.',
+    ),
   }),
   output: z.object({
     kind: z
@@ -249,7 +253,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .string()
       .optional()
       .describe(
-        'The text as Markdown, present when kind is full; amendments are wrapped as [F1 …] keyed to annotations. A provision with no smaller child provisions that renders over 40,000 characters, counting its annotations, is cut to 40,000, and a notice gives its full size and the links to the full text.',
+        'The text as Markdown, present when kind is full; amendments are wrapped as [F1 …] keyed to annotations, footnotes as [^1] with their definitions after the body. A provision with no smaller child provisions that renders over 40,000 characters, counting its annotations, and any provision read with text_offset, comes back one chunk of at most 40,000 at a time; the notice gives the chunk’s span, the next text_offset and every chunk start. A chunk that starts inside a table opens with the table’s header rows, and each chunk carries the footnote definitions its text references; neither counts toward the offsets.',
       ),
     annotations: z
       .array(
@@ -281,7 +285,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       )
       .optional()
       .describe(
-        'Annotations referenced by the text, present when kind is full — the applied amendment history of the version served. When the text is cut, only those the kept text references.',
+        'Annotations referenced by the text, present when kind is full — the applied amendment history of the version served. When the text is a chunk, only those the chunk references.',
       ),
     unapplied_effects: z
       .array(EffectRecordSchema)
@@ -324,7 +328,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .string()
       .optional()
       .describe(
-        'How to read a provision from the outline, naming one to start with; past the outline’s end, its entry count.',
+        'How to read a provision from the outline, naming one to start with (past the outline’s end, its entry count), and, on an oversized provision’s outline, the text_offset that reads its whole text in chunks instead.',
       ),
     associated_documents: z
       .array(
@@ -384,7 +388,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .string()
       .optional()
       .describe(
-        'Notices: the path an item input is served at, Welsh fallback, original text served for a dated read, a later version served for a date before the earliest revised version, an omitted provision window, the unapplied effects an item outline or an outlined provision leaves out, unapplied effects on enclosing or contained provisions that could not be checked, how many effects of a multi-page unapplied changes feed were checked, truncated lists, an outline window with the outline_offset that continues it, an oversized provision with no smaller child provisions returned whole or cut (its full size, and the links to the full text), and how to continue.',
+        'Notices: the path an item or provision input is served at, the separate per-extent texts a provision holds (the one returned and the item URI that reads each other one), Welsh fallback, original text served for a dated read, a later version served for a date before the earliest revised version, an item.made_date outside the year in the item path, an omitted provision window, the unapplied effects an item outline or an outlined provision leaves out, unapplied effects on enclosing or contained provisions that could not be checked, how many effects of a multi-page unapplied changes feed were checked, truncated lists, an outline window with the outline_offset that continues it, an oversized provision returned whole or in chunks (its full size; for a chunk, its span, the next text_offset, every chunk start, and that the offsets hold while version.applied and editorial.modified are unchanged), how to continue, and last, any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
       ),
   },
   errors: [
@@ -420,6 +424,14 @@ export const getDocumentTool = tool('uklaw_get_document', {
         'Pass one of the item paths the error names as item; data.candidates gives the title of each.',
     },
     {
+      reason: 'invalid_text_offset',
+      code: JsonRpcErrorCode.ValidationError,
+      severity: 'notice',
+      when: 'text_offset is not where a chunk of the provision’s text starts, or is past the end of the text.',
+      recovery:
+        'Call again with text_offset 0, or with one of the chunk starts the error message lists; each chunk’s notice names the next. Start again at text_offset 0 when a chunk already read reports another version.applied or editorial.modified than the message names.',
+    },
+    {
       reason: 'match_text_needs_item_level',
       code: JsonRpcErrorCode.ValidationError,
       severity: 'notice',
@@ -439,9 +451,9 @@ export const getDocumentTool = tool('uklaw_get_document', {
       reason: 'provision_not_found',
       code: JsonRpcErrorCode.NotFound,
       severity: 'notice',
-      when: 'The item exists but has no document at that provision path and version.',
+      when: 'The item exists but has no document at that provision path, extent and version.',
       recovery:
-        "Call uklaw_get_document without provision to list this item's provision paths; if the provision was inserted later, use version current or a later date.",
+        "Call uklaw_get_document without provision to list this item's provision paths; if the provision was inserted later, use version current or a later date; for an extent the provision has no separate text for, read it without the extent segment.",
     },
     {
       reason: 'version_not_found',
@@ -478,6 +490,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       );
     }
     let provision = parsed.provision;
+    let extent = parsed.extent;
     if (input.provision !== undefined) {
       const normalized = normalizeProvision(input.provision);
       if (!normalized) {
@@ -486,13 +499,16 @@ export const getDocumentTool = tool('uklaw_get_document', {
           `"${input.provision}" is not a provision path or citation shorthand.`,
         );
       }
-      if (provision && provision !== normalized) {
+      /** A trailing extent member names one of the provision's per-extent texts (Design Decision 93). */
+      const own = splitProvisionExtent(normalized);
+      if (provision && provision !== own.provision) {
         throw ctx.fail(
           'invalid_provision',
-          `item carries provision ${provision} but provision is ${normalized}; pass one of them.`,
+          `item carries provision ${provision} but provision is ${own.provision}; pass one of them.`,
         );
       }
-      provision = normalized;
+      provision = own.provision;
+      extent = own.extent ?? extent;
     }
     const version = input.version ?? parsed.version ?? 'current';
     if (version === 'prospective' || (DATE_PATTERN.test(version) && !isCalendarDate(version))) {
@@ -512,41 +528,68 @@ export const getDocumentTool = tool('uklaw_get_document', {
     const outcome = await getLegislationService().getDocument(
       {
         item: parsed.item,
-        ...(provision ? { provision } : {}),
+        /** An item-level read ignores the extent: the table of contents is the same for every extent. */
+        ...(provision ? { provision, ...(extent ? { extent } : {}) } : {}),
         version,
         language,
         ...(input.match_text !== undefined ? { matchText: input.match_text } : {}),
         outlineOffset: input.outline_offset,
+        ...(input.text_offset !== undefined ? { textOffset: input.text_offset } : {}),
       },
       ctx,
     );
 
+    /** A refusal built from an expired cached copy names it (Design Decision 38). */
+    const stale = outcome.kind !== 'found' && outcome.stale ? ` ${outcome.stale}` : '';
     if (outcome.kind === 'ambiguous') {
       const listed = outcome.candidates.map((c) => `${c.item} (${c.title})`).join(', ');
       throw ctx.fail(
         'ambiguous_item',
-        `legislation.gov.uk holds more than one item at ${parsed.item.path}${listed ? `: ${listed}` : ''}.`,
+        `legislation.gov.uk holds more than one item at ${parsed.item.path}${listed ? `: ${listed}` : ''}.${stale}`,
         { candidates: outcome.candidates },
+      );
+    }
+    if (outcome.kind === 'invalid_text_offset') {
+      const why =
+        outcome.offset >= outcome.length && outcome.offset > 0
+          ? `is past the end of the text of ${provision}, which runs to ${outcome.length} characters`
+          : `is not where a chunk of the text of ${provision} starts`;
+      /** The starts hold for one version of the text, so the message names it: a walker restarts when a chunk it holds names another. */
+      const at = `version.applied ${outcome.applied}${outcome.modified ? ` and editorial.modified ${outcome.modified}` : ''}`;
+      throw ctx.fail(
+        'invalid_text_offset',
+        `text_offset ${outcome.offset} ${why}; the chunks start at text_offset ${outcome.starts.join(', ')} for the text at ${at}. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.${stale}`,
       );
     }
     if (outcome.kind === 'not_found') {
       const where = `${parsed.item.path}${provision ? `/${provision}` : ''} at version ${version}`;
+      if (outcome.which === 'provision' && provision && extent) {
+        throw ctx.fail(
+          'provision_not_found',
+          `${parsed.item.path} exists but has no document at ${provision} for extent ${extent} (version ${version}).${stale}`,
+          {
+            recovery: {
+              hint: `Call uklaw_get_document again without the extent segment ${extent} to read the text legislation.gov.uk holds for ${provision} at this version; provision.extent then reports where it extends.`,
+            },
+          },
+        );
+      }
       if (outcome.which === 'provision') {
         throw ctx.fail(
           'provision_not_found',
-          `${parsed.item.path} exists but has no document at ${provision} (version ${version}).`,
+          `${parsed.item.path} exists but has no document at ${provision} (version ${version}).${stale}`,
         );
       }
       if (outcome.which === 'version') {
         throw ctx.fail(
           'version_not_found',
-          `${parsed.item.path} exists but has no version at ${version}.`,
+          `${parsed.item.path} exists but has no version at ${version}.${stale}`,
         );
       }
       if (!outcome.checkRan) {
         throw ctx.fail(
           'document_not_found',
-          `legislation.gov.uk has no document at ${where}; whether the item itself exists could not be checked in time.`,
+          `legislation.gov.uk has no document at ${where}; whether the item itself exists could not be checked in time.${stale}`,
           {
             recovery: {
               hint: `Resolve the item with uklaw_lookup_citation or uklaw_search_legislation; if the item resolves, call uklaw_get_document without provision (or with version current) to list what exists.`,
@@ -556,7 +599,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       }
       throw ctx.fail(
         'document_not_found',
-        `legislation.gov.uk has no item at ${parsed.item.path}.`,
+        `legislation.gov.uk has no item at ${parsed.item.path}.${stale}`,
       );
     }
 

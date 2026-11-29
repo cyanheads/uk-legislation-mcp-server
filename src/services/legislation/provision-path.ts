@@ -7,7 +7,13 @@
  * @module services/legislation/provision-path
  */
 
-import { PROVISION_KEYWORDS, STANDALONE_PROVISIONS, typeByCode } from './reference-data.js';
+import {
+  EU_TYPE_CODES,
+  EXTENTS,
+  PROVISION_KEYWORDS,
+  STANDALONE_PROVISIONS,
+  typeByCode,
+} from './reference-data.js';
 import type { ItemPath, ParsedItemInput } from './types.js';
 
 /** `YYYY-MM-DD` shape. */
@@ -23,9 +29,21 @@ export function isCalendarDate(value: string): boolean {
 
 const VERSION_KEYWORDS = new Set(['enacted', 'made', 'adopted', 'created']);
 const EXTENT_SEGMENT = /^=?(england|wales|scotland|ni)(\+(england|wales|scotland|ni))*$/i;
+
+/**
+ * An extent segment as legislation.gov.uk serves it: lowercase (it 404s `NI`),
+ * no leading `=` (ignored on documents), each member once, in the order
+ * england, wales, scotland, ni that its `dc:identifier` echoes.
+ */
+function normalizeExtent(segment: string): string {
+  const members = new Set(segment.toLowerCase().replace(/^=/, '').split('+'));
+  return EXTENTS.filter((m) => members.has(m)).join('+');
+}
+
 const DATA_SUFFIX = /^data\.[a-z]+$/i;
 const CALENDAR_YEAR = /^\d{4}$/;
-const MONARCH = /^[A-Z][A-Za-z]*\d*$/;
+/** A monarch (`Geo5`), or the two a demise of the Crown split one session between (`Edw8and1Geo6`). */
+const MONARCH = /^[A-Z][A-Za-z]*\d*(?:and\d+[A-Z][A-Za-z]*\d*)?$/;
 const SESSION = /^\d[\dA-Za-z-]*$/;
 const NUMBER = /^(\d+|[ivxlcdm]+)$/;
 const VALUE = /^[0-9A-Za-z][0-9A-Za-z.-]*$/;
@@ -40,6 +58,34 @@ function pathSegments(raw: string): string[] | undefined {
   const segments = value.split('/').filter((s) => s.length > 0);
   if (segments[0]?.toLowerCase() === 'id') segments.shift();
   return segments;
+}
+
+/**
+ * Reads the year (a calendar year, or `{monarch}/{session}` for a regnal one)
+ * and number that follow an item path's type, and where the segments below
+ * them start.
+ */
+function readItemPrefix(segments: string[]): {
+  index: number;
+  number: string | undefined;
+  regnal: boolean;
+  year: string | undefined;
+} {
+  let index = 1;
+  let year: string | undefined;
+  let regnal = false;
+  const first = segments[1];
+  if (first !== undefined && CALENDAR_YEAR.test(first)) {
+    year = first;
+    index = 2;
+  } else if (first !== undefined && MONARCH.test(first) && SESSION.test(segments[2] ?? '')) {
+    year = `${first}/${segments[2]}`;
+    regnal = true;
+    index = 3;
+  }
+  const candidate = segments[index];
+  const number = year && candidate !== undefined && NUMBER.test(candidate) ? candidate : undefined;
+  return { year, number, regnal, index: number === undefined ? index : index + 1 };
 }
 
 /**
@@ -59,26 +105,7 @@ export function parseItemInput(
   const type = segments[0]?.toLowerCase() ?? '';
   if (!typeByCode(type)) return;
 
-  let index = 1;
-  let year: string | undefined;
-  let regnal = false;
-  const first = segments[1];
-  if (first !== undefined && CALENDAR_YEAR.test(first)) {
-    year = first;
-    index = 2;
-  } else if (first !== undefined && MONARCH.test(first) && SESSION.test(segments[2] ?? '')) {
-    year = `${first}/${segments[2]}`;
-    regnal = true;
-    index = 3;
-  }
-
-  let number: string | undefined;
-  const candidate = segments[index];
-  if (year && candidate !== undefined && NUMBER.test(candidate)) {
-    number = candidate;
-    index += 1;
-  }
-
+  const { year, number, regnal, index } = readItemPrefix(segments);
   const full = Boolean(year && number);
   if (!full) {
     if (!allowPartial || index < segments.length) return;
@@ -87,13 +114,15 @@ export function parseItemInput(
 
   let version: string | undefined;
   let language: 'cy' | undefined;
+  /** Kept out of the provision path, which outlines and effects match by `IdURI` (Design Decision 93). */
+  let extent: string | undefined;
   const provisionSegments: string[] = [];
   for (const segment of segments.slice(index)) {
     const lower = segment.toLowerCase();
     if (lower === 'welsh') language = 'cy';
     else if (VERSION_KEYWORDS.has(lower) || lower === 'prospective') version = lower;
     else if (DATE_SHAPE.test(segment)) version = segment;
-    else if (EXTENT_SEGMENT.test(segment)) continue;
+    else if (EXTENT_SEGMENT.test(segment)) extent = normalizeExtent(segment);
     else provisionSegments.push(segment);
   }
 
@@ -114,8 +143,45 @@ export function parseItemInput(
   return {
     item,
     ...(provision ? { provision } : {}),
+    ...(extent ? { extent } : {}),
     ...(version ? { version } : {}),
     ...(language ? { language } : {}),
+  };
+}
+
+/** The sentence every disclosure of a made date outside its item path's year closes with. */
+export const OFF_YEAR_CAVEAT =
+  'legislation.gov.uk records some made and enacted dates in the wrong year, in documents as well as listings.';
+
+/**
+ * The year in a calendar-year item path when `madeDate`, a calendar date,
+ * falls in another year; undefined otherwise. legislation.gov.uk records some
+ * made and enacted dates in the wrong year. A regnal path names a session, not
+ * a year, and EU-origin legislation is numbered by its Official Journal year,
+ * which can follow the year it was adopted, so neither is checked.
+ */
+export function offYearMadeDate(path: string, madeDate: string | undefined): string | undefined {
+  if (!madeDate || !isCalendarDate(madeDate)) return;
+  const item = parseItemInput(path)?.item;
+  if (!item?.full || item.regnal || !item.year || EU_TYPE_CODES.has(item.type)) return;
+  return madeDate.slice(0, 4) === item.year ? undefined : item.year;
+}
+
+/**
+ * Splits a legislation path (`ukpga/1925/20/section/84`, `wsi/2020/1609/…`,
+ * `ukpga/Geo6and1Eliz2/15-16/52/…`) at its own full item prefix: the item, and
+ * the segments below it as written, unvalidated. Undefined when the path does
+ * not open with a full item path.
+ */
+export function splitItemPath(path: string): { item: ItemPath; rest: string[] } | undefined {
+  const segments = path.split('/');
+  const type = segments[0]?.toLowerCase() ?? '';
+  if (!typeByCode(type)) return;
+  const { year, number, regnal, index } = readItemPrefix(segments);
+  if (!year || number === undefined) return;
+  return {
+    item: { path: `${type}/${year}/${number}`, type, year, number, full: true, regnal },
+    rest: segments.slice(index),
   };
 }
 
@@ -228,6 +294,19 @@ export function normalizeProvision(raw: string): string | undefined {
   const single = value.toLowerCase();
   if (STANDALONE_PROVISIONS.has(single)) return single;
   return parseShorthand(value);
+}
+
+/**
+ * Splits a trailing extent member off a normalized provision path
+ * (`schedule/7/paragraph/15/ni`), as `parseItemInput` does for a URI: no
+ * provision level is named `england`, `wales`, `scotland` or `ni`, so the
+ * segment can only be an extent.
+ */
+export function splitProvisionExtent(path: string): { extent?: string; provision: string } {
+  const at = path.lastIndexOf('/');
+  const last = path.slice(at + 1);
+  if (at === -1 || !EXTENT_SEGMENT.test(last)) return { provision: path };
+  return { provision: path.slice(0, at), extent: normalizeExtent(last) };
 }
 
 /**

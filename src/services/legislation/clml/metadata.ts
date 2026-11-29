@@ -83,6 +83,8 @@ export interface DocumentMetadata {
   notesUri?: string;
   number?: string;
   numberOfProvisions?: number;
+  /** `dct:hasPart` hrefs in document order: a provision with separate per-extent texts links one per extent. */
+  parts: string[];
   /** The item's own PDF in the language served, else the first listed. */
   pdfUri?: string;
   publishers: string[];
@@ -101,6 +103,7 @@ export interface DocumentMetadata {
 }
 
 const HAS_VERSION = 'http://purl.org/dc/terms/hasVersion';
+const HAS_PART = 'http://purl.org/dc/terms/hasPart';
 /**
  * Rels of the explanatory notes (Acts), explanatory memorandum (UK and NI
  * instruments, drafts) and policy note (Scottish instruments) pages, matched
@@ -253,6 +256,10 @@ export function readMetadata(root: XmlElement): DocumentMetadata {
     versions: links
       .filter((l) => attr(l, 'rel') === HAS_VERSION)
       .map((l) => attr(l, 'title') ?? '')
+      .filter(Boolean),
+    parts: links
+      .filter((l) => attr(l, 'rel') === HAS_PART)
+      .map((l) => attr(l, 'href') ?? '')
       .filter(Boolean),
     associatedDocuments: associatedDocuments(metadata),
     unappliedEffects: findDescendants(typed ?? root, (el) => el.name === 'ukm:UnappliedEffect').map(

@@ -42,6 +42,7 @@ describe('readMetadata', () => {
         '2026-02-05',
         '2026-06-19',
       ],
+      parts: [],
       year: 2018,
       numberOfProvisions: 1182,
       identifier: 'http://www.legislation.gov.uk/ukpga/2018/12/section/45',
@@ -75,6 +76,14 @@ describe('readMetadata', () => {
       ],
     });
     expect(unappliedEffects).toHaveLength(7);
+  });
+
+  it('reads the dct:hasPart link of each per-extent text of a provision', () => {
+    expect(read('uksi-2013-2033-schedule-7-paragraph-15.xml').parts).toEqual([
+      'http://www.legislation.gov.uk/uksi/2013/2033/schedule/7/paragraph/15/england+wales+scotland',
+      'http://www.legislation.gov.uk/uksi/2013/2033/schedule/7/paragraph/15/ni',
+    ]);
+    expect(read('uksi-2013-2033-schedule-7-paragraph-15-ni.xml').parts).toEqual([]);
   });
 
   it('reads the as-enacted status per document, not from the type', () => {
@@ -146,6 +155,7 @@ describe('readMetadata', () => {
       title: '',
       publishers: [],
       versions: [],
+      parts: [],
       associatedDocuments: [],
       unappliedEffects: [],
     });

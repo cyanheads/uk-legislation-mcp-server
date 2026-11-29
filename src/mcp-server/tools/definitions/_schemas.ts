@@ -8,7 +8,13 @@
  */
 
 import { type Context, z } from '@cyanheads/mcp-ts-core';
-import { ATTR_MCP_TOOL_NAME, createCounter } from '@cyanheads/mcp-ts-core/utils';
+import {
+  ATTR_MCP_TOOL_NAME,
+  createCounter,
+  logger,
+  requestContextService,
+} from '@cyanheads/mcp-ts-core/utils';
+import { normalizeProvision } from '@/services/legislation/provision-path.js';
 
 /**
  * Treats a blank or whitespace-only string as unset before validation runs.
@@ -76,11 +82,61 @@ export const ItemInput = z
     'Pass an item path such as ukpga/2018/12, a type and year such as uksi/2026, a type such as uksi, or a legislation.gov.uk URI — one token, no spaces. For a title or citation such as "Data Protection Act 2018", call uklaw_lookup_citation first and pass the item it returns.',
   );
 
-/** A provision path or citation shorthand. */
+/** Longest provision input, trimmed. */
+const PROVISION_MAX_CHARS = 200;
+
+/**
+ * Comma shorthand rewriting, on until `setup()` reads
+ * `UK_LEGISLATION_PROVISION_COMMAS`: the definitions build their schemas at
+ * import, before `.env` loads under Node, so the switch is set, never read here.
+ */
+let provisionCommas = true;
+
+/** Set once from `setup()`: false rejects comma shorthand at the pattern, as before it was rewritten. */
+export function setProvisionCommas(on: boolean): void {
+  provisionCommas = on;
+}
+
+const commasRewritten = createCounter(
+  'uklaw.provision.commas_rewritten',
+  'Provision inputs whose comma-separated shorthand was rewritten to its path before validation',
+  '{rewrites}',
+);
+
+/**
+ * Rewrites comma shorthand (`Sch. 2, para. 3`) to the path `normalizeProvision`
+ * reads from it, so it passes the advertised pattern, which has no comma
+ * (Design Decision 91). A value the normalizer cannot read, or one over the
+ * length cap, is returned unchanged and fails as before. Runs inside the
+ * schema, which has no request context, so the log line carries a fresh
+ * request id, and each parse that rewrites logs and counts once.
+ */
+function rewriteCommas(value: string): string {
+  if (!provisionCommas || !value.includes(',') || value.length > PROVISION_MAX_CHARS) return value;
+  const path = normalizeProvision(value);
+  if (!path) return value;
+  logger.info(
+    'provision comma shorthand rewritten',
+    requestContextService.createRequestContext({
+      operation: 'ProvisionInput',
+      additionalContext: { from: value, to: path },
+    }),
+  );
+  commasRewritten.add(1);
+  return path;
+}
+
+/**
+ * A provision path or citation shorthand. The comma rewrite is an `overwrite`
+ * check between the length check, which measures the trimmed value sent, and
+ * the pattern check, so `inputSchema` stays as it was and nothing wraps the
+ * string schema.
+ */
 export const ProvisionInput = z
   .string()
   .trim()
-  .max(200)
+  .max(PROVISION_MAX_CHARS)
+  .overwrite(rewriteCommas)
   .regex(
     PROVISION_PATTERN,
     'Pass a provision path such as section/45/2/f or schedule/2/paragraph/3, or shorthand such as s. 45(2)(f) or Sch. 2 para. 3; uklaw_list_reference topic provision_paths lists the forms.',
@@ -160,11 +216,12 @@ export function clampLimit(
 }
 
 /**
- * A branch's notice with the clamp sentence in front of it. `ctx.enrich.notice()`
+ * A branch's notice with the clamp sentence in front of it and the call's
+ * expired-cache disclosure, when it has one, after it. `ctx.enrich.notice()`
  * and `truncated()` guidance are last-wins, so a call sends one composed string.
  */
-export function withClamp(served: ServedLimit, notice: string): string {
-  return served.clamp ? `${served.clamp} ${notice}` : notice;
+export function withClamp(served: ServedLimit, notice: string, disclosure?: string): string {
+  return [served.clamp, notice, disclosure].filter(Boolean).join(' ');
 }
 
 /** An opaque continuation cursor from a previous `next_cursor`. */

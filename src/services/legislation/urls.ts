@@ -60,6 +60,8 @@ export function numberLookupUrl(type: string, year: string | number, number: str
 
 /** Document location pieces. */
 export interface DocumentUrlInput {
+  /** Normalized extent segment (`ni`, `england+wales`), selecting one of a provision's separate per-extent texts. */
+  extent?: string;
   item: string;
   provision?: string;
   /** Version path segment (a date or an enacted keyword); absent for current. */
@@ -67,14 +69,20 @@ export interface DocumentUrlInput {
   welsh?: boolean;
 }
 
-/** `/{item}[/{provision}][/{version}][/welsh]/data.xml` */
+/** `/{item}[/{provision}][/{extent}][/{version}][/welsh]/data.xml` */
 export function documentUrl(input: DocumentUrlInput): string {
   return `${documentPath(input)}/data.xml`;
 }
 
-/** `/{item}[/{provision}][/{version}][/welsh]` — the web page for a document. */
+/** `/{item}[/{provision}][/{extent}][/{version}][/welsh]` — the web page for a document. */
 export function documentPath(input: DocumentUrlInput): string {
-  const segments = [input.item, input.provision, input.version, input.welsh ? 'welsh' : undefined];
+  const segments = [
+    input.item,
+    input.provision,
+    input.extent,
+    input.version,
+    input.welsh ? 'welsh' : undefined,
+  ];
   return `/${segments.filter(Boolean).join('/')}`;
 }
 

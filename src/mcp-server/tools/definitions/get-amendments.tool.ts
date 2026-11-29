@@ -13,7 +13,11 @@ import {
   getLegislationService,
   SCAN_PAGE_SIZE,
 } from '@/services/legislation/legislation-service.js';
-import { normalizeProvision, parseItemInput } from '@/services/legislation/provision-path.js';
+import {
+  normalizeProvision,
+  parseItemInput,
+  splitProvisionExtent,
+} from '@/services/legislation/provision-path.js';
 import { codesIn } from '@/services/legislation/reference-data.js';
 import type { ItemPath } from '@/services/legislation/types.js';
 import { attributionLines, renderEffect } from './_markdown.js';
@@ -44,6 +48,20 @@ const DRAFTS_UNINDEXED =
 const PRE_1994 =
   'Effects are normally recorded only from amending legislation of 1994 onwards (uklaw_list_reference topic coverage), so the changes feeds hold few or none made by a pre-1963 Act.';
 
+/** The latest year legislation.gov.uk refuses in a changes feed's affecting segment: every such path 404s, effects or not (Design Decision 90). */
+const LAST_REFUSED_AFFECTING_YEAR = 2001;
+
+/** True when legislation.gov.uk refuses a normalized item path as a changes feed's affecting segment. */
+function refusedAsAffecting(path: string): boolean {
+  const year = /^[a-z]+\/(\d{4})(?:\/|$)/.exec(path)?.[1];
+  return year !== undefined && Number(year) <= LAST_REFUSED_AFFECTING_YEAR;
+}
+
+/** The note on every response whose counterpart is matched over the affected side's own feed (Design Decision 90). */
+function matchedLocally(feed: string, madeBy: ItemPath): string {
+  return `Matched locally: legislation.gov.uk refuses a changes feed filtered by an affecting item dated before 2002, so this call read the effects on ${feed} and kept those made by ${madeBy.full ? madeBy.path : `an item under ${madeBy.path}`}. total and scan count the effects on ${feed}; limit caps the matches returned.`;
+}
+
 /**
  * Message and recovery for a regnal item or counterpart (Design Decision 64).
  * An item on the affected side is indexed under its calendar year. On the
@@ -69,11 +87,16 @@ function regnalRefusal(
       hint: `${PRE_1994} To see what ${item.path} changed, call uklaw_get_amendments on the amended item (direction affected) and ${keep}, or read that item's annotations with uklaw_get_document.`,
     };
   }
-  const route = item.full
-    ? `Call uklaw_get_amendments with item ${item.type}/YYYY/${item.number}, where YYYY is the calendar year uklaw_get_document reports as item.year for ${item.path}, and ${keep}: two sessions sitting in one calendar year can share a chapter number.`
-    : `Call uklaw_get_amendments with item ${item.type}/YYYY for each calendar year the session ${item.path} sat in (uklaw_get_document reports item.year for any Act of it), and ${keep}.`;
+  // The provision filter matches a URI under the regnal path from the calendar path, so the provision rides the call.
+  if (item.full) {
+    return {
+      message,
+      hint: `Call uklaw_get_amendments with item ${item.type}/YYYY/${item.number}${provision ? ` and provision ${provision}` : ''}, where YYYY is the calendar year uklaw_get_document reports as item.year for ${item.path}, and ${keep}: two sessions sitting in one calendar year can share a chapter number.`,
+    };
+  }
+  const route = `Call uklaw_get_amendments with item ${item.type}/YYYY for each calendar year the session ${item.path} sat in (uklaw_get_document reports item.year for any Act of it), and ${keep}.`;
   const hint = provision
-    ? `${route} Leave provision out: effects give ${provision} as a URI under the regnal path, which the provision filter cannot match on the calendar path; look for it in each effect's ${side}.provisions.`
+    ? `${route} provision filters one Act: pass it with that Act's calendar-year path, ${item.type}/YYYY/{number}.`
     : route;
   return { message, hint };
 }
@@ -89,10 +112,10 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       `Item path or legislation.gov.uk URI (ukpga/2018/12), or a partial path: a type (uksi) or type and year (ukpga/2018). Get a full path from uklaw_lookup_citation or uklaw_search_legislation. A pre-1963 Act takes its calendar year (ukpga/1925/20, not ukpga/Geo5/15-16/20); its effects name the regnal path, and two sessions in one year can share a number. Drafts (${DRAFT_TYPES.join(', ')}) are not in the changes feeds.`,
     ),
     direction: blankAsUnset(z.enum(['affected', 'affecting']).default('affected')).describe(
-      'affected: changes made to item. affecting: changes item makes to other legislation.',
+      'affected: changes made to item. affecting: changes item makes to other legislation; for an item dated 2001 or earlier legislation.gov.uk lists these only per amended item, passed as counterpart.',
     ),
     counterpart: blankAsUnset(ItemInput.optional()).describe(
-      'Restrict to effects involving this other item (full or partial item path, without a provision, e.g. uksi/2019/419 or uksi/2026) — the amending item for direction affected, the amended item for affecting. A pre-1963 Act takes its calendar year, not its regnal path; drafts are not in the changes feeds.',
+      "Restrict to effects involving this other item (full or partial item path, without a provision, e.g. uksi/2019/419 or uksi/2026) — the amending item for direction affected, the amended item for affecting. A pre-1963 Act takes its calendar year, not its regnal path; drafts are not in the changes feeds. legislation.gov.uk cannot filter by an amending item dated 2001 or earlier, so that one is matched over the amended item's own feed, up to 1,500 effects a call as provision is; continue with next_cursor.",
     ),
     status: blankAsUnset(z.enum(['all', 'unapplied', 'applied']).default('all')).describe(
       'unapplied: effects not yet applied to the revised text; applied: already applied; all: both.',
@@ -103,7 +126,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
     limit: limitField(
       LIMIT_CAP,
       20,
-      'Effects per page, or with provision the most matches returned',
+      'Effects per page, or on a scan (provision, or a counterpart matched locally) the most matches returned',
     ),
     cursor: blankAsUnset(CursorInput.optional()).describe(
       'next_cursor from the previous call, passed with the other inputs unchanged; omit for the first page.',
@@ -131,7 +154,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
     total: z
       .number()
       .describe(
-        'Total effects legislation.gov.uk holds for this query (before any provision filter).',
+        'Total effects legislation.gov.uk holds for this query, or on a scan for the feed scanned (before any provision or local counterpart filter).',
       ),
     has_more: z.boolean().describe('True when more effects remain — call again with next_cursor.'),
     next_cursor: z
@@ -144,10 +167,14 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         pages_scanned: z.number().describe('Pages of 500 effects read by this call.'),
         total_effects: z
           .number()
-          .describe('Effects legislation.gov.uk holds for the item before the provision filter.'),
+          .describe(
+            "Effects legislation.gov.uk holds in the feed scanned before filtering: the item's, or for a counterpart matched locally in direction affecting the counterpart's.",
+          ),
       })
       .optional()
-      .describe('Coverage of this call; present only when filtering by provision.'),
+      .describe(
+        'Coverage of this call; present only on a scan: filtering by provision, or a counterpart matched locally.',
+      ),
     attribution: AttributionSchema,
   }),
   enrichment: {
@@ -155,7 +182,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       .string()
       .optional()
       .describe(
-        'Guidance when nothing matched or the list continues, opening with a note when limit was above the cap.',
+        'Guidance when nothing matched or the list continues, opening with a note when limit was above the cap and closing with a note naming any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
       ),
     truncated: z.boolean().optional().describe('True when the list was capped at limit.'),
     shown: z.number().optional().describe('Effects returned.'),
@@ -213,7 +240,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       reason: 'filter_refused',
       code: JsonRpcErrorCode.ValidationError,
       severity: 'warning',
-      when: 'legislation.gov.uk answered the changes feed with 404 or 400: a path or filter combination it does not accept.',
+      when: 'legislation.gov.uk answered the changes feed with 404 or 400: a path or filter combination it does not accept; or direction affecting names an item dated 2001 or earlier without a counterpart, a feed it refuses.',
       recovery:
         'Check item and counterpart with uklaw_lookup_citation, then retry with a shorter counterpart path (type or type and year) or without counterpart.',
       thrownBy: 'service',
@@ -276,7 +303,8 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
           `"${input.provision}" is not a provision path or citation shorthand.`,
         );
       }
-      provision = normalized;
+      // Effects name provisions without an extent, so a trailing extent is dropped, as parseItemInput drops one from an item URI.
+      provision = splitProvisionExtent(normalized).provision;
     }
     if (parsed.item.regnal) {
       const { message, hint } = regnalRefusal('item', parsed.item, input.direction, provision);
@@ -309,6 +337,29 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         `provision needs a full item path; "${parsed.item.path}" is partial.`,
       );
     }
+    // legislation.gov.uk 404s every changes feed whose affecting segment is dated 2001 or earlier (Design Decision 90).
+    const affecting = input.direction === 'affected' ? counterpart?.item : parsed.item;
+    const refused = affecting !== undefined && refusedAsAffecting(affecting.path);
+    if (refused && !counterpart) {
+      const path = parsed.item.path;
+      throw ctx.fail(
+        'filter_refused',
+        `legislation.gov.uk refuses every changes feed whose affecting item is dated 2001 or earlier, so it cannot list the effects ${path} made.`,
+        {
+          recovery: {
+            hint: `Call uklaw_get_amendments with the amended item as item and counterpart ${path}: the effects ${path} made on it are matched over that item's own feed.`,
+          },
+        },
+      );
+    }
+    const local =
+      refused && affecting && counterpart
+        ? matchedLocally(
+            input.direction === 'affected' ? parsed.item.path : counterpart.item.path,
+            affecting,
+          )
+        : undefined;
+    const scanning = provision !== undefined || local !== undefined;
     const queryKey = [
       'amendments',
       parsed.item.path,
@@ -317,13 +368,13 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       input.status,
       provision ?? '',
       // The applied limit: a cursor issued at or below the cap keeps its key, and a clamped call continues at any limit above it.
-      provision ? '' : served.limit,
+      scanning ? '' : served.limit,
     ].join('|');
     // A scan resumes inside a 500-effect page; a plain page reads `limit` effects (Design Decision 75).
     const position =
       input.cursor !== undefined
         ? decodeCursor(input.cursor, queryKey, {
-            pageSize: provision ? SCAN_PAGE_SIZE : served.limit,
+            pageSize: scanning ? SCAN_PAGE_SIZE : served.limit,
           })
         : { page: 1, offset: 0 };
     if (!position) {
@@ -337,7 +388,9 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       {
         item: parsed.item,
         direction: input.direction,
-        ...(counterpart ? { counterpart: counterpart.item.path } : {}),
+        ...(counterpart
+          ? { counterpart: { item: counterpart.item, local: local !== undefined } }
+          : {}),
         status: input.status,
         ...(provision ? { provision } : {}),
         limit: served.limit,
@@ -347,13 +400,15 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
     );
 
     const nextCursor = outcome.next ? encodeCursor(queryKey, outcome.next) : undefined;
+    /** A branch's notice: the clamp sentence first, then the local-match note, then any stale-copy disclosure. */
+    const say = (text: string) =>
+      withClamp(served, [text, local].filter(Boolean).join(' '), outcome.staleNotice);
     if (outcome.effects.length === 0 && input.cursor !== undefined && outcome.scan) {
       ctx.enrich.notice(
-        withClamp(
-          served,
+        say(
           outcome.hasMore
             ? `No further matches in the ${outcome.scan.effects_scanned} effects scanned this call; call again with cursor set to next_cursor to scan further.`
-            : `No further matches: this call scanned the last ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects, so the scan is complete. If earlier pages returned no match either, no effect references this provision by URI. ${HEADING_ROUTE}`,
+            : `No further matches: this call scanned the last ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects, so the scan is complete.${provision ? ` If earlier pages returned no match either, no effect references this provision by URI. ${HEADING_ROUTE}` : ''}`,
         ),
       );
     } else if (outcome.effects.length === 0) {
@@ -367,32 +422,29 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         'Effects are normally recorded only from amending legislation of 1994 onwards; uklaw_list_reference topic coverage has the details.',
       );
       if (input.status !== 'all') fragments.push('Retry with status "all".');
-      if (provision && outcome.scan) {
+      if (outcome.scan && outcome.hasMore) {
         fragments.push(
-          outcome.hasMore
-            ? `Only the first ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects were scanned; call again with cursor to continue, or read the provision's applied history in the annotations of uklaw_get_document.`
-            : `No effect references this provision by URI. ${HEADING_ROUTE}`,
+          `Only the first ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects were scanned; call again with cursor to continue${provision ? ", or read the provision's applied history in the annotations of uklaw_get_document" : ''}.`,
         );
+      } else if (outcome.scan && provision) {
+        fragments.push(`No effect references this provision by URI. ${HEADING_ROUTE}`);
       }
-      ctx.enrich.notice(withClamp(served, fragments.join(' ')));
+      ctx.enrich.notice(say(fragments.join(' ')));
     } else if (outcome.capped) {
       ctx.enrich.truncated({
         shown: outcome.effects.length,
         cap: served.limit,
-        guidance: withClamp(
-          served,
-          'More effects remain: call again with cursor set to next_cursor.',
-        ),
+        guidance: say('More effects remain: call again with cursor set to next_cursor.'),
       });
     } else if (outcome.stoppedEarly && outcome.scan) {
       ctx.enrich.notice(
-        withClamp(
-          served,
+        say(
           `Scanned ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects this call; call again with cursor set to next_cursor to scan further.`,
         ),
       );
-    } else if (served.clamp) {
-      ctx.enrich.notice(served.clamp);
+    } else {
+      const notice = say('');
+      if (notice) ctx.enrich.notice(notice);
     }
 
     return {
@@ -421,9 +473,14 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
     ];
     // On a provision scan, total (= scan.total_effects) is the item's whole feed, not a match count, so it is labelled as the item's; scan figures cover this call only.
     if (result.scan) {
+      // A counterpart matched locally in direction affecting scans the counterpart's feed (Design Decision 90).
+      const held =
+        q.counterpart !== undefined && q.direction === 'affecting' && refusedAsAffecting(q.item)
+          ? 'counterpart'
+          : 'item';
       lines.push(
-        `**Matched this call:** ${result.effects.length} · item total: ${result.total} · ${more}`,
-        `**Scan:** ${result.scan.effects_scanned} of ${result.scan.total_effects} effects held for the item scanned this call (${result.scan.pages_scanned} page(s))`,
+        `**Matched this call:** ${result.effects.length} · ${held} total: ${result.total} · ${more}`,
+        `**Scan:** ${result.scan.effects_scanned} of ${result.scan.total_effects} effects held for the ${held} scanned this call (${result.scan.pages_scanned} page(s))`,
       );
     } else {
       lines.push(`**Total:** ${result.total} · shown ${result.effects.length} · ${more}`);

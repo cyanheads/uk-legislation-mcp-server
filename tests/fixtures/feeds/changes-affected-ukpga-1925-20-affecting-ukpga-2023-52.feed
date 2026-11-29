@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			
+			<id>http://www.legislation.gov.uk/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/data.feed?results-count=50&amp;sort=modified</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/data.feed?results-count=50&amp;sort=modified"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/data.csv?results-count=50&amp;sort=modified"/>
+			<updated>2026-11-29T18:08:28.712124Z</updated>
+			<title>Changes to Legislation</title>
+			<openSearch:itemsPerPage>50</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<openSearch:Query role="request" ukm:affected-type="ukpga" ukm:affected-year="1925" ukm:affected-number="20" ukm:affecting-type="ukpga" ukm:affecting-year="2023" ukm:affecting-number="52"> </openSearch:Query>
+		<leg:page>1</leg:page><leg:morePages>0</leg:morePages><leg:totalPages>1</leg:totalPages><openSearch:totalResults>1</openSearch:totalResults><link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/data.feed?results-count=50&amp;sort=modified"/><entry>
+							<id>http://www.legislation.gov.uk/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/key-b38228b93c26fa36786d5472a109c1/modified/2026-08-03T13:32:53Z</id>
+							<content type="text/xml">
+								<ukm:Effect Row="274" AffectingNumber="52" AffectingURI="http://www.legislation.gov.uk/id/ukpga/2023/52" URI="http://www.legislation.gov.uk/id/effect/key-b38228b93c26fa36786d5472a109c1" Applied="true" Modified="2026-08-03T13:32:53Z" AffectedYear="1925" AffectedNumber="20" EffectId="key-b38228b93c26fa36786d5472a109c1" AffectingYear="2023" Type="applied" AffectingClass="UnitedKingdomPublicGeneralAct" RequiresApplied="true" AffectedClass="UnitedKingdomPublicGeneralAct" AffectingEffectsExtent="S+A+M+E+A+S+A+F+F+E+C+T+E+D" AffectedURI="http://www.legislation.gov.uk/id/ukpga/Geo5/15-16/20" AffectedProvisions="s. 64" AppliedModified="2024-01-10T17:35:19.808158Z" AffectingProvisions="Sch. 4 para. 8(5)(b)"><ukm:AffectedTitle>Law of Property Act 1925</ukm:AffectedTitle><ukm:AffectedProvisions><ukm:Section Ref="section-64" URI="http://www.legislation.gov.uk/id/ukpga/Geo5/15-16/20/section/64">s. 64</ukm:Section></ukm:AffectedProvisions><ukm:AffectingTitle>Energy Act 2023</ukm:AffectingTitle><ukm:AffectingProvisions><ukm:Section Ref="schedule-4" URI="http://www.legislation.gov.uk/id/ukpga/2023/52/schedule/4">Sch. 4 </ukm:Section><ukm:Section Ref="schedule-4-paragraph-8-5-b" URI="http://www.legislation.gov.uk/id/ukpga/2023/52/schedule/4/paragraph/8/5/b">para. 8(5)(b)</ukm:Section></ukm:AffectingProvisions><ukm:CommencementAuthority><ukm:Section Ref="section-334-3-a" URI="http://www.legislation.gov.uk/id/ukpga/2023/52/section/334/3/a">s. 334(3)(a)</ukm:Section></ukm:CommencementAuthority><ukm:InForceDates><ukm:InForce Applied="true" Date="2023-12-26" Qualification="wholly in force"/></ukm:InForceDates></ukm:Effect>
+							</content>
+							<title>Energy Act 2023 effect on Law of Property Act 1925</title>
+							<updated>2026-08-03T13:32:53Z</updated>
+							<author><name>editorial.legislation.gov.uk</name></author>
+						</entry>
+		</feed>

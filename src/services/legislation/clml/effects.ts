@@ -1,13 +1,16 @@
 /**
  * @fileoverview Effect records — one shape for `ukm:UnappliedEffect` (document
  * metadata) and `ukm:Effect` (changes feeds) — plus provision matching at a
- * path-segment boundary (ranges in natural provision order, citation prefixes
- * aside), two-way against a provision and one-way against an element enclosing
- * it, and the outstanding-first ordering.
+ * path-segment boundary below each path's own item prefix (ranges in natural
+ * provision order, citation prefixes aside), two-way against a provision and
+ * one-way against an element enclosing it, the affecting-item match of a
+ * counterpart scanned over the affected side's own feed, and the
+ * outstanding-first ordering.
  * @module services/legislation/clml/effects
  */
 
-import type { EffectRecord, EffectSide, InForceEntry, ProvisionRef } from '../types.js';
+import { splitItemPath } from '../provision-path.js';
+import type { EffectRecord, EffectSide, InForceEntry, ItemPath, ProvisionRef } from '../types.js';
 import {
   attr,
   boolAttr,
@@ -213,15 +216,61 @@ function withinRef(target: string[], from: string[], upTo: string[]): boolean {
   });
 }
 
-/** The provisions an effect names on one side, as path segments; empty for a whole-item effect. */
-function refsOf(
-  effect: EffectRecord,
-  onSide: 'affected' | 'affecting',
-): { from: string[]; upTo: string[] }[] {
+/** A path's segments below its own item prefix, with that item; the whole path when no item prefix leads it. */
+interface Placed {
+  item?: ItemPath;
+  segments: string[];
+}
+
+function place(path: string): Placed {
+  const split = splitItemPath(path);
+  return split ? { item: split.item, segments: split.rest } : { segments: path.split('/') };
+}
+
+/** The last year an Act is numbered by regnal year; from 1963 its calendar path is its only path. */
+const LAST_REGNAL_YEAR = 1962;
+
+/** True when `type` is uksi and `other` a series it publishes numbers in: Welsh SIs and NI Orders in Council (Design Decision 82). */
+function inUkSiSeries(type: string, other: string): boolean {
+  return type === 'uksi' && (other === 'wsi' || other === 'nisi');
+}
+
+/**
+ * True when two item prefixes can name one item, as legislation.gov.uk names
+ * an item by several paths: one type and number, a calendar year before 1963
+ * against a regnal year (which calendar year a session sat in takes a lookup to
+ * know, Design Decision 64); or a UK SI number against the same year and number
+ * in the Welsh SI or NI Order in Council series it is also published in (Design
+ * Decision 82). Two paths without an item prefix compare whole.
+ */
+function sameItem(a: ItemPath | undefined, b: ItemPath | undefined): boolean {
+  if (!a || !b) return a === b;
+  if (a.path === b.path) return true;
+  if (a.number !== b.number) return false;
+  if (a.type !== b.type) {
+    return a.year === b.year && (inUkSiSeries(a.type, b.type) || inUkSiSeries(b.type, a.type));
+  }
+  if (a.regnal === b.regnal) return false;
+  return Number(a.regnal ? b.year : a.year) <= LAST_REGNAL_YEAR;
+}
+
+/** A provision an effect names: its item, and its start and end below that item's prefix. */
+interface Ref {
+  from: string[];
+  item: ItemPath | undefined;
+  upTo: string[];
+}
+
+/** The provisions an effect names on one side; empty for a whole-item effect. */
+function refsOf(effect: EffectRecord, onSide: 'affected' | 'affecting'): Ref[] {
   return effect[onSide].provisions.flatMap((p) => {
-    const from = legislationPath(p.uri ?? p.up_to)?.split('/');
-    const upTo = legislationPath(p.up_to)?.split('/') ?? from;
-    return from && upTo ? [{ from, upTo }] : [];
+    const start = legislationPath(p.uri ?? p.up_to);
+    if (!start) return [];
+    const from = place(start);
+    const end = legislationPath(p.up_to);
+    return [
+      { item: from.item, from: from.segments, upTo: end ? place(end).segments : from.segments },
+    ];
   });
 }
 
@@ -231,10 +280,12 @@ function refsOf(
  * path-segment boundary (`section/45` and `section/45/2/f` touch each other,
  * never `section/45A`); a range touches every provision between its endpoints
  * in natural order (`s. 65(2)-(4)` touches `section/65/3`, not `section/65/5`).
- * A citation's prefix is not a target: "Sch. 10 para. 6(1)(c)" touches
- * `schedule/10` and `schedule/10/paragraph/6`, never `schedule/10/paragraph/1`.
- * An effect that names no provision URI on that side is a whole-item effect
- * and touches every provision.
+ * Each path is compared below its own item prefix, so a URI under a pre-1963
+ * Act's regnal path matches the provision of its calendar-year path, and a wsi
+ * URI that of the uksi path. A citation's prefix is not a target: "Sch. 10 para.
+ * 6(1)(c)" touches `schedule/10` and `schedule/10/paragraph/6`, never
+ * `schedule/10/paragraph/1`. An effect that names no provision URI on that side
+ * is a whole-item effect and touches every provision.
  */
 export function effectTouches(
   effect: EffectRecord,
@@ -255,9 +306,12 @@ function strictlyBelow(path: string[], ancestor: string[]): boolean {
  * `part/3` and `part/3/chapter/3`, and "Sch. 10 para. 6(1)(c)" as `schedule/10`
  * and `schedule/10/paragraph/6/1/c`.
  */
-function citedRefs(effect: EffectRecord, onSide: 'affected' | 'affecting') {
+function citedRefs(effect: EffectRecord, onSide: 'affected' | 'affecting'): Ref[] {
   const refs = refsOf(effect, onSide);
-  return refs.filter(({ from }) => !refs.some((other) => strictlyBelow(other.from, from)));
+  return refs.filter(
+    (ref) =>
+      !refs.some((other) => sameItem(other.item, ref.item) && strictlyBelow(other.from, ref.from)),
+  );
 }
 
 /**
@@ -276,10 +330,13 @@ export function effectEncloses(
   onSide: 'affected' | 'affecting',
   enclosingPath: string,
 ): boolean {
-  const target = enclosingPath.split('/');
+  const target = place(enclosingPath);
   return citedRefs(effect, onSide).some(
-    ({ from, upTo }) =>
-      !strictlyBelow(from, target) && !strictlyBelow(upTo, target) && withinRef(target, from, upTo),
+    ({ item, from, upTo }) =>
+      sameItem(item, target.item) &&
+      !strictlyBelow(from, target.segments) &&
+      !strictlyBelow(upTo, target.segments) &&
+      withinRef(target.segments, from, upTo),
   );
 }
 
@@ -293,8 +350,30 @@ export function effectCites(
   onSide: 'affected' | 'affecting',
   provisionPath: string,
 ): boolean {
-  const target = provisionPath.split('/');
-  return citedRefs(effect, onSide).some(({ from, upTo }) => withinRef(target, from, upTo));
+  const target = place(provisionPath);
+  return citedRefs(effect, onSide).some(
+    ({ item, from, upTo }) => sameItem(item, target.item) && withinRef(target.segments, from, upTo),
+  );
+}
+
+/**
+ * True when an effect was made by `item`, or for a partial path by an item
+ * under it. A uksi path also matches the Welsh SI or NI Order in Council its
+ * number is published as, and a partial uksi path every one of its year, as
+ * legislation.gov.uk's own affecting filter does (Design Decision 90); a full
+ * wsi or nisi path matches the uksi path of its number. A calendar-year path
+ * does not match the regnal path a pre-1963 Act's effects name.
+ */
+export function effectMadeBy(effect: EffectRecord, item: ItemPath): boolean {
+  const by = effect.affecting.item ? splitItemPath(effect.affecting.item)?.item : undefined;
+  if (!by) return false;
+  if (item.year !== undefined && by.year !== item.year) return false;
+  if (item.number !== undefined && by.number !== item.number) return false;
+  return (
+    by.type === item.type ||
+    inUkSiSeries(item.type, by.type) ||
+    (item.full && inUkSiSeries(by.type, item.type))
+  );
 }
 
 function firstInForceDate(effect: EffectRecord): string {

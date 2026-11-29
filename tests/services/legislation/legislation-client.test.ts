@@ -10,7 +10,7 @@
 
 import { JsonRpcErrorCode, McpError, rateLimited } from '@cyanheads/mcp-ts-core/errors';
 import { createMockContext } from '@cyanheads/mcp-ts-core/testing';
-import { createPacer } from '@cyanheads/mcp-ts-core/utils';
+import { createPacer, type Pacer, type PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isCannotStart, MAX_BODY_BYTES } from '@/services/legislation/legislation-client.js';
 import { ResponseCache } from '@/services/legislation/response-cache.js';
@@ -485,6 +485,222 @@ describe('LegislationClient — cache', () => {
       data: { reason: 'pacer_shed' },
     });
   });
+
+  describe('expired entries served, as the call budget records them (Design Decision 38)', () => {
+    /** When the section 45 entry, fetched at the test clock's start with a 3,600 s max-age, expired. */
+    const EXPIRED_AT = Date.parse('2026-09-26T13:00:00Z');
+    const S46 = '/ukpga/2018/12/section/46/data.xml';
+    const s45 = () => clml('ukpga-2018-12-section-45.xml', { lastModified: LAST_MODIFIED });
+
+    /** A shared cache holding section 45 fetched at the clock's start, then the clock moved past its expiry. */
+    async function expiredS45() {
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      const warm = createUpstream(routes([S45, s45()]), { clock, cache });
+      const fresh = await warm.client.get(S45, 'document', warm.client.budget(4), ctx());
+      clock.t += 3_601_000;
+      return { cache, clock, fresh };
+    }
+
+    /** A response that never arrives; it fails only when its request is aborted. */
+    const hang = (request: Request) =>
+      new Promise<Response>((_resolve, reject) => {
+        request.signal.addEventListener('abort', () => reject(request.signal.reason), {
+          once: true,
+        });
+      });
+
+    it.each([
+      [403, {}],
+      [429, { 'retry-after': '120' }],
+    ] as const)(
+      'a %i revalidation records the path, its expiry and the status',
+      async (code, headers) => {
+        const { cache, clock, fresh } = await expiredS45();
+        const up = createUpstream(routes([S45, status(code, headers)]), { clock, cache });
+        const budget = up.client.budget(4);
+        await expect(up.client.get(S45, 'document', budget, ctx())).resolves.toEqual(fresh);
+        expect(budget.staleServes).toEqual([
+          { path: S45, expiredAt: EXPIRED_AT, failure: { kind: 'refused', status: code } },
+        ]);
+        expect(up.paths()).toEqual([S45]);
+      },
+    );
+
+    it('a shed revalidation records the path, its expiry and the shed, sending nothing', async () => {
+      const { cache, clock, fresh } = await expiredS45();
+      const up = createUpstream([], { clock, cache, pacer: await gatedPacer(0) });
+      const budget = up.client.budget(4);
+      await expect(up.client.get(S45, 'document', budget, ctx())).resolves.toEqual(fresh);
+      expect(budget.staleServes).toEqual([
+        { path: S45, expiredAt: EXPIRED_AT, failure: { kind: 'shed' } },
+      ]);
+      expect(up.paths()).toEqual([]);
+    });
+
+    it.each([
+      ['a fresh hit', 0, undefined],
+      ['a 304 renewal', 3_601_000, () => status(304, { 'cache-control': 'max-age=3600' })],
+      ['a 200 refetch', 3_601_000, s45],
+    ] as const)('%s records nothing', async (_name, elapsed, answer) => {
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      const warm = createUpstream(routes([S45, s45()]), { clock, cache });
+      const fresh = await warm.client.get(S45, 'document', warm.client.budget(4), ctx());
+      clock.t += elapsed;
+      const up = createUpstream(answer ? routes([S45, answer()]) : [], { clock, cache });
+      const budget = up.client.budget(4);
+      await expect(up.client.get(S45, 'document', budget, ctx())).resolves.toEqual(fresh);
+      expect(budget.staleServes).toEqual([]);
+      expect(up.paths()).toEqual(answer ? [S45] : []);
+    });
+
+    it.each([
+      ['an HTTP 500', () => status(500), JsonRpcErrorCode.ServiceUnavailable, 2],
+      ['a timeout', hang, JsonRpcErrorCode.Timeout, 2],
+      [
+        'a network error',
+        () => {
+          throw new TypeError('fetch failed');
+        },
+        JsonRpcErrorCode.ServiceUnavailable,
+        2,
+      ],
+    ] as const)(
+      'a revalidation failing with %s fails the call: the expired entry is not served',
+      async (_name, answer, code, attempts) => {
+        const { cache, clock } = await expiredS45();
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const up = createUpstream(routes([S45, answer as never]), { clock, cache });
+        const budget = up.client.budget(4);
+        const pending = up.client.get(S45, 'document', budget, ctx()).catch((e) => e);
+        await vi.advanceTimersByTimeAsync(50_000);
+        await expect(pending).resolves.toMatchObject({ code });
+        expect(up.paths()).toHaveLength(attempts);
+        expect(budget.staleServes).toEqual([]);
+      },
+    );
+
+    it('records a path once however often the call is served it', async () => {
+      const { cache, clock } = await expiredS45();
+      const up = createUpstream([], { clock, cache, pacer: await gatedPacer(0) });
+      const budget = up.client.budget(4);
+      await up.client.get(S45, 'document', budget, ctx());
+      await up.client.get(S45, 'document', budget, ctx());
+      expect(budget.staleServes).toEqual([
+        { path: S45, expiredAt: EXPIRED_AT, failure: { kind: 'shed' } },
+      ]);
+    });
+
+    it('a side budget records into the call it is drawn from, with its own request count and deadline', async () => {
+      const { cache, clock } = await expiredS45();
+      const up = createUpstream(routes([S45, status(429)]), { clock, cache });
+      const budget = up.client.budget(4);
+      const side = budget.side(1, 10_000);
+      await up.client.get(S45, 'document', side, ctx());
+      const recorded = [
+        { path: S45, expiredAt: EXPIRED_AT, failure: { kind: 'refused', status: 429 } },
+      ];
+      expect(budget.staleServes).toEqual(recorded);
+      expect(side.staleServes).toEqual(recorded);
+      expect(side.canStart()).toBe(false);
+      expect(budget.canStart()).toBe(true);
+      expect(side.remainingMs()).toBe(10_000);
+    });
+
+    it('records on the budget of the call it served alone, concurrent calls on one shared cache included', async () => {
+      const { cache, clock } = await expiredS45();
+      const up = createUpstream(
+        routes([S45, () => status(429)], [S46, clml('ukpga-2018-12-section-45.xml')]),
+        { clock, cache },
+      );
+      const [a, b, c] = [up.client.budget(4), up.client.budget(4), up.client.budget(4)];
+      await Promise.all([
+        up.client.get(S45, 'document', a, ctx()),
+        up.client.get(S45, 'document', b, ctx()),
+        up.client.get(S46, 'document', c, ctx()),
+      ]);
+      const recorded = [
+        { path: S45, expiredAt: EXPIRED_AT, failure: { kind: 'refused', status: 429 } },
+      ];
+      expect(a.staleServes).toEqual(recorded);
+      expect(b.staleServes).toEqual(recorded);
+      expect(c.staleServes).toEqual([]);
+      // Each call revalidated on its own: no load is shared between concurrent calls.
+      expect(up.paths().filter((p) => p === S45)).toHaveLength(2);
+      // Serving leaves the entry expired, so a later call revalidates again and records afresh.
+      const d = up.client.budget(4);
+      await up.client.get(S45, 'document', d, ctx());
+      expect(d.staleServes).toEqual(recorded);
+    });
+
+    it('does not serve the expired entry to a caller that cancelled while its refusal came back', async () => {
+      const { cache, clock } = await expiredS45();
+      const controller = new AbortController();
+      const inner = openPacer();
+      /** The caller cancels after its request was refused, before the client decides what to serve. */
+      const cancelling: Pacer = {
+        get cooldown() {
+          return inner.cooldown;
+        },
+        run<T>(task: (signal: AbortSignal) => Promise<T>, options?: PacerRunOptions): Promise<T> {
+          return inner.run(task, options).catch((error: unknown) => {
+            controller.abort();
+            throw error;
+          });
+        },
+        dispose: () => inner.dispose(),
+        [Symbol.dispose]: () => inner.dispose(),
+      };
+      const up = createUpstream(routes([S45, () => status(429)]), {
+        clock,
+        cache,
+        pacer: cancelling,
+      });
+      const budget = up.client.budget(4);
+      await expect(
+        up.client.get(S45, 'document', budget, createMockContext({ signal: controller.signal })),
+      ).rejects.toMatchObject({
+        code: JsonRpcErrorCode.RateLimited,
+        data: { reason: 'upstream_refused' },
+      });
+      expect(budget.staleServes).toEqual([]);
+      // Another caller on the same expired entry is still served it, on its own budget.
+      const other = createUpstream(routes([S45, () => status(429)]), { clock, cache });
+      const otherBudget = other.client.budget(4);
+      await expect(other.client.get(S45, 'document', otherBudget, ctx())).resolves.toMatchObject({
+        kind: 'ok',
+      });
+      expect(otherBudget.staleServes).toHaveLength(1);
+    });
+
+    it('fails a caller that cancels while its revalidation is in flight, serving nothing', async () => {
+      const { cache, clock } = await expiredS45();
+      let asked: () => void = () => undefined;
+      const sent = new Promise<void>((resolve) => {
+        asked = resolve;
+      });
+      const up = createUpstream(
+        routes([
+          S45,
+          (request) => {
+            asked();
+            return hang(request);
+          },
+        ]),
+        { clock, cache },
+      );
+      const controller = new AbortController();
+      const budget = up.client.budget(4);
+      const pending = up.client
+        .get(S45, 'document', budget, createMockContext({ signal: controller.signal }))
+        .catch((e) => e);
+      await sent;
+      controller.abort();
+      expect((await pending).name).toBe('AbortError');
+      expect(budget.staleServes).toEqual([]);
+    });
+  });
 });
 
 describe('LegislationClient — refusals, retries, budget', () => {
@@ -494,7 +710,7 @@ describe('LegislationClient — refusals, retries, budget', () => {
     expect(error).toBeInstanceOf(McpError);
     expect(error).toMatchObject({
       code: JsonRpcErrorCode.RateLimited,
-      data: { reason: 'upstream_refused', retryAfter: 300 },
+      data: { reason: 'upstream_refused', retryAfter: 300, status: 403 },
     });
     expect(up.paths()).toHaveLength(1);
   });
@@ -503,7 +719,7 @@ describe('LegislationClient — refusals, retries, budget', () => {
     const up = createUpstream(routes([S45, status(429, { 'retry-after': '120' })]));
     await expect(up.client.get(S45, 'document', up.client.budget(4), ctx())).rejects.toMatchObject({
       code: JsonRpcErrorCode.RateLimited,
-      data: { reason: 'upstream_refused', retryAfter: 120 },
+      data: { reason: 'upstream_refused', retryAfter: 120, status: 429 },
     });
     const noHeader = createUpstream(routes([S45, status(429)]));
     await expect(

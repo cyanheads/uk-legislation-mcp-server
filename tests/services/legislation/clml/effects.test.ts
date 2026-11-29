@@ -10,14 +10,17 @@
 import { describe, expect, it } from 'vitest';
 import { parseChangesFeed } from '@/services/legislation/atom/changes-feed.js';
 import {
+  effectCites,
   effectEncloses,
+  effectMadeBy,
   effectTouches,
   parseEffect,
   sortOutstandingFirst,
 } from '@/services/legislation/clml/effects.js';
 import { readMetadata } from '@/services/legislation/clml/metadata.js';
+import { parseItemInput } from '@/services/legislation/provision-path.js';
 import type { EffectRecord } from '@/services/legislation/types.js';
-import { findDescendant, parseXml } from '@/services/legislation/xml.js';
+import { findDescendant, legislationPath, parseXml } from '@/services/legislation/xml.js';
 import { fixture } from '../../../helpers/upstream.js';
 
 function effectsOf(name: string): EffectRecord[] {
@@ -242,6 +245,150 @@ describe('effectTouches', () => {
     expect(
       effectTouches(on(['ukpga/2018/13/section/45']), 'affected', 'ukpga/2018/12/section/45'),
     ).toBe(false);
+  });
+
+  /**
+   * legislation.gov.uk names one item by several paths: a pre-1963 Act by its calendar
+   * year and its regnal year (two monarchs' for a session the Crown passed between), a
+   * Welsh SI or NI Order in Council by uksi and by its own series. A provision is
+   * matched below each path's own item prefix.
+   */
+  describe('an item named by another of its paths', () => {
+    it.each([
+      [
+        'regnal URI, calendar target',
+        'ukpga/Geo5/15-16/20/section/84/1',
+        'ukpga/1925/20/section/84',
+      ],
+      [
+        'calendar URI, regnal target',
+        'ukpga/1955/19/section/70/4',
+        'ukpga/Eliz2/3-4/19/section/70',
+      ],
+      ['Edw7and1Geo5', 'ukpga/Edw7and1Geo5/10/24/section/3', 'ukpga/1910/24/section/3'],
+      ['Geo5and1Edw8', 'ukpga/Geo5and1Edw8/26/49/section/1', 'ukpga/1936/49/section/1/2'],
+      ['Edw8and1Geo6', 'ukpga/Edw8and1Geo6/1/6/section/2/5', 'ukpga/1936/6/section/2'],
+      ['Geo6and1Eliz2', 'ukpga/Geo6and1Eliz2/15-16/52/section/47/1A', 'ukpga/1952/52/section/47'],
+      ['wsi URI, uksi target', 'wsi/2020/1609/regulation/16/2', 'uksi/2020/1609/regulation/16'],
+      ['uksi URI, nisi target', 'uksi/1989/2405/article/3', 'nisi/1989/2405/article/3/1'],
+    ])('matches the provision across the two paths: %s', (_case, uri, target) => {
+      expect(effectTouches(on([uri]), 'affected', target)).toBe(true);
+      expect(effectCites(on([uri]), 'affected', target)).toBe(true);
+    });
+
+    it.each([
+      ['a sibling', 'ukpga/Geo5/15-16/20/section/85', 'ukpga/1925/20/section/84'],
+      ['a prefix-sharing sibling', 'ukpga/Geo5/15-16/20/section/84A', 'ukpga/1925/20/section/84'],
+      ['another chapter number', 'ukpga/Geo5/15-16/21/section/84', 'ukpga/1925/20/section/84'],
+      ['another session', 'ukpga/Eliz2/4-5/19/section/1', 'ukpga/Eliz2/3-4/19/section/1'],
+      ['a calendar year after 1962', 'ukpga/Eliz2/3-4/19/section/1', 'ukpga/1963/19/section/1'],
+      ['another calendar year', 'ukpga/1955/20/section/1', 'ukpga/1956/20/section/1'],
+      ['another series', 'ssi/2020/1609/regulation/16', 'uksi/2020/1609/regulation/16'],
+      [
+        'two series neither of them uksi',
+        'wsi/2020/1609/regulation/16',
+        'nisi/2020/1609/regulation/16',
+      ],
+      ['another type', 'ukla/1925/20/section/84', 'ukpga/1925/20/section/84'],
+    ])('keeps other items apart: %s', (_case, uri, target) => {
+      expect(effectTouches(on([uri]), 'affected', target)).toBe(false);
+    });
+
+    it('matches a range named under the regnal path across the calendar path', () => {
+      const e = on([]);
+      e.affected.provisions = [
+        {
+          label: 's. 1-5',
+          uri: 'https://www.legislation.gov.uk/id/ukpga/Geo5/15-16/20/section/1',
+          up_to: 'https://www.legislation.gov.uk/id/ukpga/Geo5/15-16/20/section/5',
+        },
+      ];
+      const touched = ['section/3', 'section/5/2', 'section/6'].filter((p) =>
+        effectTouches(e, 'affected', `ukpga/1925/20/${p}`),
+      );
+      expect(touched).toEqual(['section/3', 'section/5/2']);
+    });
+
+    it('reads a citation prefix across the two paths as a prefix, not a target', () => {
+      const e = on(['ukpga/1955/19/section/70', 'ukpga/Eliz2/3-4/19/section/70/4']);
+      const touched = ['section/70', 'section/70/4', 'section/70/4/a', 'section/70/1'].filter((p) =>
+        effectTouches(e, 'affected', `ukpga/1955/19/${p}`),
+      );
+      expect(touched).toEqual(['section/70', 'section/70/4', 'section/70/4/a']);
+    });
+
+    it('keeps a whole-item effect for every provision of either path', () => {
+      expect(effectTouches(on([]), 'affected', 'ukpga/Geo5/15-16/20/section/84')).toBe(true);
+      expect(effectTouches(on([]), 'affected', 'ukpga/1925/20/section/84')).toBe(true);
+    });
+
+    it('finds the recorded section 84 effect of a calendar-year scan under the regnal path', () => {
+      const recorded = parseChangesFeed(
+        fixture('feeds/changes-unapplied-affected-ukpga-1925-20.feed'),
+      ).effects;
+      expect(
+        recorded
+          .filter((e) => effectTouches(e, 'affected', 'ukpga/1925/20/section/84'))
+          .map((e) => [e.affected.item, e.affected.provisions_label]),
+      ).toEqual([['ukpga/Geo5/15-16/20', 's. 84']]);
+    });
+
+    it('matches both URI forms of the recorded Air Force Act 1955 effects, each record keeping its own affected.item', () => {
+      const recorded = parseChangesFeed(
+        fixture('feeds/changes-unapplied-affected-ukpga-1955-19.feed'),
+      ).effects;
+      const matched = (target: string) =>
+        recorded
+          .filter((e) => effectTouches(e, 'affected', target))
+          .map((e) => [e.affected.item, e.affected.provisions_label]);
+      const S70 = [
+        ['ukpga/1955/19', 's. 70(4)'],
+        ['ukpga/1955/19', 'Act'],
+        ['ukpga/1955/19', 'Act'],
+        ['ukpga/1955/19', 's. 70(3)(ac)'],
+        ['ukpga/1955/19', 's. 70(3A)-(3H)'],
+        ['ukpga/1955/19', 's. 70(4)'],
+        ['ukpga/1955/19', 's. 70(7)'],
+        ['ukpga/Eliz2/3-4/19', 'specified amended provision(s)'],
+        ['ukpga/Eliz2/3-4/19', 'specified amended provision(s)'],
+      ];
+      expect(matched('ukpga/1955/19/section/70')).toEqual(S70);
+      expect(matched('ukpga/Eliz2/3-4/19/section/70')).toEqual(S70);
+      // The URI forms a matched record names: calendar for the first, regnal for those gained.
+      expect(
+        recorded
+          .filter((e) => effectCites(e, 'affected', 'ukpga/1955/19/section/70'))
+          .map((e) => legislationPath(e.affected.provisions[0]?.uri)),
+      ).toEqual([
+        'ukpga/1955/19/section/70/4',
+        'ukpga/Eliz2/3-4/19/section/70/3/ac',
+        'ukpga/Eliz2/3-4/19/section/70/3A',
+        'ukpga/Eliz2/3-4/19/section/70/4',
+        'ukpga/Eliz2/3-4/19/section/70/7',
+      ]);
+    });
+
+    it('finds the recorded effect on a two-monarch session’s section by its calendar path', () => {
+      const recorded = parseChangesFeed(
+        fixture('feeds/changes-affected-ukpga-1936-6.feed'),
+      ).effects;
+      expect(
+        recorded
+          .filter((e) => effectTouches(e, 'affected', 'ukpga/1936/6/section/2'))
+          .map((e) => e.affected.provisions_label),
+      ).toEqual(['s. 2(5)', 'specified amended provision(s)']);
+    });
+
+    it('finds the recorded effects of a Welsh SI asked for as uksi under its wsi URIs', () => {
+      const recorded = parseChangesFeed(
+        fixture('feeds/changes-affected-uksi-2020-1609.feed'),
+      ).effects;
+      expect(
+        recorded
+          .filter((e) => effectCites(e, 'affected', 'uksi/2020/1609/schedule/1/paragraph/3'))
+          .map((e) => e.affected.provisions_label),
+      ).toEqual(['Sch. 1 para. 3(6)', 'Sch. 1 para. 3(7)']);
+    });
   });
 
   it('keeps a whole-item effect (no provision URI on that side) for every provision', () => {
@@ -815,6 +962,23 @@ describe('effectEncloses', () => {
     expect(reached(other, CHAPTER_3)).toEqual([]);
   });
 
+  it('reaches an element named under the item’s other path, one-way as on its own path', () => {
+    const regnal = (...paths: string[]): EffectRecord => {
+      const e = on();
+      e.affected.provisions = paths.map((p) => ({
+        label: p,
+        uri: `https://www.legislation.gov.uk/id/ukpga/Geo5/15-16/20/${p}`,
+      }));
+      return e;
+    };
+    const elements = ['part/II', 'part/II/crossheading/x', 'part/III'];
+    const at = (e: EffectRecord) =>
+      elements.filter((p) => effectEncloses(e, 'affected', `ukpga/1925/20/${p}`));
+    expect(at(regnal('part/II'))).toEqual(['part/II', 'part/II/crossheading/x']);
+    expect(at(regnal('part/II/crossheading/y'))).toEqual([]);
+    expect(at(regnal('part/II', 'part/II/crossheading/x'))).toEqual(['part/II/crossheading/x']);
+  });
+
   it('reads a recorded "Pt. 3 Ch. 3" citation as the Chapter alone, not its Part prefix', () => {
     const feed = parseChangesFeed(fixture('feeds/changes-unapplied-affected-ukpga-2006-46.feed'));
     const chapter = feed.effects.find((e) => e.affected.provisions_label === 'Pt. 3 Ch. 3');
@@ -845,6 +1009,58 @@ describe('effectEncloses', () => {
       'Pt. 77 Table of Contents',
       'rule 77.3 heading',
     ]);
+  });
+});
+
+/**
+ * The affecting-item match of a counterpart scanned over the affected side's own feed: the
+ * UK SI series publishes Welsh SIs and NI Orders in Council under its numbers, and effects
+ * name those by their own type.
+ */
+describe('effectMadeBy', () => {
+  const madeBy = (affecting: string | undefined): EffectRecord => ({
+    effect_id: 'k',
+    type: 'amended',
+    outstanding: true,
+    affected: { item: 'ukpga/1978/23', provisions: [] },
+    affecting: { ...(affecting ? { item: affecting } : {}), provisions: [] },
+    commencement_authority: [],
+    savings: [],
+    in_force: [],
+  });
+  const item = (path: string) => {
+    const parsed = parseItemInput(path, { allowPartial: true });
+    if (!parsed) throw new Error(`unparsed ${path}`);
+    return parsed.item;
+  };
+
+  it.each([
+    ['the same path', 'uksi/2001/958', 'uksi/2001/958'],
+    ['a uksi path, its NI Order', 'uksi/1995/755', 'nisi/1995/755'],
+    ['a uksi path, its Welsh SI', 'uksi/2001/2253', 'wsi/2001/2253'],
+    ['a wsi path, its uksi record', 'wsi/2001/2253', 'uksi/2001/2253'],
+    ['a nisi path, its uksi record', 'nisi/1995/755', 'uksi/1995/755'],
+    ['a partial path, an item under it', 'ukpga/1996', 'ukpga/1996/62'],
+    ['a partial uksi path, an NI Order of its year', 'uksi/1995', 'nisi/1995/757'],
+    ['a partial uksi path, a Welsh SI of its year', 'uksi/2001', 'wsi/2001/3461'],
+    ['a uksi type, any Welsh SI', 'uksi', 'wsi/2021/57'],
+  ])('keeps %s', (_case, path, affecting) => {
+    expect(effectMadeBy(madeBy(affecting), item(path))).toBe(true);
+  });
+
+  it.each([
+    ['the next number', 'uksi/1995/755', 'uksi/1995/756'],
+    ['the next number’s NI Order', 'uksi/1995/755', 'nisi/1995/757'],
+    ['another year’s NI Order', 'uksi/1995/755', 'nisi/1996/755'],
+    ['a number sharing a prefix', 'ukpga/1996/6', 'ukpga/1996/62'],
+    ['another series', 'ssi/2001/1', 'uksi/2001/1'],
+    ['two series neither of them uksi', 'wsi/1995/755', 'nisi/1995/755'],
+    ['a partial wsi path, a uksi record', 'wsi/2001', 'uksi/2001/958'],
+    ['a partial nisi path, a uksi record', 'nisi/1995', 'uksi/1995/756'],
+    ['a calendar path, the regnal record', 'ukpga/1936/6', 'ukpga/Edw8and1Geo6/1/6'],
+    ['a record naming no affecting item', 'uksi/1995/755', undefined],
+  ])('leaves out %s', (_case, path, affecting) => {
+    expect(effectMadeBy(madeBy(affecting), item(path))).toBe(false);
   });
 });
 

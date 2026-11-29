@@ -17,15 +17,19 @@
 import type { z } from '@cyanheads/mcp-ts-core';
 import { JsonRpcErrorCode } from '@cyanheads/mcp-ts-core/errors';
 import { createMockContext, getEnrichment, runToolContract } from '@cyanheads/mcp-ts-core/testing';
+import type { Pacer, PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
 import MarkdownIt from 'markdown-it';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getDocumentTool } from '@/mcp-server/tools/definitions/get-document.tool.js';
+import { renderNodes } from '@/services/legislation/clml/render.js';
 import { MAX_BODY_BYTES } from '@/services/legislation/legislation-client.js';
 import {
   TEXT_BUDGET_CHARS,
   TEXT_CEILING_CHARS,
 } from '@/services/legislation/legislation-service.js';
 import { ATTRIBUTION_LINES } from '@/services/legislation/reference-data.js';
+import { ResponseCache } from '@/services/legislation/response-cache.js';
+import { attr, findDescendant, parseXml, type XmlElement } from '@/services/legislation/xml.js';
 import {
   clml,
   contentText,
@@ -170,7 +174,6 @@ function renderedSize(result: RenderedFields): number {
 }
 
 const SCH1 = '/ukpga/2018/12/schedule/1/data.xml';
-const SCH1_WEB = 'https://www.legislation.gov.uk/ukpga/2018/12/schedule/1';
 
 /** Schedule 1 of the Data Protection Act 2018 as one table of `rows` rows, each amended under its own commentary. */
 function annotatedTable(rows: number): string {
@@ -209,15 +212,42 @@ function markdownLines(text: string): string[] {
   return lines;
 }
 
-/** `value` as a regular expression that matches it literally. */
-function literal(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * The notice of a provision served in chunks: its full rendered size, the chunk count, this
+ * chunk's number and span (the next chunk's start, except on the last), the text's length, and
+ * every chunk start, each sentence pinned word for word.
+ */
+const CHUNK_NOTICE = new RegExp(
+  `renders to (\\d+) characters(?: and has no smaller child provisions|, over the ${TEXT_BUDGET_CHARS}-character budget, and text_offset returns its text instead of the outline of its \\d+ child provisions), so its text is returned in (\\d+) chunks of at most ${TEXT_CEILING_CHARS} characters, each counting its annotations\\. Chunk (\\d+) of \\2(?:, the last, covers the text from text_offset (\\d+) to its end at (\\d+)\\.| covers the text from text_offset (\\d+) up to (\\d+) \\(the text runs to (\\d+)\\); call again with text_offset \\7 for the next chunk\\.) The chunks start at text_offset ((?:\\d+, )*\\d+)\\. A chunk that starts inside a table repeats the table's header rows, and each chunk carries the annotations and footnote definitions its text references, outside the offsets\\. The offsets hold while version\\.applied and editorial\\.modified are unchanged; if either differs from this read's, start again at text_offset 0\\.`,
+);
+
+/** The outline_notice sentence of an oversized provision's outline naming the read of its whole text, as a regular expression source. */
+const WHOLE_TEXT_SENTENCE = `To read its whole text instead, text outside the listed provisions included, call again with text_offset 0: it is returned in chunks of at most ${TEXT_CEILING_CHARS} characters\\.`;
+
+/** The numbers a chunk notice names; fails when `notice` carries none. */
+function chunkNotice(notice: string | undefined) {
+  const m = CHUNK_NOTICE.exec(notice ?? '');
+  if (!m) throw new Error(`no chunk notice in: ${notice}`);
+  const [, full, count, index, lastStart, lastEnd, start, next, length, starts] = m;
+  return {
+    full: Number(full),
+    count: Number(count),
+    index: Number(index),
+    start: Number(start ?? lastStart),
+    next: next === undefined ? undefined : Number(next),
+    length: Number(length ?? lastEnd),
+    starts: (starts as string).split(', ').map(Number),
+  };
 }
 
-/** The cut notice: the provision's full rendered size, and the size returned. */
-const CUT_NOTICE = new RegExp(
-  `renders to (\\d+) characters and has no smaller child provisions, so its text is cut to (\\d+) characters to fit the ${TEXT_CEILING_CHARS}-character ceiling, keeping only the annotations that text references\\. The full text is at ${literal(SCH1_WEB)}, and its XML at ${literal(`${SCH1_WEB}/data.xml`)}\\.`,
-);
+/** The text a `format()` result blockquotes under `### Text`, unquoted. */
+function contentBody(content: string): string {
+  const quoted = content.split('\n### Text\n\n')[1]?.split('\n\n')[0] ?? '';
+  return quoted
+    .split('\n')
+    .map((line) => (line === '>' ? '' : line.slice(2)))
+    .join('\n');
+}
 
 describe('provision reads', () => {
   it('reads current revised text with the effects touching the provision', async () => {
@@ -593,6 +623,279 @@ describe('provision reads', () => {
     expect(result.structuredContent).toMatchObject({ language: 'en' });
     expect(result.structuredContent).not.toHaveProperty('notice');
     expect(contentText(result)).toContain('language en');
+  });
+
+  /** Schedule 7 paragraph 15 of SI 2013/2033 has one text for E+W+S and another for N.I. (Design Decision 93). */
+  describe('per-extent texts', () => {
+    const VMR = 'uksi/2013/2033';
+    const P15 = `/${VMR}/schedule/7/paragraph/15`;
+    const P15_URI = `https://www.legislation.gov.uk${P15}`;
+    const VMR_FEED = unappliedFeed(VMR);
+    const ID_VMR = `/id/${VMR}`;
+    const niText = () => clml('uksi-2013-2033-schedule-7-paragraph-15-ni.xml');
+    const gbText = () => clml('uksi-2013-2033-schedule-7-paragraph-15-england.xml');
+    const bothTexts = () => clml('uksi-2013-2033-schedule-7-paragraph-15.xml');
+    const PARTS_NOTICE = `legislation.gov.uk holds separate texts of schedule/7/paragraph/15 for E+W+S and N.I.; this read returns the E+W+S text, and item ${P15_URI}/ni reads the N.I. text.`;
+    /** The N.I. text's fee table merges cells; the E+W+S text has no table. */
+    const SIMPLIFIED =
+      'Tables with merged cells were simplified; the XML link carries the exact layout.';
+    type Structured = Record<string, unknown> & { notice?: string; text: string };
+
+    it('reads the N.I. text an extent-qualified URI names, on both surfaces', async () => {
+      const up = createUpstream(
+        routes([`${P15}/ni/data.xml`, niText()], [VMR_FEED, noneUnapplied]),
+      );
+      const result = await runToolContract(getDocumentTool, { item: `${P15_URI}/ni` });
+      expect(up.paths()).toEqual([`${P15}/ni/data.xml`, VMR_FEED]);
+      const structured = result.structuredContent as Structured;
+      expect(structured.notice).toBe(SIMPLIFIED);
+      expect(structured).toMatchObject({
+        provision: {
+          path: 'schedule/7/paragraph/15',
+          label: 'Schedule 7 paragraph 15',
+          extent: 'N.I.',
+        },
+        version: { document_uri: `${P15_URI}/ni` },
+        links: { web: `${P15_URI}/ni`, xml: `${P15_URI}/ni/data.xml` },
+      });
+      expect(structured.text).toContain('1,755');
+      const annotations = (structured.annotations as { text: string; type: string }[]).filter(
+        (a) => a.type === 'E',
+      );
+      expect(annotations.map((a) => a.text)).toEqual([
+        'This version of this provision extends to Northern Ireland only; a separate version has been created for England and Wales and Scotland only',
+      ]);
+      const content = contentText(result);
+      expect(content).toContain('extent N.I.');
+      expect(content).toContain(`xml ${P15_URI}/ni/data.xml`);
+      expect(content).toContain('1,755');
+    });
+
+    it('reads the E+W+S text at /england', async () => {
+      const up = createUpstream(
+        routes([`${P15}/england/data.xml`, gbText()], [VMR_FEED, noneUnapplied]),
+      );
+      const { output, notice } = await read({ item: `${P15_URI}/england` });
+      expect(up.paths()).toEqual([`${P15}/england/data.xml`, VMR_FEED]);
+      expect(notice).toBeUndefined();
+      expect(output).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', extent: 'E+W+S' },
+        links: { xml: `${P15_URI}/england/data.xml` },
+      });
+      expect(output.text).not.toContain('1,755');
+    });
+
+    it.each([
+      ['a dated URI', { item: `${P15_URI}/ni/2024-05-17` }],
+      ['a URI and version', { item: `${P15_URI}/ni`, version: '2024-05-17' }],
+    ])('reads the extent at a date from %s, extent before version', async (_, input) => {
+      const up = createUpstream(
+        routes([`${P15}/ni/2024-05-17/data.xml`, niText()], [VMR_FEED, noneUnapplied]),
+      );
+      const { output } = await read(input);
+      expect(up.paths()).toEqual([`${P15}/ni/2024-05-17/data.xml`, VMR_FEED]);
+      expect(output).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', extent: 'N.I.' },
+        version: { requested: '2024-05-17', applied: '2024-05-17' },
+        links: { xml: `${P15_URI}/ni/2024-05-17/data.xml` },
+      });
+    });
+
+    it.each([
+      ['NI', 'ni', niText],
+      ['=ni', 'ni', niText],
+      ['ni+england', 'england+ni', bothTexts],
+    ])('sends the extent segment %s as %s', async (segment, sent, text) => {
+      const up = createUpstream(
+        routes([`${P15}/${sent}/data.xml`, text()], [VMR_FEED, noneUnapplied]),
+      );
+      const { output } = await read({ item: `${P15_URI}/${segment}` });
+      expect(up.paths()).toEqual([`${P15}/${sent}/data.xml`, VMR_FEED]);
+      expect(output.links.xml).toBe(`${P15_URI}/${sent}/data.xml`);
+    });
+
+    it.each([
+      [
+        'a trailing extent on the provision path',
+        { item: VMR, provision: 'schedule/7/paragraph/15/ni' },
+      ],
+      [
+        'an item URI extent with the provision input',
+        { item: `https://www.legislation.gov.uk/${VMR}/ni`, provision: 'schedule/7/paragraph/15' },
+      ],
+    ])('reads %s as the extent URI does', async (_, input) => {
+      createUpstream(routes([`${P15}/ni/data.xml`, niText()], [VMR_FEED, noneUnapplied]));
+      const byUri = await runToolContract(getDocumentTool, { item: `${P15_URI}/ni` });
+      const up = createUpstream(
+        routes([`${P15}/ni/data.xml`, niText()], [VMR_FEED, noneUnapplied]),
+      );
+      const byPath = await runToolContract(getDocumentTool, input);
+      expect(up.paths()).toEqual([`${P15}/ni/data.xml`, VMR_FEED]);
+      expect(byPath.structuredContent).toEqual(byUri.structuredContent);
+      expect(byPath.structuredContent).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', label: 'Schedule 7 paragraph 15' },
+      });
+    });
+
+    it.each([
+      [
+        'a provision with one text that does not extend there',
+        { item: 'https://www.legislation.gov.uk/ukpga/2010/15/section/13/ni' },
+        '/ukpga/2010/15/section/13/ni/data.xml',
+        '/id/ukpga/2010/15',
+        'ukpga/2010/15 exists but has no document at section/13 for extent ni (version current).',
+      ],
+      [
+        'a date before the extent had its own text',
+        { item: `${P15_URI}/ni`, version: '2015-01-01' },
+        `${P15}/ni/2015-01-01/data.xml`,
+        ID_VMR,
+        `${VMR} exists but has no document at schedule/7/paragraph/15 for extent ni (version 2015-01-01).`,
+      ],
+    ])(
+      'fails provision_not_found naming the extent for %s',
+      async (_, input, path, id, message) => {
+        const item = id.slice('/id/'.length);
+        const up = createUpstream(
+          routes([path, notFound()], [id, redirect(303, `/${item}/contents`)]),
+        );
+        const error = await failure(input);
+        expect(up.paths()).toEqual([path, id]);
+        expect(error).toMatchObject({
+          code: JsonRpcErrorCode.NotFound,
+          message,
+          data: {
+            reason: 'provision_not_found',
+            recovery: { hint: expect.stringContaining('without the extent segment ni') },
+          },
+        });
+      },
+    );
+
+    it('re-reads once with the extent when an alias redirect drops it', async () => {
+      const ALIAS = `/${VMR}/schedule/7/article/15/ni/data.xml`;
+      const up = createUpstream(
+        routes(
+          [ALIAS, redirect(303, `${P15}/data.xml`)],
+          [`${P15}/data.xml`, bothTexts()],
+          [`${P15}/ni/data.xml`, niText()],
+          [VMR_FEED, noneUnapplied],
+        ),
+      );
+      const { output, notice } = await read({ item: VMR, provision: 'schedule/7/article/15/ni' });
+      expect(up.paths()).toEqual([ALIAS, `${P15}/data.xml`, `${P15}/ni/data.xml`, VMR_FEED]);
+      expect(output).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', extent: 'N.I.' },
+        links: { xml: `${P15_URI}/ni/data.xml` },
+      });
+      expect(output.text).toContain('1,755');
+      expect(notice).toBe(
+        `legislation.gov.uk serves schedule/7/article/15 of ${VMR} at schedule/7/paragraph/15, which provision.path reports. ${SIMPLIFIED}`,
+      );
+    });
+
+    it('fails provision_not_found naming the extent, without the /id check, when the re-read after an alias redirect 404s, on both surfaces', async () => {
+      /** The first read returned the item, so the 404 is the extent's alone; an /id check that could not start would report the document missing. */
+      const ALIAS = `/${VMR}/schedule/7/article/15/ni/data.xml`;
+      const up = createUpstream(
+        routes(
+          [ALIAS, redirect(303, `${P15}/data.xml`)],
+          [`${P15}/data.xml`, bothTexts()],
+          [`${P15}/ni/data.xml`, notFound()],
+        ),
+      );
+      const result = await runToolContract(getDocumentTool, {
+        item: VMR,
+        provision: 'schedule/7/article/15/ni',
+      });
+      expect(up.paths()).toEqual([ALIAS, `${P15}/data.xml`, `${P15}/ni/data.xml`]);
+      const message = `${VMR} exists but has no document at schedule/7/article/15 for extent ni (version current).`;
+      expect(errorOf(result)).toMatchObject({
+        code: JsonRpcErrorCode.NotFound,
+        message,
+        data: { reason: 'provision_not_found' },
+      });
+      expect(contentText(result)).toContain(message);
+    });
+
+    it('fails provision_not_found naming the extent when the re-read is redirected to a path without it again', async () => {
+      /** Serving that text would put the unqualified text under extent-qualified links. */
+      const ALIAS = `/${VMR}/schedule/7/article/15/ni/data.xml`;
+      const up = createUpstream(
+        routes(
+          [ALIAS, redirect(303, `${P15}/data.xml`)],
+          [`${P15}/data.xml`, bothTexts()],
+          [`${P15}/ni/data.xml`, redirect(303, `${P15}/data.xml`)],
+        ),
+      );
+      const error = await failure({ item: VMR, provision: 'schedule/7/article/15/ni' });
+      /** The second hop to the unqualified text is the cached copy of the first. */
+      expect(up.paths()).toEqual([ALIAS, `${P15}/data.xml`, `${P15}/ni/data.xml`]);
+      expect(error).toMatchObject({
+        code: JsonRpcErrorCode.NotFound,
+        message: `${VMR} exists but has no document at schedule/7/article/15 for extent ni (version current).`,
+        data: { reason: 'provision_not_found' },
+      });
+    });
+
+    it('keys the re-read on the served URL, not dc:identifier: a made text naming no extent is not re-read', async () => {
+      const made = fixture('clml/uksi-2013-2033-schedule-7-paragraph-15-ni.xml').replace(
+        `<dc:identifier>http://www.legislation.gov.uk${P15}/ni</dc:identifier>`,
+        `<dc:identifier>http://www.legislation.gov.uk${P15}/made</dc:identifier>`,
+      );
+      const up = createUpstream(
+        routes([`${P15}/ni/made/data.xml`, ok(made)], [VMR_FEED, noneUnapplied]),
+      );
+      const { output } = await read({ item: `${P15_URI}/ni/made` });
+      expect(up.paths()).toEqual([`${P15}/ni/made/data.xml`, VMR_FEED]);
+      expect(output.links.xml).toBe(`${P15_URI}/ni/made/data.xml`);
+    });
+
+    it('reads the item as before when an item URI carries an extent and no provision', async () => {
+      const up = createUpstream(
+        routes(['/ukpga/2018/12/contents/data.xml', clml('ukpga-2018-12-contents.xml')]),
+      );
+      const { output } = await read({ item: 'https://www.legislation.gov.uk/ukpga/2018/12/ni' });
+      expect(up.paths()).toEqual(['/ukpga/2018/12/contents/data.xml']);
+      expect(output).toMatchObject({
+        kind: 'outline',
+        links: { xml: 'https://www.legislation.gov.uk/ukpga/2018/12/data.xml' },
+      });
+    });
+
+    it('names the text an unqualified read returns and the URI reading each other one, on both surfaces', async () => {
+      const up = createUpstream(
+        routes([`${P15}/data.xml`, bothTexts()], [VMR_FEED, noneUnapplied]),
+      );
+      const result = await runToolContract(getDocumentTool, {
+        item: VMR,
+        provision: 'schedule/7/paragraph/15',
+      });
+      expect(up.paths()).toEqual([`${P15}/data.xml`, VMR_FEED]);
+      const structured = result.structuredContent as Structured;
+      expect(structured).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', extent: 'E+W+S' },
+        links: { xml: `${P15_URI}/data.xml` },
+      });
+      expect(structured.text).not.toContain('1,755');
+      expect(structured.notice).toBe(PARTS_NOTICE);
+      expect(markdownLines(contentText(result))).toContain(PARTS_NOTICE);
+    });
+
+    it('carries the redirect notice and the per-extent notice together, in that order', async () => {
+      const ALIAS = `/${VMR}/schedule/7/article/15/data.xml`;
+      createUpstream(
+        routes(
+          [ALIAS, redirect(303, `${P15}/data.xml`)],
+          [`${P15}/data.xml`, bothTexts()],
+          [VMR_FEED, noneUnapplied],
+        ),
+      );
+      const { notice } = await read({ item: VMR, provision: 'schedule/7/article/15' });
+      expect(notice).toBe(
+        `legislation.gov.uk serves schedule/7/article/15 of ${VMR} at schedule/7/paragraph/15, which provision.path reports. ${PARTS_NOTICE}`,
+      );
+    });
   });
 });
 
@@ -975,7 +1278,7 @@ describe('enclosing elements and headings', () => {
     );
   });
 
-  it('keeps every entry whole when the text is cut to the ceiling, outside the measured size', async () => {
+  it('keeps every entry whole when the text is served in chunks, outside the measured size', async () => {
     const xml = inflate(
       fixture('clml/ukpga-2018-12-section-45-2-f.xml'),
       'http://www.legislation.gov.uk/id/ukpga/2018/12/section/45/2/f',
@@ -984,8 +1287,7 @@ describe('enclosing elements and headings', () => {
     createUpstream(routes([S45_2_F, ok(xml)], [DPA_FEED, noneUnapplied]));
     const { output, notice } = await read({ item: 'ukpga/2018/12', provision: 'section/45/2/f' });
     expect(output.kind).toBe('full');
-    const cut = /so its text is cut to (\d+) characters/.exec(notice ?? '');
-    expect(Number(cut?.[1])).toBe(renderedSize(output));
+    expect(notice).toMatch(/so its text is returned in 2 chunks .* Chunk 1 of 2 covers the text/);
     expect(renderedSize(output)).toBeLessThanOrEqual(TEXT_CEILING_CHARS);
     expect(output.provision?.enclosing).toEqual(S45_2_F_ENCLOSING);
   });
@@ -1156,6 +1458,43 @@ describe('unapplied effects on enclosing and contained provisions', () => {
       '4 more unapplied effects (4 outstanding) touch provisions inside Part 77 Cross-heading 1; the outline does not list them, and editorial.outstanding_effects counts the outstanding ones. Read a provision from the outline to list those on it, or call uklaw_get_amendments with item uksi/1998/3132 and status "unapplied", without provision, for the item\'s full list.';
     expect(s.notice).toContain(notice);
     expect(markdownLines(contentText(result)).join(' ')).toContain(notice);
+  });
+
+  it('lists every effect inside an oversized container read with text_offset, as a full read does, on both surfaces', async () => {
+    const xml = inflate(
+      fixture('clml/uksi-1998-3132-part-77-crossheading-1.xml'),
+      'http://www.legislation.gov.uk/id/uksi/1998/3132/rule/77.3',
+      TEXT_BUDGET_CHARS,
+    );
+    createUpstream(routes([CPR_XH1, ok(xml)], [CPR_FEED, cprFeed]));
+    const result = await runToolContract(getDocumentTool, {
+      item: 'uksi/1998/3132',
+      provision: 'part/77/crossheading/1',
+      text_offset: 0,
+    });
+    const s = result.structuredContent as Structured;
+    expect(s.kind).toBe('full');
+    expect(s).not.toHaveProperty('outline');
+    expect(labels(s).toSorted()).toEqual(
+      [
+        'Pt. 77 Table of Contents',
+        'Pt. 77 Table of Contents',
+        'Pt. 77 Table of Contents',
+        'rule 77.1A(a)',
+        'rule 77.1A(b)',
+        'rule 77.1A(c)',
+        'rule 77.3 heading',
+        'rule 77.3(b)',
+      ].toSorted(),
+    );
+    expect(s.editorial.outstanding_effects).toBe(8);
+    expect(s.notice).toMatch(
+      /^Part 77 Cross-heading 1 renders to \d+ characters, over the 20000-character budget, and text_offset returns its text instead of the outline of its \d+ child provisions; it fits one chunk, so the whole text is returned\.$/,
+    );
+    const text = contentText(result);
+    expect(text).toContain('### Unapplied effects (8 listed)');
+    expect(text).toContain(s.notice);
+    expect(text).not.toContain('the outline does not list them');
   });
 
   describe('the caveat on a container outline', () => {
@@ -1420,10 +1759,127 @@ describe('unapplied effects on enclosing and contained provisions', () => {
     });
   });
 
+  describe('an expired entry served when its revalidation is refused or shed (Design Decision 38)', () => {
+    const S65 = '/ukpga/2018/12/section/65/data.xml';
+    /** When an entry fetched at the test clock's start with a 1 s max-age expired. */
+    const EXPIRED = '2026-09-26T12:00:01Z';
+    const FEED_REFUSED = `${DPA_FEED} (expired ${EXPIRED}; legislation.gov.uk answered HTTP 429)`;
+    const one = (listed: string) =>
+      `This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${listed}. Call again later for a fresh copy.`;
+
+    /**
+     * One process: a read of `provision` that caches its fragment and the item's
+     * unapplied changes feed (1 s max-age where `expire` names it, else an
+     * hour), then the clock moved past the 1 s expiry.
+     */
+    async function primed(
+      provision: 'section/45' | 'section/65',
+      expire: { feed: boolean; fragment: boolean },
+    ) {
+      const [path, fragment, changes] =
+        provision === 'section/45'
+          ? [S45, 'ukpga-2018-12-section-45.xml', 'changes-empty.feed']
+          : [S65, 'ukpga-2018-12-section-65.xml', 'changes-unapplied-affected-ukpga-2018-12.feed'];
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      createUpstream(
+        routes(
+          [path, clml(fragment, expire.fragment ? { maxAge: 1 } : {})],
+          [DPA_FEED, feed(changes, expire.feed ? { maxAge: 1 } : {})],
+        ),
+        { clock, cache },
+      );
+      const first = await runToolContract(getDocumentTool, { item: 'ukpga/2018/12', provision });
+      clock.t += 2_000;
+      return { cache, clock, first, path };
+    }
+
+    it('with a fresh fragment and an expired feed, names only the feed, on both surfaces', async () => {
+      const { cache, clock, first } = await primed('section/45', { feed: true, fragment: false });
+      const up = createUpstream(routes([DPA_FEED, status(429)]), { clock, cache });
+      const result = await runToolContract(getDocumentTool, {
+        item: 'ukpga/2018/12',
+        provision: 'section/45',
+      });
+      expect(up.paths()).toEqual([DPA_FEED]);
+      const notice = one(FEED_REFUSED);
+      expect(first.structuredContent).not.toHaveProperty('notice');
+      expect(result.structuredContent).toEqual({ ...(first.structuredContent as object), notice });
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('with both expired, names the fragment and then the feed', async () => {
+      const { cache, clock, first } = await primed('section/45', { feed: true, fragment: true });
+      const up = createUpstream(routes([S45, status(429)], [DPA_FEED, status(429)]), {
+        clock,
+        cache,
+      });
+      const result = await runToolContract(getDocumentTool, {
+        item: 'ukpga/2018/12',
+        provision: 'section/45',
+      });
+      expect(up.paths()).toEqual([S45, DPA_FEED]);
+      const notice = `This result uses 2 expired cached copies that could not be revalidated, so they may be out of date: ${S45} (expired ${EXPIRED}; legislation.gov.uk answered HTTP 429); ${FEED_REFUSED}. Call again later for fresh copies.`;
+      expect(result.structuredContent).toEqual({ ...(first.structuredContent as object), notice });
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('keeps the checked-effects notice in the same string, the disclosure after it', async () => {
+      const { cache, clock, first } = await primed('section/65', { feed: true, fragment: false });
+      createUpstream(routes([DPA_FEED, status(429)]), { clock, cache });
+      const result = await runToolContract(getDocumentTool, {
+        item: 'ukpga/2018/12',
+        provision: 'section/65',
+      });
+      const checked =
+        'The item\'s unapplied changes feed holds 309 effects; the first 3 were checked against the provisions enclosing this one (part/3, part/3/chapter/4, part/3/chapter/4/crossheading/general-obligations). Call uklaw_get_amendments with item ukpga/2018/12 and status "unapplied", without provision, for the rest.';
+      expect((first.structuredContent as Structured).notice).toBe(checked);
+      const notice = `${checked} ${one(FEED_REFUSED)}`;
+      expect(result.structuredContent).toEqual({ ...(first.structuredContent as object), notice });
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('fails the read of a caller that cancels while the feed’s refusal comes back', async () => {
+      const { cache, clock } = await primed('section/45', { feed: true, fragment: false });
+      const controller = new AbortController();
+      const inner = openPacer();
+      /** The caller cancels after the feed's request was refused, before the client decides what to serve. */
+      const cancelling: Pacer = {
+        get cooldown() {
+          return inner.cooldown;
+        },
+        run<T>(task: (signal: AbortSignal) => Promise<T>, options?: PacerRunOptions): Promise<T> {
+          return inner.run(task, options).catch((error: unknown) => {
+            controller.abort();
+            throw error;
+          });
+        },
+        dispose: () => inner.dispose(),
+        [Symbol.dispose]: () => inner.dispose(),
+      };
+      createUpstream(routes([DPA_FEED, status(429)]), { clock, cache, pacer: cancelling });
+      const ctx = createMockContext({ errors: getDocumentTool.errors, signal: controller.signal });
+      await expect(
+        getDocumentTool.handler(
+          getDocumentTool.input.parse({ item: 'ukpga/2018/12', provision: 'section/45' }),
+          ctx,
+        ),
+      ).rejects.toMatchObject({
+        code: JsonRpcErrorCode.RateLimited,
+        data: { reason: 'upstream_refused' },
+      });
+      expect(getEnrichment(ctx).notice).toBeUndefined();
+    });
+  });
+
   it('skips the check for a draft, with no request and no notice', async () => {
     const DRAFT = 'ukdsi/2026/9780348287233';
     const path = `/${DRAFT}/regulation/1/data.xml`;
-    const xml = fixture('clml/uksi-1986-1078-regulation-1.xml').replaceAll('uksi/1986/1078', DRAFT);
+    /** The SI's fragment at the draft's paths, without its made date: a draft records none. */
+    const made = /<ukm:Made Date="1986-06-25"\/>/;
+    const recorded = fixture('clml/uksi-1986-1078-regulation-1.xml');
+    expect(recorded).toMatch(made);
+    const xml = recorded.replaceAll('uksi/1986/1078', DRAFT).replace(made, '');
     const up = createUpstream([{ path, respond: ok(xml) }]);
     const { notice } = await read({ item: DRAFT, provision: 'regulation/1' });
     expect(up.paths()).toEqual([path]);
@@ -1722,6 +2178,74 @@ describe('oversized fragments', () => {
     expect(output.unapplied_effects).toHaveLength(3);
   });
 
+  it('reads an outlined provision’s whole text in chunks with text_offset, and its outline names text_offset 0, on both surfaces', async () => {
+    const big = inflate(
+      fixture('clml/ukpga-2018-12-section-45.xml'),
+      'http://www.legislation.gov.uk/id/ukpga/2018/12/section/45/2/g',
+      TEXT_CEILING_CHARS + 5_000,
+    );
+    createUpstream([
+      { path: S45, respond: ok(big) },
+      { path: DPA_FEED, respond: noneUnapplied },
+    ]);
+    const input = { item: 'ukpga/2018/12', provision: 'section/45' };
+    const outlined = await runToolContract(getDocumentTool, input);
+    const outline = outlined.structuredContent as { kind: string; outline_notice?: string };
+    expect(outline.kind).toBe('outline');
+    const sentence = new RegExp(` ${WHOLE_TEXT_SENTENCE}$`);
+    expect(outline.outline_notice).toMatch(sentence);
+    expect(markdownLines(contentText(outlined)).join('\n')).toMatch(
+      new RegExp(`${WHOLE_TEXT_SENTENCE}$`, 'm'),
+    );
+
+    /** outline_offset is ignored once text is returned. */
+    const first = await runToolContract(getDocumentTool, {
+      ...input,
+      text_offset: 0,
+      outline_offset: 5,
+    });
+    const s = first.structuredContent as RenderedFields & {
+      kind: string;
+      notice?: string;
+      outline?: unknown;
+      unapplied_effects: unknown[];
+    };
+    expect(s.kind).toBe('full');
+    expect(s).not.toHaveProperty('outline');
+    expect(s.text?.startsWith('**Right of access by the data subject**\n')).toBe(true);
+    expect(s.unapplied_effects).toHaveLength(3);
+    const position = chunkNotice(s.notice);
+    expect(s.notice).toMatch(
+      /^Section 45 renders to \d+ characters, over the 20000-character budget, and text_offset returns its text instead of the outline of its 8 child provisions, so its text is returned in 3 chunks /,
+    );
+    /**
+     * The padded (2)(g) line runs past the ceiling on its own: the first chunk ends at the line
+     * break before it, the second inside it after a whole word, the third holds the rest.
+     */
+    expect(position).toMatchObject({ count: 3, index: 1, start: 0 });
+    expect(contentText(first)).toContain(s.notice);
+    expect(contentBody(contentText(first))).toBe(s.text);
+    expect(s.text?.endsWith('\n')).toBe(true);
+    const texts = [s.text ?? ''];
+    for (const [i, start] of position.starts.slice(1).entries()) {
+      const chunk = await runToolContract(getDocumentTool, { ...input, text_offset: start });
+      const c = chunk.structuredContent as RenderedFields & { notice?: string };
+      expect(chunkNotice(c.notice)).toMatchObject({
+        index: i + 2,
+        start,
+        next: position.starts[i + 2],
+      });
+      expect(contentBody(contentText(chunk))).toBe(c.text);
+      texts.push(c.text ?? '');
+    }
+    expect(texts[1]).toMatch(/[a-z]$/);
+    expect(texts[2]).toMatch(/^ /);
+    /** No table, no footnotes: the chunks are the text itself, end to end. */
+    expect(texts.map((t) => t.length)).toEqual(
+      position.starts.map((start, i) => (position.starts[i + 1] ?? position.length) - start),
+    );
+  });
+
   it('returns the whole text, with a notice, when an oversized provision with no smaller children is within the ceiling', async () => {
     const big = inflate(
       fixture('clml/ukpga-2018-12-section-45.xml'),
@@ -1744,14 +2268,41 @@ describe('oversized fragments', () => {
     );
   });
 
-  it('cuts a leafless provision with one line past the ceiling at a word, on both surfaces', async () => {
+  it('returns at text_offset 0 what a read without it returns when the provision fits one chunk, and fails at any other offset, on both surfaces', async () => {
+    const big = inflate(
+      fixture('clml/ukpga-2018-12-section-45.xml'),
+      'http://www.legislation.gov.uk/id/ukpga/2018/12/section/45/2/g',
+      TEXT_BUDGET_CHARS + 1_000,
+    );
+    const S45_2_G = '/ukpga/2018/12/section/45/2/g/data.xml';
+    createUpstream([
+      { path: S45_2_G, respond: ok(big) },
+      { path: DPA_FEED, respond: noneUnapplied },
+    ]);
+    const input = { item: 'ukpga/2018/12', provision: 'section/45/2/g' };
+    const plain = await runToolContract(getDocumentTool, input);
+    const zero = await runToolContract(getDocumentTool, { ...input, text_offset: 0 });
+    expect(zero.structuredContent).toEqual(plain.structuredContent);
+    expect(contentText(zero)).toBe(contentText(plain));
+    expect((zero.structuredContent as { kind: string }).kind).toBe('full');
+
+    const one = await runToolContract(getDocumentTool, { ...input, text_offset: 1 });
+    const message =
+      'text_offset 1 is not where a chunk of the text of section/45/2/g starts; the chunks start at text_offset 0 for the text at version.applied 2026-06-19 and editorial.modified 2026-07-09. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.';
+    expect(errorOf(one)).toMatchObject({
+      code: JsonRpcErrorCode.ValidationError,
+      message,
+      data: { reason: 'invalid_text_offset' },
+    });
+    expect(contentText(one)).toContain(message);
+  });
+
+  it('serves a leafless provision with one line past the ceiling in chunks cut at a word, on both surfaces', async () => {
     /** The audit's single-cell Schedule: one table row of about a million characters. */
     const xml = `<Legislation><Primary><Schedules><Schedule DocumentURI="http://www.legislation.gov.uk/ukpga/2018/12/schedule/1" IdURI="http://www.legislation.gov.uk/id/ukpga/2018/12/schedule/1"><Tabular><table><tr><td>${'x '.repeat(500_000)}</td></tr></table></Tabular></Schedule></Schedules></Primary></Legislation>`;
     createUpstream([{ path: SCH1, respond: ok(xml) }]);
-    const result = await runToolContract(getDocumentTool, {
-      item: 'ukpga/2018/12',
-      provision: 'schedule/1',
-    });
+    const input = { item: 'ukpga/2018/12', provision: 'schedule/1' };
+    const result = await runToolContract(getDocumentTool, input);
     const structured = result.structuredContent as RenderedFields & {
       kind: string;
       notice?: string;
@@ -1763,17 +2314,59 @@ describe('oversized fragments', () => {
     expect(text.length).toBeLessThanOrEqual(TEXT_CEILING_CHARS);
     expect(text.length).toBeGreaterThan(TEXT_CEILING_CHARS - 3);
     expect(structured.annotations).toEqual([]);
-    const [, full, cut] = CUT_NOTICE.exec(structured.notice ?? '') ?? [];
-    expect(Number(full)).toBeGreaterThan(1_000_000);
-    expect(Number(cut)).toBe(renderedSize(structured));
+    const position = chunkNotice(structured.notice);
+    expect(position.full).toBeGreaterThan(1_000_000);
+    expect(position).toMatchObject({ index: 1, start: 0, next: text.length });
+    expect(position.count).toBe(position.starts.length);
+    expect(position.count).toBeGreaterThan(25);
 
     const content = contentText(result);
     expect(content).toContain(`> ${text}\n`);
-    expect(content).toMatch(CUT_NOTICE);
+    expect(content).toContain(structured.notice);
     expect(content.length).toBeLessThan(TEXT_CEILING_CHARS + 5_000);
+
+    /** The next chunk starts at the character after the cut word: the space before the next. */
+    const second = await runToolContract(getDocumentTool, { ...input, text_offset: position.next });
+    const next = second.structuredContent as { text?: string; notice?: string };
+    expect(next.text).toMatch(/^(?: x)+$/);
+    expect(chunkNotice(next.notice)).toMatchObject({ index: 2, start: position.next });
   });
 
-  it('cuts a leafless table past the ceiling at a row, keeping only the annotations the kept rows reference, on both surfaces', async () => {
+  it('names the simplified table only on the chunks that hold part of it, on both surfaces', async () => {
+    /** About 63,000 characters of paragraphs, then a table with a merged header cell: only the last chunk holds the table. */
+    const paragraphs = Array.from(
+      { length: 600 },
+      (_, i) => `<P><Text>Paragraph ${i} ${'z'.repeat(90)}</Text></P>`,
+    ).join('');
+    const table =
+      '<Tabular><table><tr><th colspan="2">Merged head</th></tr><tr><td>a</td><td>b</td></tr></table></Tabular>';
+    const xml = `<Legislation><Primary><Schedules><Schedule DocumentURI="http://www.legislation.gov.uk/ukpga/2018/12/schedule/1" IdURI="http://www.legislation.gov.uk/id/ukpga/2018/12/schedule/1">${paragraphs}${table}</Schedule></Schedules></Primary></Legislation>`;
+    createUpstream([{ path: SCH1, respond: ok(xml) }]);
+    const input = { item: 'ukpga/2018/12', provision: 'schedule/1' };
+    const SIMPLIFIED =
+      'Tables with merged cells were simplified; the XML link carries the exact layout.';
+    const first = await runToolContract(getDocumentTool, input);
+    const { starts } = chunkNotice((first.structuredContent as { notice?: string }).notice);
+    expect(starts.length).toBeGreaterThan(1);
+    for (const [i, start] of starts.entries()) {
+      const result =
+        i === 0 ? first : await runToolContract(getDocumentTool, { ...input, text_offset: start });
+      const s = result.structuredContent as { kind: string; text?: string; notice?: string };
+      expect(s.kind).toBe('full');
+      expect(chunkNotice(s.notice)).toMatchObject({ index: i + 1, start });
+      expect(contentText(result)).toContain(s.notice);
+      if (i < starts.length - 1) {
+        expect(s.text).not.toContain('Merged head');
+        expect(s.notice).not.toContain(SIMPLIFIED);
+        expect(contentText(result)).not.toContain(SIMPLIFIED);
+      } else {
+        expect(s.text).toContain('| Merged head |');
+        expect(s.notice?.endsWith(`. ${SIMPLIFIED}`)).toBe(true);
+      }
+    }
+  });
+
+  it('serves a leafless table past the ceiling in chunks cut at a row, each with only the annotations its rows reference, on both surfaces', async () => {
     createUpstream([{ path: SCH1, respond: ok(annotatedTable(2_000)) }]);
     const result = await runToolContract(getDocumentTool, {
       item: 'ukpga/2018/12',
@@ -1795,7 +2388,8 @@ describe('oversized fragments', () => {
     expect(text.startsWith('## Schedule 1 — Fees\n\n| [F1 Entry 1 of the table] | Value 1 |')).toBe(
       true,
     );
-    expect(text.split('\n').at(-1)).toBe(lastRow);
+    /** The chunk ends at its last row's line break: the next chunk starts on the next row. */
+    expect(text.endsWith(`\n${lastRow}\n`)).toBe(true);
     expect(text).not.toContain(`Entry ${kept + 1} of the table`);
     const size = renderedSize(structured);
     expect(size).toBeLessThanOrEqual(TEXT_CEILING_CHARS);
@@ -1807,18 +2401,154 @@ describe('oversized fragments', () => {
         TEXT_CEILING_CHARS,
       );
     }
-    const [, full, cut] = CUT_NOTICE.exec(structured.notice ?? '') ?? [];
-    expect(Number(full)).toBeGreaterThan(5 * TEXT_CEILING_CHARS);
-    expect(Number(cut)).toBe(size);
+    const position = chunkNotice(structured.notice);
+    expect(position.full).toBeGreaterThan(5 * TEXT_CEILING_CHARS);
+    expect(position).toMatchObject({ index: 1, start: 0, next: text.length });
 
     const content = contentText(result);
     expect(content).toContain(`> ${lastRow}`);
     expect(content).not.toContain(`Entry ${kept + 1} of the table`);
     expect(content).toContain(`- **F${kept}** (F: Textual amendment)`);
     expect(content).not.toContain(`**F${kept + 1}**`);
-    expect(content).toMatch(CUT_NOTICE);
-    /** format() adds list markup to each annotation; the uncut table renders to about ten times this. */
+    expect(content).toContain(structured.notice);
+    /** format() adds list markup to each annotation; the whole table renders to about ten times this. */
     expect(content.length).toBeLessThan(1.5 * TEXT_CEILING_CHARS);
+  });
+
+  describe('a recorded 1,890-row table: Annex II of the Cosmetics Regulation', () => {
+    const ANNEX_II = '/eur/2009/1223/annex/II/data.xml';
+    const input = { item: 'eur/2009/1223', provision: 'annex/II' };
+    /** Where its six chunks start, measured on the recorded annex: each at a row no rowspan crosses into. */
+    const STARTS = [0, 38_153, 77_934, 117_098, 150_101, 188_220];
+    const LENGTH = 213_952;
+    const HEADING = '## ANNEX II — LIST OF SUBSTANCES PROHIBITED IN COSMETIC PRODUCTS\n\n';
+    const HEADER = [
+      '| Reference number | Substance identification | | |',
+      '| --- | --- | --- | --- |',
+      '| Chemical name/INN | CAS number | EC number | |',
+      '| a | b | c | d |',
+      '',
+    ].join('\n');
+    const SIMPLIFIED =
+      'Tables with merged cells were simplified; the XML link carries the exact layout.';
+    const wire = () =>
+      createUpstream(
+        routes(
+          [ANNEX_II, clml('eur-2009-1223-annex-II.xml')],
+          [unappliedFeed('eur/2009/1223'), noneUnapplied],
+        ),
+      );
+    const readAt = async (text_offset?: number) => {
+      const result = await runToolContract(getDocumentTool, {
+        ...input,
+        ...(text_offset === undefined ? {} : { text_offset }),
+      });
+      return {
+        result,
+        s: result.structuredContent as RenderedFields & { kind: string; notice?: string },
+        content: contentText(result),
+      };
+    };
+
+    it('walks every next text_offset the notices name, the chunks rebuilding the annex on both surfaces', async () => {
+      wire();
+      const slices: string[] = [];
+      let offset: number | undefined;
+      for (let i = 0; i < STARTS.length + 1; i += 1) {
+        const { s, content } = await readAt(offset);
+        expect(s.kind).toBe('full');
+        const text = s.text ?? '';
+        const position = chunkNotice(s.notice);
+        expect(position).toMatchObject({
+          count: STARTS.length,
+          index: i + 1,
+          start: STARTS[i],
+          next: STARTS[i + 1],
+          length: LENGTH,
+          starts: STARTS,
+        });
+        /** Two notices at once, joined in one: the chunk's position, then the simplified table. */
+        expect(s.notice).toBe(
+          `This provision ${CHUNK_NOTICE.exec(s.notice ?? '')?.[0]} ${SIMPLIFIED}`,
+        );
+        expect(content).toContain(s.notice);
+        expect(contentBody(content)).toBe(text);
+
+        /** The header rows open every chunk after the first, outside the offsets; the first opens with the heading, then them. */
+        const lead = i === 0 ? '' : HEADER;
+        expect(text.startsWith(i === 0 ? `${HEADING}${HEADER}` : HEADER)).toBe(true);
+        const slice = text.slice(
+          lead.length,
+          lead.length + (position.next ?? LENGTH) - position.start,
+        );
+        if (position.next !== undefined) expect(slice.endsWith('\n')).toBe(true);
+        if (i > 0) expect(slice.split('\n')[0]).toMatch(/^\| (?:\[F\d+ )?\d+\]? \|/);
+        slices.push(slice);
+
+        /** After the slice, only the definitions of the footnotes the chunk references, in number order. */
+        const tail = text.slice(lead.length + slice.length);
+        const referenced = [
+          ...new Set([...`${lead}${slice}`.matchAll(/\[\^(\d+)\]/g)].map(([, n]) => Number(n))),
+        ];
+        if (referenced.length === 0) expect(tail).toBe('');
+        else {
+          expect(tail).toMatch(/^\n{1,2}\[\^/);
+          expect(
+            tail
+              .trimStart()
+              .split('\n')
+              .map((l) => Number(/^\[\^(\d+)\]: \S/.exec(l)?.[1])),
+          ).toEqual(referenced.toSorted((a, b) => a - b));
+        }
+
+        /** Within the ceiling, measured as chars is, with exactly the annotations its text references. */
+        expect(renderedSize(s)).toBeLessThanOrEqual(TEXT_CEILING_CHARS);
+        const labels = new Set([...text.matchAll(/\[([A-Z]\d+)[\s\]]/g)].map(([, l]) => l));
+        expect(new Set(s.annotations?.map((a) => a.label))).toEqual(labels);
+        for (const label of labels) expect(content).toContain(`- **${label}** (`);
+
+        offset = position.next;
+        if (offset === undefined) break;
+      }
+      expect(slices).toHaveLength(STARTS.length);
+      /** No gap and no overlap: the slices are the whole render's body, its footnote definitions after it. */
+      const root = parseXml(fixture('clml/eur-2009-1223-annex-II.xml'), 'Annex II');
+      const annex = findDescendant(
+        root,
+        (e) => attr(e, 'IdURI') === 'http://www.legislation.gov.uk/id/eur/2009/1223/annex/II',
+      ) as XmlElement;
+      const whole = renderNodes(root, [annex]).text;
+      expect(slices.join('')).toBe(whole.slice(0, LENGTH));
+      expect(whole.slice(LENGTH)).toMatch(/^\n\n\[\^1\]: /);
+    });
+
+    it('returns the same chunk from two reads at one text_offset', async () => {
+      wire();
+      const first = await readAt(STARTS[2]);
+      const second = await readAt(STARTS[2]);
+      expect(second.s).toEqual(first.s);
+      expect(second.content).toBe(first.content);
+      expect(first.s.text?.startsWith(HEADER)).toBe(true);
+    });
+
+    it.each([
+      [1, 'is not where a chunk of the text of annex/II starts'],
+      [LENGTH, `is past the end of the text of annex/II, which runs to ${LENGTH} characters`],
+    ])(
+      'fails invalid_text_offset at text_offset %i, listing the chunk starts and the version they belong to, before the feed check, on both surfaces',
+      async (text_offset, why) => {
+        const up = wire();
+        const { result } = await readAt(text_offset);
+        const message = `text_offset ${text_offset} ${why}; the chunks start at text_offset ${STARTS.join(', ')} for the text at version.applied 2026-08-15 and editorial.modified 2026-08-19. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.`;
+        expect(errorOf(result)).toMatchObject({
+          code: JsonRpcErrorCode.ValidationError,
+          message,
+          data: { reason: 'invalid_text_offset' },
+        });
+        expect(contentText(result)).toContain(message);
+        expect(up.paths()).toEqual([ANNEX_II]);
+      },
+    );
   });
 
   it('counts citation titles and URIs toward the budget, on both surfaces', async () => {
@@ -1880,6 +2610,23 @@ describe('item-level reads', () => {
     );
     expect(output.version.document_uri).toBe('https://www.legislation.gov.uk/uksi/2019/419');
     expect(output.links.web).toBe('https://www.legislation.gov.uk/uksi/2019/419');
+  });
+
+  it('ignores text_offset at item level, on an outline and on a whole small item’s text', async () => {
+    createUpstream(routes([SI419, clml('uksi-2019-419-contents.xml')]));
+    const outline = await read({ item: 'uksi/2019/419' });
+    expect(await read({ item: 'uksi/2019/419', text_offset: 7 })).toEqual(outline);
+    expect(outline.output.kind).toBe('outline');
+
+    createUpstream(
+      routes(
+        [SI_1984.contentsMade, clml('uksi-1984-458-contents-made.xml')],
+        [SI_1984.whole, clml('uksi-1984-458-made.xml')],
+      ),
+    );
+    const whole = await read({ item: 'uksi/1984/458', version: 'made' });
+    expect(whole.output.kind).toBe('full');
+    expect(await read({ item: 'uksi/1984/458', version: 'made', text_offset: 7 })).toEqual(whole);
   });
 
   it('points the caveat at uklaw_get_amendments, not the absent list, on an item outline', async () => {
@@ -2233,6 +2980,35 @@ describe('item metadata: dates, associated documents and links', () => {
     });
     expect(output.associated_documents).toEqual([]);
     expect(output.links).not.toHaveProperty('notes');
+  });
+
+  it('keeps a made_date recorded outside the year in the item path and says so in the notice, on both surfaces', async () => {
+    /** The Consolidated Fund (No. 2) Act 1986's enacted document (live, 2026-11-29) records 1988-12-18. */
+    const INTRO = '/ukpga/1986/67/introduction/enacted/data.xml';
+    const up = createUpstream(routes([INTRO, clml('ukpga-1986-67-introduction-enacted.xml')]));
+    const result = await runToolContract(getDocumentTool, {
+      item: 'ukpga/1986/67',
+      provision: 'introduction',
+      version: 'enacted',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()).toEqual([INTRO]);
+    const structured = result.structuredContent as {
+      item: Record<string, unknown>;
+      notice?: string;
+    };
+    expect(structured.item).toMatchObject({
+      path: 'ukpga/1986/67',
+      title: 'Consolidated Fund (No. 2) Act 1986',
+      year: 1986,
+      made_date: '1988-12-18',
+    });
+    const notice =
+      'item.made_date 1988-12-18 falls outside 1986, the year in the item path. legislation.gov.uk records some made and enacted dates in the wrong year, in documents as well as listings.';
+    expect(structured.notice).toBe(notice);
+    const lines = markdownLines(contentText(result));
+    expect(lines).toContain(notice);
+    expect(lines.find((l) => l.startsWith('Dates:'))).toBe('Dates: made/enacted 1988-12-18');
   });
 
   it('renders no dates, an empty document list and no notes link for an item that records none, on both surfaces', async () => {
@@ -2625,7 +3401,7 @@ describe('outline_offset', () => {
       expect(structured.outline).toEqual([]);
       expect(structured.outline_notice).toMatch(
         new RegExp(
-          `^Section 45 renders to \\d+ characters, over the ${TEXT_BUDGET_CHARS}-character budget\\. outline_offset 8 is past the end of this outline, which has 8 entries; call again with a lower outline_offset\\.$`,
+          `^Section 45 renders to \\d+ characters, over the ${TEXT_BUDGET_CHARS}-character budget\\. outline_offset 8 is past the end of this outline, which has 8 entries; call again with a lower outline_offset\\. ${WHOLE_TEXT_SENTENCE}$`,
         ),
       );
       const text = contentText(result);
@@ -2955,6 +3731,163 @@ describe('redirected item paths', () => {
     );
   });
 
+  /** legislation.gov.uk 303s a provision addressed by another keyword to the one the item holds (Design Decision 93). */
+  describe('redirected provision paths', () => {
+    const EA = 'ukpga/2010/15';
+    const EA_S14 = `/${EA}/section/14/data.xml`;
+    const EA_A14 = `/${EA}/article/14/data.xml`;
+    const EA_FEED = unappliedFeed(EA);
+    const s14 = () => clml('ukpga-2010-15-section-14.xml');
+    const providedAt = (item: string, input: string, served: string) =>
+      `legislation.gov.uk serves ${input} of ${item} at ${served}, which provision.path reports.`;
+
+    it('reads a provision at the path it is served at, with a notice naming both, on both surfaces', async () => {
+      createUpstream(routes([EA_S14, s14()], [EA_FEED, noneUnapplied]));
+      const canonical = (
+        await runToolContract(getDocumentTool, { item: EA, provision: 'section/14' })
+      ).structuredContent as Structured;
+      const up = createUpstream(
+        routes([EA_A14, redirect(303, EA_S14)], [EA_S14, s14()], [EA_FEED, noneUnapplied]),
+      );
+      const result = await runToolContract(getDocumentTool, { item: EA, provision: 'article/14' });
+      expect(up.paths()).toEqual([EA_A14, EA_S14, EA_FEED]);
+      const structured = result.structuredContent as Structured;
+      expect(canonical).not.toHaveProperty('notice');
+      expect(servedFields(structured)).toEqual(servedFields(canonical));
+      expect(structured).toMatchObject({
+        provision: {
+          path: 'section/14',
+          id_uri: `https://www.legislation.gov.uk/id/${EA}/section/14`,
+          label: 'Section 14',
+          heading: 'Combined discrimination: dual characteristics',
+          status: 'Prospective',
+          extent: 'E+W+S',
+          valid_from: '2024-01-01',
+        },
+        links: { web: `https://www.legislation.gov.uk/${EA}/section/14` },
+      });
+      const notice = providedAt(EA, 'article/14', 'section/14');
+      expect(structured.notice).toBe(notice);
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('checks the effects on the served provision’s enclosing provisions, never on every element of the fragment', async () => {
+      createUpstream(
+        routes([EA_A14, redirect(303, EA_S14)], [EA_S14, s14()], [EA_FEED, () => status(503)]),
+      );
+      const { notice } = await read({ item: EA, provision: 'article/14' });
+      expect(notice).toBe(
+        `${providedAt(EA, 'article/14', 'section/14')} Unapplied effects on the provisions enclosing this one (part/2, part/2/chapter/2, part/2/chapter/2/crossheading/discrimination) were not checked: the item's unapplied changes feed could not be read within this call, so unapplied_effects lists only those legislation.gov.uk attaches to this provision. Call uklaw_get_amendments with item ${EA} and status "unapplied", without provision, to list them.`,
+      );
+    });
+
+    it('rebinds the item and the provision across two hops, with both notices', async () => {
+      const up = createUpstream(
+        routes(
+          ['/ukpga/1925/20/article/84/data.xml', redirect(301, `/${LPA}/article/84/data.xml`)],
+          [`/${LPA}/article/84/data.xml`, redirect(303, S84)],
+          [S84, clml('ukpga-Geo5-15-16-20-section-84.xml')],
+          [LPA_FEED, lpaFeed],
+        ),
+      );
+      const { output, notice } = await read({ item: 'ukpga/1925/20', provision: 'article/84' });
+      expect(up.paths()).toEqual([
+        '/ukpga/1925/20/article/84/data.xml',
+        `/${LPA}/article/84/data.xml`,
+        S84,
+        LPA_FEED,
+      ]);
+      expect(output).toMatchObject({
+        item: { path: LPA },
+        provision: { path: 'section/84', label: 'Section 84' },
+        links: { web: `https://www.legislation.gov.uk/${LPA}/section/84` },
+      });
+      expect(notice).toBe(
+        `${servedAt('ukpga/1925/20', LPA)} ${providedAt(LPA, 'article/84', 'section/84')}`,
+      );
+    });
+
+    it('reads a dated alias at the served provision and the same date', async () => {
+      const dated = `/${EA}/section/14/2024-01-01/data.xml`;
+      const up = createUpstream(
+        routes(
+          [`/${EA}/article/14/2024-01-01/data.xml`, redirect(303, dated)],
+          [dated, s14()],
+          [EA_FEED, noneUnapplied],
+        ),
+      );
+      const { output, notice } = await read({
+        item: EA,
+        provision: 'article/14',
+        version: '2024-01-01',
+      });
+      expect(up.paths()).toEqual([`/${EA}/article/14/2024-01-01/data.xml`, dated, EA_FEED]);
+      expect(output).toMatchObject({
+        provision: { path: 'section/14' },
+        version: { requested: '2024-01-01' },
+        links: { xml: `https://www.legislation.gov.uk${dated}` },
+      });
+      expect(notice).toContain(providedAt(EA, 'article/14', 'section/14'));
+    });
+
+    it('still fails provision_not_found on an alias upstream does not redirect', async () => {
+      const up = createUpstream(
+        routes(
+          [`/${EA}/article/999/data.xml`, notFound()],
+          [`/id/${EA}`, redirect(303, `/${EA}/contents`)],
+        ),
+      );
+      await expect(failure({ item: EA, provision: 'article/999' })).resolves.toMatchObject({
+        data: { reason: 'provision_not_found' },
+      });
+      expect(up.paths()).toEqual([`/${EA}/article/999/data.xml`, `/id/${EA}`]);
+    });
+  });
+
+  it('reads a calendar-year path at a regnal year two monarchs shared, with the fragment’s outstanding effects, on both surfaces', async () => {
+    const PA = 'ukpga/Geo6and1Eliz2/15-16/52';
+    const S37 = `/${PA}/section/37/data.xml`;
+    const up = createUpstream(
+      routes(
+        ['/ukpga/1952/52/section/37/data.xml', redirect(301, S37)],
+        [S37, clml('ukpga-Geo6and1Eliz2-15-16-52-section-37.xml')],
+        [unappliedFeed('ukpga/1952/52'), feed('changes-unapplied-affected-ukpga-1952-52.feed')],
+      ),
+    );
+    const result = await runToolContract(getDocumentTool, {
+      item: 'ukpga/1952/52',
+      provision: 'section/37',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()).toEqual([
+      '/ukpga/1952/52/section/37/data.xml',
+      S37,
+      unappliedFeed('ukpga/1952/52'),
+    ]);
+    const structured = result.structuredContent as Structured & {
+      unapplied_effects: { affected: { provisions_label?: string }; outstanding: boolean }[];
+      editorial: { caveat: string; outstanding_effects: number };
+    };
+    expect(structured).toMatchObject({
+      item: { path: PA, year: 1952, number: '52' },
+      provision: {
+        path: 'section/37',
+        id_uri: `https://www.legislation.gov.uk/id/${PA}/section/37`,
+      },
+    });
+    expect(
+      structured.unapplied_effects.map((e) => [e.affected.provisions_label, e.outstanding]),
+    ).toEqual([
+      ['s. 37', true],
+      ['s. 37(4)', true],
+    ]);
+    expect(structured.editorial.outstanding_effects).toBe(2);
+    expect(structured.editorial.caveat).not.toContain('No outstanding effects');
+    const notice = servedAt('ukpga/1952/52', PA);
+    expect(structured.notice).toBe(notice);
+    expect(markdownLines(contentText(result))).toContain(notice);
+  });
+
   it('outlines an oversized fragment of a calendar-year path from the served path’s child provisions', async () => {
     createUpstream(
       routes([S205, clml('ukpga-Geo5-15-16-20-section-205.xml')], [LPA_FEED, lpaFeed]),
@@ -3170,6 +4103,33 @@ describe('redirected item paths', () => {
     const lines = markdownLines(contentText(result));
     expect(lines).toContain(`Error: ${error.message}`);
     expect(lines.some((line) => line.includes('reason ambiguous_item'))).toBe(true);
+  });
+
+  it('names the expired cached copy an ambiguous_item refusal is built from, on both surfaces (Design Decision 38)', async () => {
+    const page = fixture('html/ukpga-1955-19-section-1-300.html.txt');
+    const expiring = () => {
+      const response = multipleChoicesAt(page);
+      response.headers.set('cache-control', 'max-age=1, public');
+      return response;
+    };
+    const clock = testClock();
+    const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+    const input = { item: 'ukpga/1955/19', provision: 'section/1' };
+    createUpstream(routes([AMBIGUOUS, expiring]), { clock, cache });
+    const fresh = errorOf(await runToolContract(getDocumentTool, input));
+    clock.t += 2_000;
+    const up = createUpstream(routes([AMBIGUOUS, status(429)]), { clock, cache });
+    const result = await runToolContract(getDocumentTool, input);
+    expect(up.paths()).toEqual([AMBIGUOUS]);
+    const error = errorOf(result);
+    expect(error.data).toMatchObject({
+      reason: 'ambiguous_item',
+      candidates: fresh.data?.candidates,
+    });
+    expect(error.message).toBe(
+      `${fresh.message} This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${AMBIGUOUS} (expired 2026-09-26T12:00:01Z; legislation.gov.uk answered HTTP 429). Call again later for a fresh copy.`,
+    );
+    expect(markdownLines(contentText(result))).toContain(`Error: ${error.message}`);
   });
 
   it('fails ambiguous_item at item level from the table-of-contents 300', async () => {
@@ -3526,6 +4486,144 @@ describe('dated reads of an item held only as made', () => {
       data: { reason: 'version_not_found' },
     });
     expect(up.paths()).toEqual([dated1984('1980-01-01'), ID_1984, SI_1984.contentsMade]);
+  });
+
+  describe('when the recorded made date falls outside the year in the item path', () => {
+    /**
+     * Two Acts held only as enacted PDFs (live, 2026-11-29): their `/id` 303s to `…/enacted`, and
+     * each document records an enactment date in another year, 1986/67 two years late (1988-12-18)
+     * and 1986/42 three years early (1983-05-25).
+     */
+    const act = (number: 42 | 67) => ({
+      id: `/id/ukpga/1986/${number}`,
+      enacted: `/ukpga/1986/${number}/enacted`,
+      intro: (version: string) => `/ukpga/1986/${number}/introduction/${version}/data.xml`,
+      contents: (version: string) => `/ukpga/1986/${number}/contents/${version}/data.xml`,
+    });
+    const A67 = act(67);
+    const A42 = act(42);
+    const SERVED = (number: 42 | 67, recorded: string, date: string) =>
+      `legislation.gov.uk holds no revised versions of ukpga/1986/${number}, only its enacted text (enacted ${recorded}), so that text is returned for ${date}. item.made_date ${recorded} falls outside 1986, the year in the item path. legislation.gov.uk records some made and enacted dates in the wrong year, in documents as well as listings.`;
+
+    function introAt(number: 42 | 67, date: string) {
+      const a = act(number);
+      return createUpstream(
+        routes(
+          [a.intro(date), notFound()],
+          [a.id, redirect(303, a.enacted)],
+          [a.intro('enacted'), clml(`ukpga-1986-${number}-introduction-enacted.xml`)],
+        ),
+      );
+    }
+
+    it('answers a provision dated after the true enactment but before the recorded one, on both surfaces', async () => {
+      const up = introAt(67, '1987-06-01');
+      const result = await runToolContract(getDocumentTool, {
+        item: 'ukpga/1986/67',
+        provision: 'introduction',
+        version: '1987-06-01',
+      });
+      expect(result.isError).toBeFalsy();
+      expect(up.paths()).toEqual([A67.intro('1987-06-01'), A67.id, A67.intro('enacted')]);
+      const structured = result.structuredContent as { notice?: string };
+      expect(structured).toMatchObject({
+        item: { path: 'ukpga/1986/67', made_date: '1988-12-18' },
+        provision: { path: 'introduction' },
+        version: { requested: '1987-06-01', applied: 'enacted' },
+        editorial: { document_status: 'final' },
+      });
+      const notice = SERVED(67, '1988-12-18', '1987-06-01');
+      expect(structured.notice).toBe(notice);
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it.each([
+      ['1 January of the item year', '1986-01-01'],
+      ['a date inside the item year', '1986-07-01'],
+    ])('answers a provision dated %s', async (_case, date) => {
+      introAt(67, date);
+      const { output, notice } = await read({
+        item: 'ukpga/1986/67',
+        provision: 'introduction',
+        version: date,
+      });
+      expect(output.version).toMatchObject({ requested: date, applied: 'enacted' });
+      expect(notice).toBe(SERVED(67, '1988-12-18', date));
+    });
+
+    it('keeps provision_not_found for a date before the item year', async () => {
+      const up = introAt(67, '1985-12-31');
+      await expect(
+        failure({ item: 'ukpga/1986/67', provision: 'introduction', version: '1985-12-31' }),
+      ).resolves.toMatchObject({
+        code: JsonRpcErrorCode.NotFound,
+        data: { reason: 'provision_not_found' },
+      });
+      expect(up.paths()).toEqual([A67.intro('1985-12-31'), A67.id, A67.intro('enacted')]);
+    });
+
+    it('refuses a date after a recorded date that falls before the item year', async () => {
+      const up = introAt(42, '1984-06-01');
+      await expect(
+        failure({ item: 'ukpga/1986/42', provision: 'introduction', version: '1984-06-01' }),
+      ).resolves.toMatchObject({
+        code: JsonRpcErrorCode.NotFound,
+        data: { reason: 'provision_not_found' },
+      });
+      expect(up.paths()).toEqual([A42.intro('1984-06-01'), A42.id, A42.intro('enacted')]);
+    });
+
+    it('answers a provision of that item dated inside the item year', async () => {
+      introAt(42, '1986-03-01');
+      const { output, notice } = await read({
+        item: 'ukpga/1986/42',
+        provision: 'introduction',
+        version: '1986-03-01',
+      });
+      expect(output.version).toMatchObject({ requested: '1986-03-01', applied: 'enacted' });
+      expect(notice).toBe(SERVED(42, '1983-05-25', '1986-03-01'));
+    });
+
+    function contentsAt(date: string) {
+      return createUpstream(
+        routes(
+          [A67.contents(date), notFound()],
+          [A67.id, redirect(303, A67.enacted)],
+          [A67.contents('enacted'), clml('ukpga-1986-67-contents-enacted.xml')],
+        ),
+      );
+    }
+
+    it('answers an item-level read dated before the recorded enactment, on both surfaces', async () => {
+      const up = contentsAt('1987-06-01');
+      const result = await runToolContract(getDocumentTool, {
+        item: 'ukpga/1986/67',
+        version: '1987-06-01',
+      });
+      expect(result.isError).toBeFalsy();
+      expect(up.paths()).toEqual([A67.contents('1987-06-01'), A67.id, A67.contents('enacted')]);
+      const structured = result.structuredContent as { notice?: string };
+      expect(structured).toMatchObject({
+        kind: 'pdf_only',
+        item: { path: 'ukpga/1986/67', year: 1986, made_date: '1988-12-18' },
+        version: { requested: '1987-06-01', applied: 'enacted' },
+        links: { pdf: 'https://www.legislation.gov.uk/ukpga/1986/67/pdfs/ukpga_19860067_en.pdf' },
+      });
+      const notice = SERVED(67, '1988-12-18', '1987-06-01');
+      expect(structured.notice).toBe(notice);
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('keeps version_not_found for an item-level date before the item year', async () => {
+      const up = contentsAt('1985-12-31');
+      await expect(
+        failure({ item: 'ukpga/1986/67', version: '1985-12-31' }),
+      ).resolves.toMatchObject({
+        code: JsonRpcErrorCode.NotFound,
+        data: { reason: 'version_not_found' },
+      });
+      expect(up.paths()).toEqual([A67.contents('1985-12-31'), A67.id, A67.contents('enacted')]);
+    });
   });
 
   it('keeps provision_not_found when the made text has no such provision', async () => {
@@ -4056,6 +5154,9 @@ describe('input validation', () => {
     { item: 'ukpga/2018/12', match_text: 'processor \ud800' },
     { item: 'ukpga/2018/12', outline_offset: -1 },
     { item: 'ukpga/2018/12', outline_offset: 1.5 },
+    { item: 'ukpga/2018/12', provision: 'section/45', text_offset: -1 },
+    { item: 'ukpga/2018/12', provision: 'section/45', text_offset: 1.5 },
+    { item: 'ukpga/2018/12', provision: 'section/45', text_offset: '40000' },
   ])('rejects %j at the schema', async (input) => {
     createUpstream([]);
     const error = errorOf(await runToolContract(getDocumentTool, input as DocumentInput));
@@ -4080,6 +5181,24 @@ describe('input validation', () => {
     expect(text).not.toContain('function');
   });
 
+  it('reads comma-separated shorthand as its provision path, on both surfaces', async () => {
+    const path = '/ukpga/2018/12/schedule/1/paragraph/2/2/data.xml';
+    const up = createUpstream(
+      routes([path, clml('ukpga-2018-12-schedule-1-paragraph-2-2.xml')], [DPA_FEED, noneUnapplied]),
+    );
+    const result = await runToolContract(getDocumentTool, {
+      item: 'ukpga/2018/12',
+      provision: 'Sch. 1, para. 2(2)',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()).toEqual([path, DPA_FEED]);
+    expect(result.structuredContent).toMatchObject({
+      kind: 'full',
+      provision: { path: 'schedule/1/paragraph/2/2' },
+    });
+    expect(contentText(result)).toContain('(`schedule/1/paragraph/2/2`)');
+  });
+
   it('treats blank optional strings as unset', async () => {
     const up = createUpstream(
       routes(['/uksi/2019/419/contents/data.xml', clml('uksi-2019-419-contents.xml')]),
@@ -4090,10 +5209,26 @@ describe('input validation', () => {
       version: '',
       language: ' ',
       match_text: '',
+      text_offset: '',
     });
     expect(up.paths()).toEqual(['/uksi/2019/419/contents/data.xml']);
     expect(output.version.requested).toBe('current');
     expect(output.language).toBe('en');
+  });
+
+  it('reads a blank text_offset on a provision as unset: an oversized provision still returns its outline', async () => {
+    const big = inflate(
+      fixture('clml/ukpga-2018-12-section-45.xml'),
+      'http://www.legislation.gov.uk/id/ukpga/2018/12/section/45/2/g',
+      TEXT_BUDGET_CHARS + 1_000,
+    );
+    createUpstream(routes([S45, ok(big)], [DPA_FEED, noneUnapplied]));
+    const input = { item: 'ukpga/2018/12', provision: 'section/45' };
+    expect(getDocumentTool.input.parse({ ...input, text_offset: ' ' }).text_offset).toBeUndefined();
+    const blank = await read({ ...input, text_offset: '' });
+    expect(blank.output.kind).toBe('outline');
+    expect(blank).toEqual(await read(input));
+    expect((await read({ ...input, text_offset: 0 })).output.kind).toBe('full');
   });
 });
 

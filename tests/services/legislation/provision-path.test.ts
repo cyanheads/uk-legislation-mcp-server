@@ -10,10 +10,12 @@ import {
   isCalendarDate,
   isEnactedKeyword,
   normalizeProvision,
+  offYearMadeDate,
   parseItemInput,
   provisionFromUri,
   provisionLabel,
   splitLeadingProvision,
+  splitProvisionExtent,
   splitProvisionTail,
   versionSegment,
 } from '@/services/legislation/provision-path.js';
@@ -71,6 +73,45 @@ describe('parseItemInput', () => {
   it('skips an extent segment inside a URI', () => {
     expect(parseItemInput('ukpga/2018/12/section/45/england+wales')).toMatchObject({
       provision: 'section/45',
+      extent: 'england+wales',
+    });
+  });
+
+  it.each([
+    ['uksi/2013/2033/schedule/7/paragraph/15/ni', 'ni'],
+    ['uksi/2013/2033/schedule/7/paragraph/15/NI', 'ni'],
+    ['uksi/2013/2033/schedule/7/paragraph/15/=ni', 'ni'],
+    ['uksi/2013/2033/schedule/7/paragraph/15/ni+england', 'england+ni'],
+    ['uksi/2013/2033/schedule/7/paragraph/15/=Scotland+wales+England', 'england+wales+scotland'],
+    ['uksi/2013/2033/schedule/7/paragraph/15/wales+ni+wales', 'wales+ni'],
+  ])('normalizes the extent segment of %s to %s', (input, extent) => {
+    expect(parseItemInput(input)).toMatchObject({
+      item: { path: 'uksi/2013/2033' },
+      provision: 'schedule/7/paragraph/15',
+      extent,
+    });
+  });
+
+  it('splits an extent beside a version, /welsh and /id, and reports none when absent', () => {
+    expect(
+      parseItemInput(
+        'https://www.legislation.gov.uk/id/uksi/2013/2033/schedule/7/paragraph/15/ni/2024-05-17/data.xml',
+      ),
+    ).toEqual({
+      item: expect.objectContaining({ path: 'uksi/2013/2033' }),
+      provision: 'schedule/7/paragraph/15',
+      extent: 'ni',
+      version: '2024-05-17',
+    });
+    expect(parseItemInput('anaw/2016/1/section/1/wales/welsh')).toMatchObject({
+      provision: 'section/1',
+      extent: 'wales',
+      language: 'cy',
+    });
+    expect(parseItemInput('uksi/2013/2033/schedule/7/paragraph/15')).not.toHaveProperty('extent');
+    expect(parseItemInput('ukpga/2018/12/ni')).toMatchObject({
+      item: { path: 'ukpga/2018/12' },
+      extent: 'ni',
     });
   });
 
@@ -84,6 +125,42 @@ describe('parseItemInput', () => {
       regnal: true,
     });
     expect(parseItemInput('aep/Ann/6/11')?.item).toMatchObject({ year: 'Ann/6', regnal: true });
+  });
+
+  /** The four sessions a demise of the Crown split between two monarchs, as legislation.gov.uk serves them. */
+  it.each([
+    ['ukpga/Edw7and1Geo5/10/24', 'Edw7and1Geo5/10', '24'],
+    ['ukpga/Geo5and1Edw8/26/49', 'Geo5and1Edw8/26', '49'],
+    ['ukpga/Edw8and1Geo6/1/6', 'Edw8and1Geo6/1', '6'],
+    ['ukpga/Geo6and1Eliz2/15-16/52', 'Geo6and1Eliz2/15-16', '52'],
+  ])('parses the two-monarch regnal year of %s', (path, year, number) => {
+    expect(parseItemInput(path)?.item).toEqual({
+      path,
+      type: 'ukpga',
+      year,
+      number,
+      full: true,
+      regnal: true,
+    });
+    expect(parseItemInput(`https://www.legislation.gov.uk/id/${path}/section/2/5`)).toMatchObject({
+      item: { path, regnal: true },
+      provision: 'section/2/5',
+    });
+    const session = path.split('/').slice(0, 3).join('/');
+    expect(parseItemInput(session, { allowPartial: true })?.item).toMatchObject({
+      path: session,
+      full: false,
+      regnal: true,
+    });
+  });
+
+  it.each([
+    'ukpga/Edw8and/1/6',
+    'ukpga/Edw8andGeo6/1/6',
+    'ukpga/Edw8and1/1/6',
+    'ukpga/Edw8and1Geo6and1Geo7/1/6',
+  ])('rejects the malformed regnal year in %s', (path) => {
+    expect(parseItemInput(path, { allowPartial: true })).toBeUndefined();
   });
 
   it('accepts ISBN-numbered drafts and lower-case roman Local Act numbers', () => {
@@ -204,6 +281,18 @@ describe('normalizeProvision', () => {
   });
 });
 
+describe('splitProvisionExtent', () => {
+  it.each([
+    ['schedule/7/paragraph/15/ni', { provision: 'schedule/7/paragraph/15', extent: 'ni' }],
+    ['schedule/7/paragraph/15/NI', { provision: 'schedule/7/paragraph/15', extent: 'ni' }],
+    ['section/13/england', { provision: 'section/13', extent: 'england' }],
+    ['section/13', { provision: 'section/13' }],
+    ['introduction', { provision: 'introduction' }],
+  ])('splits %s', (path, expected) => {
+    expect(splitProvisionExtent(path)).toEqual(expected);
+  });
+});
+
 describe('splitProvisionTail', () => {
   it.each([
     ['Data Protection Act 2018 s. 45', 'Data Protection Act 2018', 'section/45'],
@@ -298,6 +387,41 @@ describe('versions and dates', () => {
   });
 });
 
+describe('offYearMadeDate', () => {
+  it.each([
+    ['a recorded date three years early', 'ukpga/1986/45', '1983-07-25', '1986'],
+    ['a recorded date two years late', 'ukpga/1986/67', '1988-12-18', '1986'],
+    ['1 January of the next year', 'ukpga/1986/68', '1987-01-01', '1986'],
+    ['a Church Measure', 'ukcm/2005/1', '2004-03-24', '2005'],
+    ['a statutory instrument', 'uksi/2019/419', '2018-12-31', '2019'],
+    [
+      'an identifier URI in capitals',
+      'https://www.legislation.gov.uk/id/UKPGA/1986/45',
+      '1983-07-25',
+      '1986',
+    ],
+  ])('flags %s: %s made %s → %s', (_case, path, madeDate, year) => {
+    expect(offYearMadeDate(path, madeDate)).toBe(year);
+  });
+
+  it.each([
+    ['a made date in the path year', 'ukpga/2018/12', '2018-05-23'],
+    ['31 December of the path year', 'uksi/2019/1434', '2019-12-31'],
+    ['an EU regulation numbered by its Official Journal year', 'eur/2005/1', '2004-12-22'],
+    ['an EU directive', 'eudr/2019/1', '2018-12-11'],
+    ['an EU decision', 'eudn/2020/13', '2019-12-19'],
+    ['a regnal path', 'ukpga/Geo6/14-15/15', '1950-02-15'],
+    ['no made date', 'ukpga/1986/45', undefined],
+    ['a made date that is not a calendar date', 'ukpga/1986/45', '1983-07-25\n## Made'],
+    ['an impossible date', 'ukpga/1986/45', '1983-02-30'],
+    ['a partial path', 'ukpga/1986', '1983-07-25'],
+    ['a path whose number is not a number', 'ukpga/2018/12`<b>', '2017-01-01'],
+    ['an unknown type', 'xyz/1986/45', '1983-07-25'],
+  ])('passes %s: %s made %s', (_case, path, madeDate) => {
+    expect(offYearMadeDate(path, madeDate)).toBeUndefined();
+  });
+});
+
 describe('labels', () => {
   it.each([
     ['section/45/2/f', 'Section 45(2)(f)'],
@@ -320,6 +444,13 @@ describe('labels', () => {
     expect(
       provisionFromUri('http://www.legislation.gov.uk/anaw/2016/1/section/1/welsh', 'anaw/2016/1'),
     ).toBe('section/1');
+    /** An outline entry for one of a provision's separate per-extent texts keeps the provision's path. */
+    expect(
+      provisionFromUri(
+        'http://www.legislation.gov.uk/uksi/2013/2033/schedule/7/paragraph/15/england+wales+scotland',
+        'uksi/2013/2033',
+      ),
+    ).toBe('schedule/7/paragraph/15');
     expect(
       provisionFromUri('http://www.legislation.gov.uk/ukpga/2018/12/section/1', 'ukpga/2018/13'),
     ).toBeUndefined();

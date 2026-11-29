@@ -87,7 +87,9 @@ export function notFound(status: 400 | 404 = 404): Response {
 }
 
 /** The `/id?title=` or `/id/{item}` 300 (Multiple Choices) XHTML page, by capture name. */
-export function multipleChoices(name: 'id-title-300' | 'id-ukpga-1955-19-300'): Response {
+export function multipleChoices(
+  name: 'id-title-300' | 'id-title-justice-ni-2016-300' | 'id-ukpga-1955-19-300',
+): Response {
   return new Response(fixture(`html/${name}.html.txt`), {
     status: 300,
     headers: {

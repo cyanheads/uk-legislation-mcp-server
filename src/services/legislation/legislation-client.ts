@@ -3,8 +3,8 @@
  * per-kind status accept-list, identifying User-Agent, the process-wide pacer,
  * the shared response cache with `If-Modified-Since` revalidation, manual
  * redirect following (each hop paced and budgeted, at most two), a per-call
- * request budget and deadline, a response body size cap, and upstream error
- * mapping.
+ * request budget and deadline that also records the expired entries the call
+ * was served, a response body size cap, and upstream error mapping.
  * @module services/legislation/legislation-client
  */
 
@@ -66,9 +66,23 @@ const CANNOT_START_REASONS = new Set([
   'retry_deadline_exceeded',
 ]);
 
+/** Why an expired entry's revalidation did not run: upstream refused it, or the request queue shed it. */
+export type StaleFailure = { kind: 'refused'; status: number } | { kind: 'shed' };
+
+/** An expired cache entry a call was served because its revalidation was refused or shed (Design Decision 38). */
+export interface StaleServe {
+  /** Epoch ms the cached copy expired at. */
+  expiredAt: number;
+  failure: StaleFailure;
+  /** Origin-relative path and query of the request. */
+  path: string;
+}
+
 /**
  * One tool call's request allowance: at most `maxRequests` upstream requests
- * (redirect hops and retries included) inside a wall-clock deadline.
+ * (redirect hops and retries included) inside a wall-clock deadline. It also
+ * holds the expired entries the call was served, so each call discloses only
+ * its own: the cache is shared by every caller, a budget by one call.
  */
 export class CallBudget {
   private used = 0;
@@ -77,7 +91,26 @@ export class CallBudget {
     readonly maxRequests: number,
     readonly deadlineAt: number,
     private readonly now: () => number,
+    private readonly served: StaleServe[] = [],
   ) {}
+
+  /**
+   * A budget for a side request of this call, with its own request count and
+   * deadline, that records the expired entries it is served into this call.
+   */
+  side(maxRequests: number, deadlineMs: number): CallBudget {
+    return new CallBudget(maxRequests, this.now() + deadlineMs, this.now, this.served);
+  }
+
+  /** The expired entries this call was served, each path once, in the order first served. */
+  get staleServes(): readonly StaleServe[] {
+    return this.served;
+  }
+
+  /** Records an expired entry served to this call; a path already recorded is kept as first served. */
+  recordStale(serve: StaleServe): void {
+    if (!this.served.some((s) => s.path === serve.path)) this.served.push(serve);
+  }
 
   /** Milliseconds left before the call's deadline. */
   remainingMs(): number {
@@ -256,7 +289,12 @@ export class LegislationClient {
     }
   }
 
-  /** One logical request: a fresh cache hit costs nothing; a stale one revalidates. */
+  /**
+   * One logical request: a fresh cache hit costs nothing; a stale one
+   * revalidates. A revalidation refused (403/429) or shed serves the expired
+   * body and records it on the call's budget, unless the caller has already
+   * cancelled (Design Decision 38).
+   */
   private async fetchOne(url: string, budget: CallBudget, ctx: Context): Promise<CachedResponse> {
     const cached = this.cache.get(url);
     if (cached?.fresh) return cached.entry;
@@ -270,10 +308,19 @@ export class LegislationClient {
     } catch (error) {
       if (
         stale?.body !== undefined &&
+        !ctx.signal.aborted &&
         error instanceof McpError &&
         error.code === JsonRpcErrorCode.RateLimited
       ) {
-        ctx.log.debug('Serving stale cached response; upstream request could not run', { url });
+        /** An upstream refusal carries its status; the other RateLimited here is the pacer's shed. */
+        const status = error.data?.status;
+        const failure: StaleFailure =
+          typeof status === 'number' ? { kind: 'refused', status } : { kind: 'shed' };
+        budget.recordStale({ path: url, expiredAt: stale.expiresAt, failure });
+        ctx.log.debug('Serving stale cached response; upstream request could not run', {
+          url,
+          failure: failure.kind,
+        });
         return stale;
       }
       throw error;
@@ -395,7 +442,7 @@ export class LegislationClient {
         });
         throw rateLimited(
           `legislation.gov.uk refused the request (HTTP ${status}) — the fair use rate limit or a block. Requests are paused for every caller of this server.`,
-          { reason: 'upstream_refused', retryAfter },
+          { reason: 'upstream_refused', retryAfter, status },
         );
       }
       if (status >= 500) {

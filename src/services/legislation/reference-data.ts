@@ -808,7 +808,7 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       key: 'short title',
       label: 'Short title',
       description:
-        'Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). A trailing UK Act chapter, as in Human Rights Act 1998 (c. 42), is left out of the title lookup and resolves the Act by number when the title does not.',
+        'Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). A trailing UK Act chapter, as in Human Rights Act 1998 (c. 42), is left out of the title lookup and resolves the Act by number when the title does not; a chapter naming a different Act than the title leaves the citation unresolved, with both Acts as candidates.',
     },
   ],
   publication_log: [

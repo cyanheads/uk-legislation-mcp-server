@@ -5,7 +5,8 @@
  * identifying User-Agent, service registration, and release of the pacer and
  * response cache, and the `limit` clamp switch: no server config is read while
  * the definitions load and emit their input schemas, and `setup()` turns strict
- * limits on from `UK_LEGISLATION_CLAMP_LIMITS`. `createApp` is replaced with a
+ * limits on from `UK_LEGISLATION_CLAMP_LIMITS`, and the provision comma rewrite
+ * off from `UK_LEGISLATION_PROVISION_COMMAS`. `createApp` is replaced with a
  * capture; `createPacer` and `getServerConfig` are wrapped in pass-through
  * spies; the robots.txt parser, pacer, cache, client
  * and service are real. `setup()` hands the global `fetch` to both the
@@ -68,6 +69,7 @@ beforeEach(() => {
   vi.stubEnv('UK_LEGISLATION_MIN_REQUEST_GAP_MS', undefined);
   vi.stubEnv('UK_LEGISLATION_CACHE_MAX_MB', undefined);
   vi.stubEnv('UK_LEGISLATION_CLAMP_LIMITS', undefined);
+  vi.stubEnv('UK_LEGISLATION_PROVISION_COMMAS', undefined);
 });
 
 afterEach(async () => {
@@ -312,6 +314,41 @@ describe('limit clamp switch', () => {
       expect(maxima(app)).toEqual([undefined, undefined, undefined]);
     },
   );
+});
+
+describe('provision comma switch', () => {
+  type App = Awaited<ReturnType<typeof boot>>;
+  const PROVISION_TOOLS = ['uklaw_get_document', 'uklaw_get_amendments'];
+
+  /** What each provision tool's input schema makes of a comma shorthand provision. */
+  const commaReads = (app: App) =>
+    PROVISION_TOOLS.map((name) => {
+      const tool = app.allToolDefinitions.find((t) => t.name === name);
+      if (!tool) throw new Error(`${name} is not registered`);
+      const parsed = tool.input.safeParse({ item: 'ukpga/2018/12', provision: 'Sch. 2, para. 3' });
+      return parsed.success ? (parsed.data as { provision?: string }).provision : 'rejected';
+    });
+
+  it.each([
+    ['unset', undefined],
+    ['true', 'true'],
+  ])(
+    'with UK_LEGISLATION_PROVISION_COMMAS %s, setup() keeps comma shorthand rewritten',
+    async (_label, value) => {
+      vi.stubEnv('UK_LEGISLATION_PROVISION_COMMAS', value);
+      const app = await boot(recordedRobots());
+      await app.setup();
+      expect(commaReads(app)).toEqual(['schedule/2/paragraph/3', 'schedule/2/paragraph/3']);
+    },
+  );
+
+  it('with UK_LEGISLATION_PROVISION_COMMAS false, setup() turns the rewrite off', async () => {
+    vi.stubEnv('UK_LEGISLATION_PROVISION_COMMAS', 'false');
+    const app = await boot(recordedRobots());
+    expect(commaReads(app)).toEqual(['schedule/2/paragraph/3', 'schedule/2/paragraph/3']);
+    await app.setup();
+    expect(commaReads(app)).toEqual(['rejected', 'rejected']);
+  });
 });
 
 describe('teardown', () => {

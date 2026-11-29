@@ -1,0 +1,1043 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/ukpga/1986/data.feed</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/ukpga/1986/data.feed?results-count=200"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/data.csv?results-count=200"/>
+			<updated>2026-11-05T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="ukpga" leg:year="1986"> </openSearch:Query>
+			<openSearch:itemsPerPage>200</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/1986/data.feed?results-count=200"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/ukpga/1986/data.feed?results-count=200" value="68"/></leg:facetTypes>
+								<leg:facetYears remove="http://www.legislation.gov.uk/ukpga/data.feed?results-count=200"><leg:facetYear year="2026" href="http://www.legislation.gov.uk/ukpga/2026/data.feed?results-count=200" total="28"/><leg:facetYear year="2025" href="http://www.legislation.gov.uk/ukpga/2025/data.feed?results-count=200" total="36"/><leg:facetYear year="2024" href="http://www.legislation.gov.uk/ukpga/2024/data.feed?results-count=200" total="25"/><leg:facetYear year="2023" href="http://www.legislation.gov.uk/ukpga/2023/data.feed?results-count=200" total="57"/><leg:facetYear year="2022" href="http://www.legislation.gov.uk/ukpga/2022/data.feed?results-count=200" total="48"/><leg:facetYear year="2021" href="http://www.legislation.gov.uk/ukpga/2021/data.feed?results-count=200" total="35"/><leg:facetYear year="2020" href="http://www.legislation.gov.uk/ukpga/2020/data.feed?results-count=200" total="29"/><leg:facetYear year="2019" href="http://www.legislation.gov.uk/ukpga/2019/data.feed?results-count=200" total="31"/><leg:facetYear year="2018" href="http://www.legislation.gov.uk/ukpga/2018/data.feed?results-count=200" total="34"/><leg:facetYear year="2017" href="http://www.legislation.gov.uk/ukpga/2017/data.feed?results-count=200" total="35"/><leg:facetYear year="2016" href="http://www.legislation.gov.uk/ukpga/2016/data.feed?results-count=200" total="25"/><leg:facetYear year="2015" href="http://www.legislation.gov.uk/ukpga/2015/data.feed?results-count=200" total="37"/><leg:facetYear year="2014" href="http://www.legislation.gov.uk/ukpga/2014/data.feed?results-count=200" total="30"/><leg:facetYear year="2013" href="http://www.legislation.gov.uk/ukpga/2013/data.feed?results-count=200" total="33"/><leg:facetYear year="2012" href="http://www.legislation.gov.uk/ukpga/2012/data.feed?results-count=200" total="23"/><leg:facetYear year="2011" href="http://www.legislation.gov.uk/ukpga/2011/data.feed?results-count=200" total="25"/><leg:facetYear year="2010" href="http://www.legislation.gov.uk/ukpga/2010/data.feed?results-count=200" total="41"/><leg:facetYear year="2009" href="http://www.legislation.gov.uk/ukpga/2009/data.feed?results-count=200" total="27"/><leg:facetYear year="2008" href="http://www.legislation.gov.uk/ukpga/2008/data.feed?results-count=200" total="33"/><leg:facetYear year="2007" href="http://www.legislation.gov.uk/ukpga/2007/data.feed?results-count=200" total="31"/><leg:facetYear year="2006" href="http://www.legislation.gov.uk/ukpga/2006/data.feed?results-count=200" total="55"/><leg:facetYear year="2005" href="http://www.legislation.gov.uk/ukpga/2005/data.feed?results-count=200" total="24"/><leg:facetYear year="2004" href="http://www.legislation.gov.uk/ukpga/2004/data.feed?results-count=200" total="38"/><leg:facetYear year="2003" href="http://www.legislation.gov.uk/ukpga/2003/data.feed?results-count=200" total="45"/><leg:facetYear year="2002" href="http://www.legislation.gov.uk/ukpga/2002/data.feed?results-count=200" total="44"/><leg:facetYear year="2001" href="http://www.legislation.gov.uk/ukpga/2001/data.feed?results-count=200" total="25"/><leg:facetYear year="2000" href="http://www.legislation.gov.uk/ukpga/2000/data.feed?results-count=200" total="45"/><leg:facetYear year="1999" href="http://www.legislation.gov.uk/ukpga/1999/data.feed?results-count=200" total="35"/><leg:facetYear year="1998" href="http://www.legislation.gov.uk/ukpga/1998/data.feed?results-count=200" total="49"/><leg:facetYear year="1997" href="http://www.legislation.gov.uk/ukpga/1997/data.feed?results-count=200" total="69"/><leg:facetYear year="1996" href="http://www.legislation.gov.uk/ukpga/1996/data.feed?results-count=200" total="63"/><leg:facetYear year="1995" href="http://www.legislation.gov.uk/ukpga/1995/data.feed?results-count=200" total="54"/><leg:facetYear year="1994" href="http://www.legislation.gov.uk/ukpga/1994/data.feed?results-count=200" total="41"/><leg:facetYear year="1993" href="http://www.legislation.gov.uk/ukpga/1993/data.feed?results-count=200" total="52"/><leg:facetYear year="1992" href="http://www.legislation.gov.uk/ukpga/1992/data.feed?results-count=200" total="61"/><leg:facetYear year="1991" href="http://www.legislation.gov.uk/ukpga/1991/data.feed?results-count=200" total="69"/><leg:facetYear year="1990" href="http://www.legislation.gov.uk/ukpga/1990/data.feed?results-count=200" total="46"/><leg:facetYear year="1989" href="http://www.legislation.gov.uk/ukpga/1989/data.feed?results-count=200" total="46"/><leg:facetYear year="1988" href="http://www.legislation.gov.uk/ukpga/1988/data.feed?results-count=200" total="55"/><leg:facetYear year="1987" href="http://www.legislation.gov.uk/ukpga/1987/data.feed?results-count=200" total="57"/><leg:facetYear year="1986" href="http://www.legislation.gov.uk/ukpga/1986/data.feed?results-count=200" total="68" value="68"/><leg:facetYear year="1985" href="http://www.legislation.gov.uk/ukpga/1985/data.feed?results-count=200" total="76"/><leg:facetYear year="1984" href="http://www.legislation.gov.uk/ukpga/1984/data.feed?results-count=200" total="62"/><leg:facetYear year="1983" href="http://www.legislation.gov.uk/ukpga/1983/data.feed?results-count=200" total="59"/><leg:facetYear year="1982" href="http://www.legislation.gov.uk/ukpga/1982/data.feed?results-count=200" total="57"/><leg:facetYear year="1981" href="http://www.legislation.gov.uk/ukpga/1981/data.feed?results-count=200" total="72"/><leg:facetYear year="1980" href="http://www.legislation.gov.uk/ukpga/1980/data.feed?results-count=200" total="68"/><leg:facetYear year="1979" href="http://www.legislation.gov.uk/ukpga/1979/data.feed?results-count=200" total="60"/><leg:facetYear year="1978" href="http://www.legislation.gov.uk/ukpga/1978/data.feed?results-count=200" total="59"/><leg:facetYear year="1977" href="http://www.legislation.gov.uk/ukpga/1977/data.feed?results-count=200" total="53"/><leg:facetYear year="1976" href="http://www.legislation.gov.uk/ukpga/1976/data.feed?results-count=200" total="86"/><leg:facetYear year="1975" href="http://www.legislation.gov.uk/ukpga/1975/data.feed?results-count=200" total="83"/><leg:facetYear year="1974" href="http://www.legislation.gov.uk/ukpga/1974/data.feed?results-count=200" total="58"/><leg:facetYear year="1973" href="http://www.legislation.gov.uk/ukpga/1973/data.feed?results-count=200" total="69"/><leg:facetYear year="1972" href="http://www.legislation.gov.uk/ukpga/1972/data.feed?results-count=200" total="80"/><leg:facetYear year="1971" href="http://www.legislation.gov.uk/ukpga/1971/data.feed?results-count=200" total="81"/><leg:facetYear year="1970" href="http://www.legislation.gov.uk/ukpga/1970/data.feed?results-count=200" total="58"/><leg:facetYear year="1969" href="http://www.legislation.gov.uk/ukpga/1969/data.feed?results-count=200" total="43"/><leg:facetYear year="1968" href="http://www.legislation.gov.uk/ukpga/1968/data.feed?results-count=200" total="77"/><leg:facetYear year="1967" href="http://www.legislation.gov.uk/ukpga/1967/data.feed?results-count=200" total="91"/><leg:facetYear year="1966" href="http://www.legislation.gov.uk/ukpga/1966/data.feed?results-count=200" total="31"/><leg:facetYear year="1965" href="http://www.legislation.gov.uk/ukpga/1965/data.feed?results-count=200" total="83"/><leg:facetYear year="1964" href="http://www.legislation.gov.uk/ukpga/1964/data.feed?results-count=200" total="98"/><leg:facetYear year="1963" href="http://www.legislation.gov.uk/ukpga/1963/data.feed?results-count=200" total="59"/><leg:facetYear year="1962" href="http://www.legislation.gov.uk/ukpga/1962/data.feed?results-count=200" total="60"/><leg:facetYear year="1961" href="http://www.legislation.gov.uk/ukpga/1961/data.feed?results-count=200" total="65"/><leg:facetYear year="1960" href="http://www.legislation.gov.uk/ukpga/1960/data.feed?results-count=200" total="66"/><leg:facetYear year="1959" href="http://www.legislation.gov.uk/ukpga/1959/data.feed?results-count=200" total="73"/><leg:facetYear year="1958" href="http://www.legislation.gov.uk/ukpga/1958/data.feed?results-count=200" total="77"/><leg:facetYear year="1957" href="http://www.legislation.gov.uk/ukpga/1957/data.feed?results-count=200" total="62"/><leg:facetYear year="1956" href="http://www.legislation.gov.uk/ukpga/1956/data.feed?results-count=200" total="59"/><leg:facetYear year="1955" href="http://www.legislation.gov.uk/ukpga/1955/data.feed?results-count=200" total="49"/><leg:facetYear year="1954" href="http://www.legislation.gov.uk/ukpga/1954/data.feed?results-count=200" total="66"/><leg:facetYear year="1953" href="http://www.legislation.gov.uk/ukpga/1953/data.feed?results-count=200" total="55"/><leg:facetYear year="1952" href="http://www.legislation.gov.uk/ukpga/1952/data.feed?results-count=200" total="64"/><leg:facetYear year="1951" href="http://www.legislation.gov.uk/ukpga/1951/data.feed?results-count=200" total="64"/><leg:facetYear year="1950" href="http://www.legislation.gov.uk/ukpga/1950/data.feed?results-count=200" total="50"/><leg:facetYear year="1949" href="http://www.legislation.gov.uk/ukpga/1949/data.feed?results-count=200" total="93"/><leg:facetYear year="1948" href="http://www.legislation.gov.uk/ukpga/1948/data.feed?results-count=200" total="64"/><leg:facetYear year="1947" href="http://www.legislation.gov.uk/ukpga/1947/data.feed?results-count=200" total="64"/><leg:facetYear year="1946" href="http://www.legislation.gov.uk/ukpga/1946/data.feed?results-count=200" total="66"/><leg:facetYear year="1945" href="http://www.legislation.gov.uk/ukpga/1945/data.feed?results-count=200" total="62"/><leg:facetYear year="1944" href="http://www.legislation.gov.uk/ukpga/1944/data.feed?results-count=200" total="47"/><leg:facetYear year="1943" href="http://www.legislation.gov.uk/ukpga/1943/data.feed?results-count=200" total="49"/><leg:facetYear year="1942" href="http://www.legislation.gov.uk/ukpga/1942/data.feed?results-count=200" total="39"/><leg:facetYear year="1941" href="http://www.legislation.gov.uk/ukpga/1941/data.feed?results-count=200" total="49"/><leg:facetYear year="1940" href="http://www.legislation.gov.uk/ukpga/1940/data.feed?results-count=200" total="59"/><leg:facetYear year="1939" href="http://www.legislation.gov.uk/ukpga/1939/data.feed?results-count=200" total="120"/><leg:facetYear year="1938" href="http://www.legislation.gov.uk/ukpga/1938/data.feed?results-count=200" total="69"/><leg:facetYear year="1937" href="http://www.legislation.gov.uk/ukpga/1937/data.feed?results-count=200" total="71"/><leg:facetYear year="1936" href="http://www.legislation.gov.uk/ukpga/1936/data.feed?results-count=200" total="54"/><leg:facetYear year="1935" href="http://www.legislation.gov.uk/ukpga/1935/data.feed?results-count=200" total="52"/><leg:facetYear year="1934" href="http://www.legislation.gov.uk/ukpga/1934/data.feed?results-count=200" total="57"/><leg:facetYear year="1933" href="http://www.legislation.gov.uk/ukpga/1933/data.feed?results-count=200" total="53"/><leg:facetYear year="1932" href="http://www.legislation.gov.uk/ukpga/1932/data.feed?results-count=200" total="50"/><leg:facetYear year="1931" href="http://www.legislation.gov.uk/ukpga/1931/data.feed?results-count=200" total="54"/><leg:facetYear year="1930" href="http://www.legislation.gov.uk/ukpga/1930/data.feed?results-count=200" total="43"/><leg:facetYear year="1929" href="http://www.legislation.gov.uk/ukpga/1929/data.feed?results-count=200" total="46"/><leg:facetYear year="1928" href="http://www.legislation.gov.uk/ukpga/1928/data.feed?results-count=200" total="52"/><leg:facetYear year="1927" href="http://www.legislation.gov.uk/ukpga/1927/data.feed?results-count=200" total="43"/><leg:facetYear year="1926" href="http://www.legislation.gov.uk/ukpga/1926/data.feed?results-count=200" total="63"/><leg:facetYear year="1925" href="http://www.legislation.gov.uk/ukpga/1925/data.feed?results-count=200" total="86"/><leg:facetYear year="1924" href="http://www.legislation.gov.uk/ukpga/1924/data.feed?results-count=200" total="46"/><leg:facetYear year="1923" href="http://www.legislation.gov.uk/ukpga/1923/data.feed?results-count=200" total="42"/><leg:facetYear year="1922" href="http://www.legislation.gov.uk/ukpga/1922/data.feed?results-count=200" total="67"/><leg:facetYear year="1921" href="http://www.legislation.gov.uk/ukpga/1921/data.feed?results-count=200" total="67"/><leg:facetYear year="1920" href="http://www.legislation.gov.uk/ukpga/1920/data.feed?results-count=200" total="82"/><leg:facetYear year="1919" href="http://www.legislation.gov.uk/ukpga/1919/data.feed?results-count=200" total="102"/><leg:facetYear year="1918" href="http://www.legislation.gov.uk/ukpga/1918/data.feed?results-count=200" total="73"/><leg:facetYear year="1917" href="http://www.legislation.gov.uk/ukpga/1917/data.feed?results-count=200" total="55"/><leg:facetYear year="1916" href="http://www.legislation.gov.uk/ukpga/1916/data.feed?results-count=200" total="74"/><leg:facetYear year="1915" href="http://www.legislation.gov.uk/ukpga/1915/data.feed?results-count=200" total="76"/><leg:facetYear year="1914" href="http://www.legislation.gov.uk/ukpga/1914/data.feed?results-count=200" total="110"/><leg:facetYear year="1913" href="http://www.legislation.gov.uk/ukpga/1913/data.feed?results-count=200" total="48"/><leg:facetYear year="1912" href="http://www.legislation.gov.uk/ukpga/1912/data.feed?results-count=200" total="20"/><leg:facetYear year="1911" href="http://www.legislation.gov.uk/ukpga/1911/data.feed?results-count=200" total="58"/><leg:facetYear year="1910" href="http://www.legislation.gov.uk/ukpga/1910/data.feed?results-count=200" total="38"/><leg:facetYear year="1909" href="http://www.legislation.gov.uk/ukpga/1909/data.feed?results-count=200" total="49"/><leg:facetYear year="1908" href="http://www.legislation.gov.uk/ukpga/1908/data.feed?results-count=200" total="68"/><leg:facetYear year="1907" href="http://www.legislation.gov.uk/ukpga/1907/data.feed?results-count=200" total="56"/><leg:facetYear year="1906" href="http://www.legislation.gov.uk/ukpga/1906/data.feed?results-count=200" total="58"/><leg:facetYear year="1905" href="http://www.legislation.gov.uk/ukpga/1905/data.feed?results-count=200" total="21"/><leg:facetYear year="1904" href="http://www.legislation.gov.uk/ukpga/1904/data.feed?results-count=200" total="36"/><leg:facetYear year="1903" href="http://www.legislation.gov.uk/ukpga/1903/data.feed?results-count=200" total="47"/><leg:facetYear year="1902" href="http://www.legislation.gov.uk/ukpga/1902/data.feed?results-count=200" total="42"/><leg:facetYear year="1901" href="http://www.legislation.gov.uk/ukpga/1901/data.feed?results-count=200" total="40"/><leg:facetYear year="1900" href="http://www.legislation.gov.uk/ukpga/1900/data.feed?results-count=200" total="65"/><leg:facetYear year="1899" href="http://www.legislation.gov.uk/ukpga/1899/data.feed?results-count=200" total="54"/><leg:facetYear year="1898" href="http://www.legislation.gov.uk/ukpga/1898/data.feed?results-count=200" total="62"/><leg:facetYear year="1897" href="http://www.legislation.gov.uk/ukpga/1897/data.feed?results-count=200" total="67"/><leg:facetYear year="1896" href="http://www.legislation.gov.uk/ukpga/1896/data.feed?results-count=200" total="59"/><leg:facetYear year="1895" href="http://www.legislation.gov.uk/ukpga/1895/data.feed?results-count=200" total="50"/><leg:facetYear year="1894" href="http://www.legislation.gov.uk/ukpga/1894/data.feed?results-count=200" total="63"/><leg:facetYear year="1893" href="http://www.legislation.gov.uk/ukpga/1893/data.feed?results-count=200" total="70"/><leg:facetYear year="1892" href="http://www.legislation.gov.uk/ukpga/1892/data.feed?results-count=200" total="65"/><leg:facetYear year="1891" href="http://www.legislation.gov.uk/ukpga/1891/data.feed?results-count=200" total="74"/><leg:facetYear year="1890" href="http://www.legislation.gov.uk/ukpga/1890/data.feed?results-count=200" total="74"/><leg:facetYear year="1889" href="http://www.legislation.gov.uk/ukpga/1889/data.feed?results-count=200" total="76"/><leg:facetYear year="1888" href="http://www.legislation.gov.uk/ukpga/1888/data.feed?results-count=200" total="66"/><leg:facetYear year="1887" href="http://www.legislation.gov.uk/ukpga/1887/data.feed?results-count=200" total="65"/><leg:facetYear year="1886" href="http://www.legislation.gov.uk/ukpga/1886/data.feed?results-count=200" total="61"/><leg:facetYear year="1885" href="http://www.legislation.gov.uk/ukpga/1885/data.feed?results-count=200" total="75"/><leg:facetYear year="1884" href="http://www.legislation.gov.uk/ukpga/1884/data.feed?results-count=200" total="83"/><leg:facetYear year="1883" href="http://www.legislation.gov.uk/ukpga/1883/data.feed?results-count=200" total="62"/><leg:facetYear year="1882" href="http://www.legislation.gov.uk/ukpga/1882/data.feed?results-count=200" total="82"/><leg:facetYear year="1881" href="http://www.legislation.gov.uk/ukpga/1881/data.feed?results-count=200" total="72"/><leg:facetYear year="1880" href="http://www.legislation.gov.uk/ukpga/1880/data.feed?results-count=200" total="67"/><leg:facetYear year="1879" href="http://www.legislation.gov.uk/ukpga/1879/data.feed?results-count=200" total="78"/><leg:facetYear year="1878" href="http://www.legislation.gov.uk/ukpga/1878/data.feed?results-count=200" total="79"/><leg:facetYear year="1877" href="http://www.legislation.gov.uk/ukpga/1877/data.feed?results-count=200" total="69"/><leg:facetYear year="1876" href="http://www.legislation.gov.uk/ukpga/1876/data.feed?results-count=200" total="81"/><leg:facetYear year="1875" href="http://www.legislation.gov.uk/ukpga/1875/data.feed?results-count=200" total="96"/><leg:facetYear year="1874" href="http://www.legislation.gov.uk/ukpga/1874/data.feed?results-count=200" total="96"/><leg:facetYear year="1873" href="http://www.legislation.gov.uk/ukpga/1873/data.feed?results-count=200" total="91"/><leg:facetYear year="1872" href="http://www.legislation.gov.uk/ukpga/1872/data.feed?results-count=200" total="98"/><leg:facetYear year="1871" href="http://www.legislation.gov.uk/ukpga/1871/data.feed?results-count=200" total="117"/><leg:facetYear year="1870" href="http://www.legislation.gov.uk/ukpga/1870/data.feed?results-count=200" total="112"/><leg:facetYear year="1869" href="http://www.legislation.gov.uk/ukpga/1869/data.feed?results-count=200" total="117"/><leg:facetYear year="1868" href="http://www.legislation.gov.uk/ukpga/1868/data.feed?results-count=200" total="124"/><leg:facetYear year="1867" href="http://www.legislation.gov.uk/ukpga/1867/data.feed?results-count=200" total="152"/><leg:facetYear year="1866" href="http://www.legislation.gov.uk/ukpga/1866/data.feed?results-count=200" total="122"/><leg:facetYear year="1865" href="http://www.legislation.gov.uk/ukpga/1865/data.feed?results-count=200" total="127"/><leg:facetYear year="1864" href="http://www.legislation.gov.uk/ukpga/1864/data.feed?results-count=200" total="121"/><leg:facetYear year="1863" href="http://www.legislation.gov.uk/ukpga/1863/data.feed?results-count=200" total="125"/><leg:facetYear year="1862" href="http://www.legislation.gov.uk/ukpga/1862/data.feed?results-count=200" total="114"/><leg:facetYear year="1861" href="http://www.legislation.gov.uk/ukpga/1861/data.feed?results-count=200" total="134"/><leg:facetYear year="1860" href="http://www.legislation.gov.uk/ukpga/1860/data.feed?results-count=200" total="154"/><leg:facetYear year="1859" href="http://www.legislation.gov.uk/ukpga/1859/data.feed?results-count=200" total="100"/><leg:facetYear year="1858" href="http://www.legislation.gov.uk/ukpga/1858/data.feed?results-count=200" total="110"/><leg:facetYear year="1857" href="http://www.legislation.gov.uk/ukpga/1857/data.feed?results-count=200" total="105"/><leg:facetYear year="1856" href="http://www.legislation.gov.uk/ukpga/1856/data.feed?results-count=200" total="120"/><leg:facetYear year="1855" href="http://www.legislation.gov.uk/ukpga/1855/data.feed?results-count=200" total="134"/><leg:facetYear year="1854" href="http://www.legislation.gov.uk/ukpga/1854/data.feed?results-count=200" total="125"/><leg:facetYear year="1853" href="http://www.legislation.gov.uk/ukpga/1853/data.feed?results-count=200" total="133"/><leg:facetYear year="1852" href="http://www.legislation.gov.uk/ukpga/1852/data.feed?results-count=200" total="92"/><leg:facetYear year="1851" href="http://www.legislation.gov.uk/ukpga/1851/data.feed?results-count=200" total="106"/><leg:facetYear year="1850" href="http://www.legislation.gov.uk/ukpga/1850/data.feed?results-count=200" total="116"/><leg:facetYear year="1849" href="http://www.legislation.gov.uk/ukpga/1849/data.feed?results-count=200" total="111"/><leg:facetYear year="1848" href="http://www.legislation.gov.uk/ukpga/1848/data.feed?results-count=200" total="133"/><leg:facetYear year="1847" href="http://www.legislation.gov.uk/ukpga/1847/data.feed?results-count=200" total="115"/><leg:facetYear year="1846" href="http://www.legislation.gov.uk/ukpga/1846/data.feed?results-count=200" total="117"/><leg:facetYear year="1845" href="http://www.legislation.gov.uk/ukpga/1845/data.feed?results-count=200" total="130"/><leg:facetYear year="1844" href="http://www.legislation.gov.uk/ukpga/1844/data.feed?results-count=200" total="113"/><leg:facetYear year="1843" href="http://www.legislation.gov.uk/ukpga/1843/data.feed?results-count=200" total="99"/><leg:facetYear year="1842" href="http://www.legislation.gov.uk/ukpga/1842/data.feed?results-count=200" total="123"/><leg:facetYear year="1841" href="http://www.legislation.gov.uk/ukpga/1841/data.feed?results-count=200" total="72"/><leg:facetYear year="1840" href="http://www.legislation.gov.uk/ukpga/1840/data.feed?results-count=200" total="113"/><leg:facetYear year="1839" href="http://www.legislation.gov.uk/ukpga/1839/data.feed?results-count=200" total="97"/><leg:facetYear year="1838" href="http://www.legislation.gov.uk/ukpga/1838/data.feed?results-count=200" total="113"/><leg:facetYear year="1837" href="http://www.legislation.gov.uk/ukpga/1837/data.feed?results-count=200" total="98"/><leg:facetYear year="1836" href="http://www.legislation.gov.uk/ukpga/1836/data.feed?results-count=200" total="117"/><leg:facetYear year="1835" href="http://www.legislation.gov.uk/ukpga/1835/data.feed?results-count=200" total="84"/><leg:facetYear year="1834" href="http://www.legislation.gov.uk/ukpga/1834/data.feed?results-count=200" total="96"/><leg:facetYear year="1833" href="http://www.legislation.gov.uk/ukpga/1833/data.feed?results-count=200" total="106"/><leg:facetYear year="1832" href="http://www.legislation.gov.uk/ukpga/1832/data.feed?results-count=200" total="127"/><leg:facetYear year="1831" href="http://www.legislation.gov.uk/ukpga/1831/data.feed?results-count=200" total="81"/><leg:facetYear year="1830" href="http://www.legislation.gov.uk/ukpga/1830/data.feed?results-count=200" total="81"/><leg:facetYear year="1829" href="http://www.legislation.gov.uk/ukpga/1829/data.feed?results-count=200" total="63"/><leg:facetYear year="1828" href="http://www.legislation.gov.uk/ukpga/1828/data.feed?results-count=200" total="95"/><leg:facetYear year="1827" href="http://www.legislation.gov.uk/ukpga/1827/data.feed?results-count=200" total="72"/><leg:facetYear year="1826" href="http://www.legislation.gov.uk/ukpga/1826/data.feed?results-count=200" total="82"/><leg:facetYear year="1825" href="http://www.legislation.gov.uk/ukpga/1825/data.feed?results-count=200" total="134"/><leg:facetYear year="1824" href="http://www.legislation.gov.uk/ukpga/1824/data.feed?results-count=200" total="115"/><leg:facetYear year="1823" href="http://www.legislation.gov.uk/ukpga/1823/data.feed?results-count=200" total="100"/><leg:facetYear year="1822" href="http://www.legislation.gov.uk/ukpga/1822/data.feed?results-count=200" total="127"/><leg:facetYear year="1821" href="http://www.legislation.gov.uk/ukpga/1821/data.feed?results-count=200" total="123"/><leg:facetYear year="1820" href="http://www.legislation.gov.uk/ukpga/1820/data.feed?results-count=200" total="124"/><leg:facetYear year="1819" href="http://www.legislation.gov.uk/ukpga/1819/data.feed?results-count=200" total="147"/><leg:facetYear year="1818" href="http://www.legislation.gov.uk/ukpga/1818/data.feed?results-count=200" total="101"/><leg:facetYear year="1817" href="http://www.legislation.gov.uk/ukpga/1817/data.feed?results-count=200" total="132"/><leg:facetYear year="1816" href="http://www.legislation.gov.uk/ukpga/1816/data.feed?results-count=200" total="142"/><leg:facetYear year="1815" href="http://www.legislation.gov.uk/ukpga/1815/data.feed?results-count=200" total="182"/><leg:facetYear year="1814" href="http://www.legislation.gov.uk/ukpga/1814/data.feed?results-count=200" total="161"/><leg:facetYear year="1813" href="http://www.legislation.gov.uk/ukpga/1813/data.feed?results-count=200" total="189"/><leg:facetYear year="1812" href="http://www.legislation.gov.uk/ukpga/1812/data.feed?results-count=200" total="181"/><leg:facetYear year="1811" href="http://www.legislation.gov.uk/ukpga/1811/data.feed?results-count=200" total="128"/><leg:facetYear year="1810" href="http://www.legislation.gov.uk/ukpga/1810/data.feed?results-count=200" total="119"/><leg:facetYear year="1809" href="http://www.legislation.gov.uk/ukpga/1809/data.feed?results-count=200" total="129"/><leg:facetYear year="1808" href="http://www.legislation.gov.uk/ukpga/1808/data.feed?results-count=200" total="152"/><leg:facetYear year="1807" href="http://www.legislation.gov.uk/ukpga/1807/data.feed?results-count=200" total="134"/><leg:facetYear year="1806" href="http://www.legislation.gov.uk/ukpga/1806/data.feed?results-count=200" total="158"/><leg:facetYear year="1805" href="http://www.legislation.gov.uk/ukpga/1805/data.feed?results-count=200" total="127"/><leg:facetYear year="1804" href="http://www.legislation.gov.uk/ukpga/1804/data.feed?results-count=200" total="93"/><leg:facetYear year="1803" href="http://www.legislation.gov.uk/ukpga/1803/data.feed?results-count=200" total="162"/><leg:facetYear year="1802" href="http://www.legislation.gov.uk/ukpga/1802/data.feed?results-count=200" total="121"/><leg:facetYear year="1801" href="http://www.legislation.gov.uk/ukpga/1801/data.feed?results-count=200" total="125"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			
+			<openSearch:totalResults>68</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/ukpga/1986/data.feed?results-count=200"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/68</id>
+			<title>Advance Petroleum Revenue Tax Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/68"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/68/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/68/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:45Z</updated>
+			<published>1986-12-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="68"/><ukm:CreationDate Date="1988-12-18"/>
+			
+			
+			
+			<summary>An Act to provide for the repayment of certain amounts of advance petroleum revenue tax.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/67</id>
+			<title>Consolidated Fund (No. 2) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/67"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/67/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/67/pdfs/ukpga_19860067_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/67/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:44Z</updated>
+			<published>1988-12-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="67"/><ukm:CreationDate Date="1988-12-18"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/66</id>
+			<title>National Health Service (Amendment) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/66"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/66/2007-03-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/66/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:43Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="66"/><ukm:ISBN Value="9780105466864"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			
+			<summary>An Act to apply certain enactments, orders and regulations relating to food and health and safety to certain health service bodies and premises; to make further provision as to pharmaceutical services under the National Health Service Act 1977 and the National Health Service (Scotland) Act 1978 and the remuneration of persons providing those services, general medical services, general dental services or general ophthalmic services under those Acts; to provide further, as respects Scotland, as to co-operation among certain bodies in securing and advancing the health of disabled persons, the elderly and others; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/65</id>
+			<title>Housing (Scotland) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/65"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/65/2005-05-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/65/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:42Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="65"/><ukm:ISBN Value="0105465860"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="Housing repairs and renovation"/><category term="Council tenancies"/><category term="Housing associations"/><category term="Council housing"/><category term="Fire and rescue services"/>
+			<summary>An Act to amend the Tenants' Rights, Etc. (Scotland) Act 1980, the Housing Associations Act 1985 in its application to Scotland and the Building (Scotland) Act 1959; to make further provision as regards housing in Scotland; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/64</id>
+			<title>Public Order Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/64"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/64/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/64/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-03T11:01:09Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="64"/><ukm:ISBN Value="0105464864"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="Legislation"/>
+			<summary>An Act to abolish the common law offences of riot, rout, unlawful assembly and affray and certain statutory offences relating to public order; to create new offences relating to public order; to control public processions and assemblies; to control the stirring up of racial hatred; to provide for the exclusion of certain offenders from sporting events; to create a new offence relating to the contamination of or interference with goods; to confer power to direct certain trespassers to leave land; to amend section 7 of the Conspiracy and Protection of Property Act 1875, section 1 of the Prevention of Crime Act 1953, Part V of the Criminal Justice (Scotland) Act 1980 and the Sporting Events (Control of Alcohol etc.) Act 1985; to repeal certain obsolete or unnecessary enactments; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/63</id>
+			<title>Housing and Planning Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/63"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/63/2013-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/63/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:40Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="63"/><ukm:ISBN Value="9780105463863"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="Right to buy your home"/><category term="Housing grants"/><category term="Council housing"/><category term="Housing repairs and renovation"/><category term="Listed buildings"/>
+			<summary>An Act to make further provision with respect to housing, planning and local inquiries; to provide financial assistance for the regeneration of urban areas; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/62</id>
+			<title>Salmon Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/62"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/62/2011-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/62/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:39Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="62"/><ukm:ISBN Value="9780105462866"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="Rivers"/><category term="Legislation"/><category term="Fisheries and aquaculture"/><category term="Watermills"/>
+			<summary>An Act to make fresh provision for the administration of salmon fisheries in Scotland; to provide as to the licensing and regulation of salmon dealing in Scotland and in England and Wales; to provide for, and as respects, certain offences in the law of Scotland and in the law of England and Wales in connection with salmon; to amend the Salmon and Freshwater Fisheries Act 1975, section 5 of the Sea Fisheries Regulation Act 1966 and section 9 of the Diseases of Fish Act 1983; to provide for the review of salmon fishing by means of nets; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/61</id>
+			<title>Education (No. 2) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/61"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/61/2026-07-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/61/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-08-12T16:12:56Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="61"/><ukm:ISBN Value="9780105461869"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="State schools"/><category term="School admissions"/><category term="School governance, management and finance"/><category term="Headteachers"/><category term="Special schools"/>
+			<summary>An Act to amend the law relating to education.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/60</id>
+			<title>Financial Services Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/60"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/60/2001-12-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/60/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-07-08T15:27:04Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="60"/><ukm:ISBN Value="9780105460862"/><ukm:CreationDate Date="1988-11-07"/>
+			
+			
+			<category term="Business development"/><category term="Fair trading"/><category term="Business awards and grants"/><category term="Business advice services"/><category term="Business finance"/>
+			<summary>An Act to regulate the carrying on of investment business; to make related provision with respect to insurance business and business carried on by friendly societies; to make new provision with respect to the official listing of securities, offers of unlisted securities, takeover offers and insider dealing; to make provision as to the disclosure of information obtained under enactments relating to fair trading, banking, companies and insurance; to make provision for securing reciprocity with other countries in respect of facilities for the provision of financial services; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/59</id>
+			<title>Sex Discrimination Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/59"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/59/2010-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/59/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:35Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="59"/><ukm:ISBN Value="9780105459866"/><ukm:CreationDate Date="1986-11-07"/>
+			
+			
+			<category term="Entertainment licences"/><category term="Dismissal"/><category term="Retirement"/><category term="Termination of employment"/><category term="Business licences"/>
+			<summary>An Act to amend the Sex Discrimination Act 1975 and sections 64 and 73 of the Employment Protection (Consolidation) Act 1978; to make provision with respect to requirements to discriminate in relation to employment which are contained in public entertainment licences; to provide for the removal of certain restrictions applying to the working hours and other working conditions of women; and to repeal the Baking Industry (Hours of Work) Act 1954.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/58</id>
+			<title>European Communities (Amendment) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/58"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/58/2020-12-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/58/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:34Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="58"/><ukm:ISBN Value="9780105458869"/><ukm:CreationDate Date="1986-11-07"/>
+			
+			
+			<category term="European Union"/><category term="European Parliament"/>
+			<summary>An Act to amend the European Communities Act 1972 so as to include in the definition of " the Treaties " and " the Community Treaties " certain provisions of the Single European Act signed at Luxembourg and The Hague on 17th and 28th February 1986 and extend certain provisions relating to the European Court to any court attached thereto; and to amend references to the Assembly of the European Communities and approve the Single European Act.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/57</id>
+			<title>Public Trustee and Administration of Funds Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/57"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/57/2009-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/57/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:33Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="57"/><ukm:ISBN Value="0105457868"/><ukm:CreationDate Date="1986-11-07"/>
+			
+			
+			<category term="Courts of law"/>
+			<summary>An Act to make provision with respect to certain functions of the Public Trustee, the Accountant General of the Supreme Court and the Court of Protection as respects the management, protection or administration of the funds and other property and, if under disability, the affairs of private persons; and with respect to the investment expenses of the National Debt Commissioners.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/56</id>
+			<title>Parliamentary Constituencies Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/56"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/56/2021-12-08/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/56/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:32Z</updated>
+			<published>1986-11-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="56"/><ukm:ISBN Value="0105456861"/><ukm:CreationDate Date="1986-11-07"/>
+			
+			
+			<category term="Constituencies"/><category term="Local government"/><category term="UK Parliament"/><category term="Central government"/>
+			<summary>An Act to consolidate the House of Commons (Redistribution of Seats) Acts 1949 to 1979 and certain related enactments. (A Table showing the derivation of the provisions of this consolidation Act will be found at the end of the Act. The Table has no official status.)</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/55</id>
+			<title>Family Law Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/55"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/55/2022-04-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/55/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:31Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="55"/><ukm:ISBN Value="9780105455868"/><ukm:CreationDate Date="1986-11-07"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to amend the law relating to the jurisdiction of courts in the United Kingdom to make orders with regard to the custody of children; to make provision as to the recognition and enforcement of such orders throughout the United Kingdom; to make further provision as to the imposition, effect and enforcement of restrictions on the removal of children from the United Kingdom or from any part of the United Kingdom; to amend the law relating to the jurisdiction of courts in Scotland as to tutory and curatory; to amend the law relating to the recognition of divorces, annulments and legal separations; to make further provision with respect to the effect of divorces and annulments on wills; to amend the law relating to the powers of courts to make declarations relating to the status of a person; to abolish the right to petition for jactitation of marriage; to repeal the Greek Marriages Act 1884; to make further provision with respect to family proceedings rules; to amend the Child Abduction Act 1984, the Child Abduction (Northern Ireland) Order 1985 and the Child Abduction and Custody Act 1985; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/54</id>
+			<title>Rate Support Grants Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/54"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/54/2004-07-22/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/54/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:30Z</updated>
+			<published>1986-10-21T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="54"/><ukm:ISBN Value="0105454869"/><ukm:CreationDate Date="1986-10-21"/>
+			
+			
+			<category term="Planning (town and country)"/>
+			<summary>An Act to validate certain block grant determinations already approved by the House of Commons; and to clarify and amend the law relating to rate support grants.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/53</id>
+			<title>Building Societies Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/53"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/53/2025-01-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/53/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-04-22T18:23:05Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="53"/><ukm:ISBN Value="9780105453864"/><ukm:CreationDate Date="1986-07-25"/>
+			
+			
+			<category term="Building societies"/><category term="Business practice and regulation"/><category term="Building control services"/><category term="Business development"/><category term="Legislation"/>
+			<summary>An Act to make fresh provision with respect to building societies and further provision with respect to conveyancing services.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/52</id>
+			<title>Dockyard Services Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/52"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/52/2009-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/52/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:28Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="52"/><ukm:ISBN Value="9780105452867"/><ukm:CreationDate Date="1986-07-25"/>
+			
+			
+			<category term="Trade unions"/><category term="Legislation"/><category term="Employment rights"/><category term="Employment regulations"/><category term="Defence land and buildings"/>
+			<summary>An Act to make provision in connection with any arrangements that may be made by the Secretary of State for or with a view to the provision by contractors of certain dockyard services.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/51</id>
+			<title>British Council and Commonwealth Institute Superannuation Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/51"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/51/2003-01-07/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/51/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:27Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="51"/><ukm:ISBN Value="9780105451860"/><ukm:CreationDate Date="1986-07-25"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to enable schemes to be made under section 1 of the Superannuation Act 1972 in respect of persons who are serving or have previously served in employment with the British Council or the Commonwealth Institute.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/50</id>
+			<title>Social Security Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/50"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/50/2010-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/50/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:26Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="50"/><ukm:ISBN Value="9780105450863"/><ukm:CreationDate Date="1986-07-25"/>
+			
+			
+			<category term="Maternity pay"/><category term="Personal pensions"/><category term="Benefits"/><category term="Occupational pensions"/><category term="Housing benefit"/>
+			<summary>An Act to make provision in relation to personal pension schemes, to amend the law relating to social security, occupational pension schemes and the provision of refreshments for school pupils, to abolish maternity pay under the Employment Protection (Consolidation) Act 1978 and provide for the winding-up of the Maternity Pay Fund, to empower the Secretary of State to pay the travelling expenses of certain persons, and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/49</id>
+			<title>Agriculture Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/49"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/49/2025-06-16/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/49/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-07-11T17:53:13Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="49"/><ukm:ISBN Value="0105449865"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Compensation"/><category term="Plant health"/>
+			<summary>An Act to make further provision relating to agriculture and agricultural and other food products, horticulture and the countryside; and for connected matters.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/48</id>
+			<title>Wages Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/48"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/48/1996-08-22/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/48/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:23Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="48"/><ukm:ISBN Value="0105448869"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Rebates"/><category term="Severance pay"/>
+			<summary>An Act to make fresh provision with respect to the protection of workers in relation to the payment of wages; to make further provision with respect to wages councils; to restrict redundancy rebates to employers with less than ten employees and to abolish certain similar payments; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/47</id>
+			<title>Legal Aid (Scotland) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/47"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/47/2024-04-30/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/47/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:22Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="47"/><ukm:ISBN Value="0105447862"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Legal aid and advice"/><category term="Legal services"/><category term="Contracts"/>
+			<summary>An Act to establish the Scottish Legal Aid Board and the Scottish Legal Aid Fund; to make new provision in connection with the availability of criminal legal aid in Scotland; to repeal and re-enact with modifications certain enactments relating to legal aid and to advice and assistance in Scotland; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/46</id>
+			<title>Company Directors Disqualification Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/46"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/46/2025-11-18/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/46/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-11-18T00:10:00Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="46"/><ukm:ISBN Value="0105446866"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to consolidate certain enactments relating to the disqualification of persons from being directors of companies, and from being otherwise concerned with a company's affairs.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/45</id>
+			<title>Insolvency Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/45"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/45/2026-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/45/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-05T15:05:09Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="45"/><ukm:ISBN Value="9780105445869"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Appointments procedure"/>
+			<summary>An Act to consolidate the enactments relating to company insolvency and winding up (including the winding up of companies that are not insolvent, and of unregistered companies); enactments relating to the insolvency and bankruptcy of individuals; and other enactments bearing on those two subject matters, including the functions and qualification of insolvency practitioners, the public administration of insolvency, the penalisation and redress of malpractice and wrongdoing, and the avoidance of certain transactions at an undervalue</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/44</id>
+			<title>Gas Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/44"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/44/2025-11-13/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/44/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-08-10T10:40:03Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="44"/><ukm:ISBN Value="9780105444862"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Gas supply"/>
+			<summary>An Act to provide for the appointment and functions of a Director General of Gas Supply and the establishment and functions of a Gas Consumers' Council; to abolish the privilege conferred on the British Gas Corporation by section 29 of the Gas Act 1972; to make new provision with respect to the supply of gas through pipes and certain related matters; to provide for the vesting of the property, rights and liabilities of the British Gas Corporation in a company nominated by the Secretary of State and the subsequent dissolution of that Corporation; to make provision with respect to, and to information furnished in connection with, agreements relating to the initial supply of gas won under the authority of a petroleum production licence; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/43</id>
+			<title>Crown Agents (Amendment) Act 1986 (repealed 21.3.1997)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/43"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/43/1997-03-21/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/43/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:18Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="43"/><ukm:ISBN Value="9780105443865"/><ukm:CreationDate Date="1983-07-25"/>
+			
+			
+			<category term="Interest"/>
+			<summary>An Act to amend section 17 of the Crown Agents Act 1979.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/42</id>
+			<title>Appropriation Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/42"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/42/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/42/pdfs/ukpga_19860042_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/42/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:17Z</updated>
+			<published>1983-05-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="42"/><ukm:CreationDate Date="1983-05-25"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/41</id>
+			<title>Finance Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/41"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/41/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/41/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-10-22T15:33:03Z</updated>
+			<published>1986-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="41"/><ukm:ISBN Value="9780105441861"/><ukm:CreationDate Date="1986-07-25"/>
+			
+			
+			<category term="Income tax"/><category term="Financial service industries"/><category term="Stamp duties"/><category term="Corporation tax"/><category term="Excise duties"/>
+			<summary>An Act to grant certain duties, to alter other duties, and to amend the law relating to the National Debt and the Public Revenue, and to make further provision in connection with Finance.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/40</id>
+			<title>Education Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/40"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/40/2008-01-02/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/40/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:15Z</updated>
+			<published>1986-07-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="40"/><ukm:ISBN Value="0105440868"/><ukm:CreationDate Date="1986-07-18"/>
+			
+			
+			<category term="Business awards and grants"/>
+			<summary>An Act to provide for the making of grants by the Secretary of State to the Fellowship of Engineering and the Further Education Unit and to make further provision in relation to the arrangements under Part VI of the Local Government, Planning and Land Act 1980 for the pooling of expenditure by local authorities on education and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/39</id>
+			<title>Patents, Designs and Marks Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/39"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/39/1994-10-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/39/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:13Z</updated>
+			<published>1986-07-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="39"/><ukm:ISBN Value="010543986X"/><ukm:CreationDate Date="1986-07-18"/>
+			
+			
+			<category term="Fake goods"/>
+			<summary>An Act to amend the enactments relating to the registers of trade marks, designs and patents so as to enable them to be kept otherwise than in documentary form and so as to give the enactments due effect in relation to any portion of a register not kept in documentary form; to make amendments of the Trade Marks Act 1938 in relation to the use of the Royal Arms and other devices, emblems and titles and in relation to the protection of trade marks and service marks for whose protection application has been made overseas; to make other amendments of the Trade Marks Act 1938 in its application to service marks and amendments of other Acts in relation to such marks; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/38</id>
+			<title>Outer Space Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/38"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/38/2021-07-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/38/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:12Z</updated>
+			<published>1986-07-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="38"/><ukm:ISBN Value="9780105438861"/><ukm:CreationDate Date="1986-07-18"/>
+			
+			
+			<category term="Public order, justice and rights"/><category term="Legislation"/>
+			<summary>An Act to confer licensing and other powers on the Secretary of State to secure compliance with the international obligations of the United Kingdom with respect to the launching and operation of space objects and the carrying on of other activities in outer space by persons connected with this country.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/37</id>
+			<title>Latent Damage Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/37"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/37/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/37/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-04-14T12:24:11Z</updated>
+			<published>1986-07-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="37"/><ukm:ISBN Value="0105437867"/><ukm:CreationDate Date="1986-07-18"/>
+			
+			
+			<category term="Legislation"/>
+			<summary>An Act to amend the law about limitation of actions in relation to actions for damages for negligence not involving personal injuries; and to provide for a person taking an interest in property to have, in certain circumstances, a cause of action in respect of negligent damage to the property occurring before he takes that interest.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/36</id>
+			<title>Incest and Related Offences (Scotland) Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/36"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/36/2011-03-28/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/36/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:10Z</updated>
+			<published>1986-07-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="36"/><ukm:ISBN Value="9780105436867"/><ukm:CreationDate Date="1986-07-18"/>
+			
+			
+			<category term="Legislation"/>
+			<summary>An Act to make provision for Scotland in respect of incest and related offences.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/35</id>
+			<title>Protection of Military Remains Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/35"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/35/2024-11-04/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/35/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:09Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="35"/><ukm:ISBN Value="9780105435860"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			
+			<summary>An Act to secure the protection from unauthorised interference of the remains of military aircraft and vessels that have crashed, sunk or been stranded and of associated human remains; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/34</id>
+			<title>Protection of Children (Tobacco) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/34"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/34/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/34/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:08Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="34"/><ukm:ISBN Value="9780105434863"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Children"/>
+			<summary>An Act to amend the Children and Young Persons Act 1933, and the Children and Young Persons (Scotland) Act 1937, to make it an offence to sell any tobacco product to persons under the age of sixteen; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/33</id>
+			<title>Disabled Persons (Services, Consultation and Representation) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/33"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/33/2026-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/33/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-01-26T10:46:14Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="33"/><ukm:ISBN Value="0105433861"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Disabled people"/><category term="Consultation"/><category term="Special educational needs and additional support"/><category term="Care for disabled people"/><category term="Voluntary organisations"/>
+			<summary>An Act to provide for the improvement of the effectiveness of, and the co-ordination of resources in, the provision of services for people with mental or physical handicap and for people with mental illness; to make further provision for the assessment of the needs of such people; to establish further consultative processes and representational rights for such people; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/32</id>
+			<title>Drug Trafficking Offences Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/32"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/32/1995-02-03/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/32/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:06Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="32"/><ukm:ISBN Value="0105432865"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Crown courts"/><category term="Courts of law"/><category term="Life events"/><category term="Land searches"/><category term="Compensation"/>
+			<summary>An Act to make provision for the recovery of the proceeds of drug trafficking and other provision in connection with drug trafficking, to make provision about the supply of articles which may be used or adapted for use in the administration of controlled drugs or used to prepare a controlled drug for administration and to increase the number of assistant commissioners of police for the metropolis.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/31</id>
+			<title>Airports Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/31"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/31/2026-04-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/31/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-05-05T12:29:01Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="31"/><ukm:ISBN Value="9780105431862"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Legislation"/><category term="Public order, justice and rights"/><category term="Airports"/><category term="Bylaws"/><category term="Local government structure"/>
+			<summary>An Act to provide for the dissolution of the British Airports Authority and the vesting of its property, rights and liabilities in a company nominated by the Secretary of State; to provide for the reorganisation of other airport undertakings in the public sector; to provide for the regulation of the use of airports and for the imposition of economic controls at certain airports; to make other amendments of the law relating to airports; to make provision with respect to the control of capital expenditure by local authority airport undertakings; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/30</id>
+			<title>Forestry Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/30"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/30/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/30/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:04Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="30"/><ukm:ISBN Value="9780105430865"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Tree management"/><category term="Tree preservation"/>
+			<summary>An Act to empower the Forestry Commissioners to require the restocking of land with trees after unauthorised felling.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/29</id>
+			<title>Consumer Safety (Amendment) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/29"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/29/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/29/pdfs/ukpga_19860029_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/29/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:02Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="29"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/28</id>
+			<title>Children and Young Persons (Amendment) Act 1986 (repealed 14.10.1991)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/28"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/28/1991-10-14/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/28/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:01Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="28"/><ukm:ISBN Value="9780105428862"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Children"/><category term="Children in care"/><category term="Legal aid and advice"/><category term="Legislation"/><category term="Crown courts"/>
+			<summary>An Act to amend the law in relation to children and young persons in care and to proceedings connected therewith.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/27</id>
+			<title>Road Traffic Regulation (Parking) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/27"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/27/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/27/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:00Z</updated>
+			<published>1986-07-08T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="27"/><ukm:ISBN Value="9780105427865"/><ukm:CreationDate Date="1986-07-08"/>
+			
+			
+			<category term="Parking"/><category term="Parking penalties"/><category term="Parking fees"/><category term="Car parking permits"/><category term="Parking meters"/>
+			<summary>An Act to amend the Road Traffic Regulation Act 1984 in relation to parking.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/26</id>
+			<title>Land Registration Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/26"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/26/2003-10-13/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/26/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:59Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="26"/><ukm:ISBN Value="0105426865"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Land registration"/>
+			<summary>An Act to make amendments of the Land Registration Act 1925 relating to the conversion of title and to leases, to abolish the Minor Interests Index, and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/25</id>
+			<title>Commonwealth Development Corporation Act 1986 (repealed 8.12.1999)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/25"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/25/1999-12-08/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/25/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:58Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="25"/><ukm:ISBN Value="9780105425861"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Community grants"/>
+			<summary>An Act to extend the powers of the Commonwealth Development Corporation; to enable the Secretary of State to make grants to the Corporation; and to enable him to impose restrictions on, and to give guarantees in respect of, borrowing by the Corporation's subsidiaries.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/24</id>
+			<title>Health Service Joint Consultative Committees (Access to Information) Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/24"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/24/2001-02-09/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/24/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:57Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="24"/><ukm:ISBN Value="9780105424864"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Committees"/><category term="National Health Service (NHS)"/><category term="Voluntary health services"/><category term="Health care services and specialisms"/><category term="Freedom of information"/>
+			<summary>An Act to provide for access by the public to meetings of, and to certain documents and information relating to, joint consultative committees and subcommittees constituted under section 22 of the National Health Service Act 1977.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/23</id>
+			<title>Safety at Sea Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/23"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/23/1996-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/23/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:56Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="23"/><ukm:ISBN Value="9780105423867"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			
+			<summary>An Act to promote the safety of fishing and other vessels at sea and the persons in themX; and for related purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/22</id>
+			<title>Civil Protection in Peacetime Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/22"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/22/2005-11-14/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/22/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:55Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="22"/><ukm:ISBN Value="9780105422860"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Emergency services"/><category term="Emergency planning"/>
+			<summary>An Act to enable local authorities to use their civil defence resources in connection with emergencies and disasters unconnected with any form of hostile attack by a foreign power.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/21</id>
+			<title>Armed Forces Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/21"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/21/2009-10-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/21/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:54Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="21"/><ukm:ISBN Value="0105421863"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Armed forces"/><category term="Royal Air Force"/><category term="Children in care"/>
+			<summary>An Act to continue the Army Act 1955, the Air Force Act 1955 and the Naval Discipline Act 1957 and to amend those Acts and the Armed Forces Act 1976 and the Armed Forces Act 1981.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/20</id>
+			<title>Horticultural Produce Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/20"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/20/2015-05-26/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/20/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:53Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="20"/><ukm:ISBN Value="9780105420866"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to confer on authorised officers (within the meaning of Part III of the Agriculture and Horticulture Act 1964) powers in relation to the movement of horticultural produce; and for purposes connected therewith.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/19</id>
+			<title>British Shipbuilders (Borrowing Powers) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/19"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/19/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/19/pdfs/ukpga_19860019_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/19/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:51Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="19"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/18</id>
+			<title>Corneal Tissue Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/18"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/18/2006-09-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/18/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:50Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="18"/><ukm:ISBN Value="9780105418863"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			<category term="National Health Service (NHS)"/>
+			<summary>An Act to permit the removal of eyes or parts of eyes for therapeutic purposes and purposes of medical education and research by persons who are not medically qualified, subject to appropriate safeguards.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/17</id>
+			<title>Drainage Rates (Disabled Persons) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/17"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/17/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/17/pdfs/ukpga_19860017_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/17/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:49Z</updated>
+			<published>1986-06-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="17"/><ukm:CreationDate Date="1986-06-26"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/16</id>
+			<title>Marriage (Prohibited Degrees of Relationship) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/16"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/16/2009-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/16/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:48Z</updated>
+			<published>1986-05-20T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="16"/><ukm:ISBN Value="9780105416869"/><ukm:CreationDate Date="1986-05-20"/>
+			
+			
+			<category term="Legislation"/>
+			<summary>An Act to make further provision with regard to the marriage of persons related by affinity.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/15</id>
+			<title>Industrial Training Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/15"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/15/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/15/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:47Z</updated>
+			<published>1986-05-20T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="15"/><ukm:ISBN Value="9780105415862"/><ukm:CreationDate Date="1986-05-20"/>
+			
+			
+			<category term="Training materials"/>
+			<summary>An Act to make provision with respect to the functions of industrial training boards.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/14</id>
+			<title>Animals (Scientific Procedures) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/14"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/14/2026-06-19/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/14/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-21T12:45:09Z</updated>
+			<published>1986-05-20T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="14"/><ukm:ISBN Value="0105414867"/><ukm:CreationDate Date="1986-05-20"/>
+			
+			
+			<category term="Animal experimentation"/><category term="Animals"/><category term="Animal rights and welfare"/><category term="Animal health"/>
+			<summary>An Act to make new provision for the protection of animals used for experimental or other scientific purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/13</id>
+			<title>Highways (Amendment) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/13"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/13/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/13/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:45Z</updated>
+			<published>1986-05-02T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="13"/><ukm:ISBN Value="0105413860"/><ukm:CreationDate Date="1986-05-02"/>
+			
+			
+			<category term="Fire prevention"/>
+			<summary>An Act to amend the Highways Act 1980 so as to impose penalties in cases where a user of a highway is injured, interrupted or endangered in consequence of the lighting of a fire on the highway or elsewhere.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/12</id>
+			<title>Statute Law (Repeals) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/12"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/12/enacted"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/12/enacted/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/12/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:44Z</updated>
+			<published>1986-05-02T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="12"/><ukm:ISBN Value="0105412864"/><ukm:CreationDate Date="1986-05-02"/>
+			
+			
+			<category term="Legislation"/><category term="Law"/><category term="Courts of law"/>
+			<summary>An Act to promote the reform of the statute law by the repeal, in accordance with recommendations of the Law Commission and the Scottish Law Commission, of certain enactments which (except in so far as their effect is preserved) are no longer of practical utility, and to make other provision in connection with the repeal of those enactments.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/11</id>
+			<title>Gaming (Amendment) Act 1986 (repealed)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/11"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/11/2007-09-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:43Z</updated>
+			<published>1986-05-02T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105411864"/><ukm:CreationDate Date="1986-05-02"/>
+			
+			
+			<category term="Gambling and lotteries"/>
+			<summary>An Act to amend section 16 of the Gaming Act 1968 to make provision for the redemption of cheques; and to amend section 22 of that Act as to the records to be kept with respect to cheques.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/10</id>
+			<title>Local Government Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/10"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/10/2026-10-05/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/10/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-03T11:04:27Z</updated>
+			<published>1986-03-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="10"/><ukm:ISBN Value="0105447862"/><ukm:CreationDate Date="1986-03-26"/>
+			
+			
+			<category term="Local government"/><category term="Local government committees"/><category term="Central government"/><category term="Legislation"/><category term="Voluntary organisations"/>
+			<summary>An Act to require rating authorities to set a rate on or before 1st April; to prohibit political publicity and otherwise restrain local authority publicity; to require the mortgagor's consent and make other provision in connection with the disposal of local authority mortgages; to amend the law as to the effect of retirement and re-election of, and the allowances payable to, members of certain authorities; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/9</id>
+			<title>Law Reform (Parent and Child) (Scotland) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/9"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/9/2021-06-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/9/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:49Z</updated>
+			<published>1986-03-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="9"/><ukm:ISBN Value="0105409863"/><ukm:CreationDate Date="1986-03-26"/>
+			
+			
+			<category term="Children"/><category term="Legislation"/><category term="Parents"/><category term="Child protection"/><category term="Child custody"/>
+			<summary>An Act to make fresh provision in the law of Scotland with respect to the consequences of birth out of wedlock, the rights and duties of parents, the determination of parentage and the taking of blood samples in relation to the determination of parentage; to amend the law as to guardianship; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/8</id>
+			<title>Museum Of London Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/8"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/8/2008-04-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/8/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:48Z</updated>
+			<published>1986-03-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="8"/><ukm:ISBN Value="9780105408864"/><ukm:CreationDate Date="1986-03-26"/>
+			
+			
+			<category term="Archaeological services"/><category term="Ancient monuments"/>
+			<summary>An Act to make provision with respect to the composition and functions of the Board of Governors of the Museum of London and the funding of the Museum.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/7</id>
+			<title>Marriage (Wales) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/7"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/7/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/7/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:47Z</updated>
+			<published>1986-03-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="7"/><ukm:ISBN Value="9780105407867"/><ukm:CreationDate Date="1986-03-18"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to extend section 23 of the Marriage Act 1949 to Wales.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/6</id>
+			<title>Prevention of Oil Pollution Act 1986 (repealed 1.1.1996)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/6"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/6/1996-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/6/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:46Z</updated>
+			<published>1986-03-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="6"/><ukm:ISBN Value="0105406860"/><ukm:CreationDate Date="1986-03-18"/>
+			
+			
+			<category term="Pollution"/><category term="Water pollution"/>
+			<summary>An Act to prohibit the discharge from vessels of oil or mixtures containing oil into certain United Kingdom waters; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/5</id>
+			<title>Agricultural Holdings Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/5"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/5/2026-05-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/5/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-05-06T10:15:20Z</updated>
+			<published>1986-03-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="5"/><ukm:ISBN Value="9780105405863"/><ukm:CreationDate Date="1986-03-18"/>
+			
+			
+			<category term="Agricultural land"/><category term="Legislation"/>
+			<summary>An Act to consolidate certain enactments relating to agricultural holdings, with amendments to give effect to recommendations of the Law Commission.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/4</id>
+			<title>Consolidated Fund Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/4"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/4/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/4/pdfs/ukpga_19860004_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/4/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:25Z</updated>
+			<published>1986-03-18T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="4"/><ukm:CreationDate Date="1986-03-18"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/3</id>
+			<title>Atomic Energy Authority Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/3"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/3/2009-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/3/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:14Z</updated>
+			<published>1986-02-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="3"/><ukm:ISBN Value="0105403865"/><ukm:CreationDate Date="1986-02-19"/>
+			
+			
+			<category term="Nuclear energy"/>
+			<summary>An Act to put the finances of the United Kingdom Atomic Energy Authority on a trading fund basis; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/2</id>
+			<title>Australia Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/2"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/2/1996-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/2/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:55:03Z</updated>
+			<published>1986-02-17T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="2"/><ukm:ISBN Value="9780105402862"/><ukm:CreationDate Date="1986-02-17"/>
+			
+			
+			
+			<summary>An Act to give effect to a request by the Parliament and Government of the Commonwealth of Australia.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1986/1</id>
+			<title>Education (Amendment) Act 1986</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1986/1"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1986/1/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1986/1/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:54:52Z</updated>
+			<published>1986-02-17T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1986"/><ukm:Number Value="1"/><ukm:ISBN Value="9780105401865"/><ukm:CreationDate Date="1986-02-17"/>
+			
+			
+			<category term="Community grants"/>
+			<summary>An Act to increase the limit in section 2(1) of the Education (Grants and Awards) Act 1984 on expenditure approved for education support grant purposes, and to exclude remuneration for midday supervision from the Remuneration of Teachers Act 1965.</summary>
+		</entry>
+		</feed>

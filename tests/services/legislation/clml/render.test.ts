@@ -8,11 +8,17 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { renderNodes } from '@/services/legislation/clml/render.js';
+import {
+  type Annotation,
+  chunkRendered,
+  type Rendered,
+  renderNodes,
+} from '@/services/legislation/clml/render.js';
 import {
   attr,
   elements,
   findDescendant,
+  localName,
   parseXml,
   type XmlElement,
 } from '@/services/legislation/xml.js';
@@ -147,6 +153,362 @@ describe('renderNodes — recorded documents', () => {
   });
 });
 
+describe('renderNodes — recorded Annex II of the Cosmetics Regulation', () => {
+  /** eur/2009/1223 annex/II: a 1,890-row table whose CLML puts its tfoot (ten footnotes) before its tbody. */
+  const root = load('eur-2009-1223-annex-II.xml');
+  const annex = byId(root, 'http://www.legislation.gov.uk/id/eur/2009/1223/annex/II');
+  const result = renderNodes(root, [annex]);
+  const lines = result.text.split('\n');
+  const HEADER = [
+    '| Reference number | Substance identification | | |',
+    '| --- | --- | --- | --- |',
+    '| Chemical name/INN | CAS number | EC number | |',
+    '| a | b | c | d |',
+  ];
+
+  it('numbers the commentaries inside the tfoot footnotes first, in document order', () => {
+    expect(result.text).toContain(
+      '[F1 From 23 August 2019 cosmetic products containing that substance shall not be placed on the Union market.',
+    );
+    expect(result.text).toContain('[F2 [X1 From 1 May 2019 cosmetic products');
+    expect(result.text).toContain('[F3 From 22 November 2019 hair dye products');
+    expect(result.text).toContain(
+      '[F4 From 3 September 2021 hair and eyelash dye products containing those substances',
+    );
+    expect(result.annotations.map((a) => a.label)).toEqual([
+      ...Array.from({ length: 17 }, (_, i) => `F${i + 1}`),
+      'X1',
+      'X2',
+    ]);
+  });
+
+  it('renders the three header rows and ends the body at reference number 1760, then the ten footnote definitions', () => {
+    for (const row of [HEADER[0], HEADER[2], HEADER[3]]) expect(lines).toContain(row);
+    const definitions = lines.filter((l) => /^\[\^\d+\]: /.test(l));
+    expect(definitions.map((l) => /^\[\^(\d+)\]/.exec(l)?.[1])).toEqual(
+      Array.from({ length: 10 }, (_, i) => String(i + 1)),
+    );
+    expect(lines.at(-definitions.length - 2)).toBe(
+      '| [F17 1760] | [F17 Trimethyl borate] | [F17 121-43-7] | [F17 204-468-9] |',
+    );
+    expect(result.simplifiedTable).toBe(true);
+  });
+
+  it('renders the header rows first, then the body, and each tfoot footnote once, as its definition', () => {
+    expect(lines.slice(0, 2 + HEADER.length)).toEqual([
+      '## ANNEX II — LIST OF SUBSTANCES PROHIBITED IN COSMETIC PRODUCTS',
+      '',
+      ...HEADER,
+    ]);
+    expect(lines[2 + HEADER.length]).toBe(
+      '| 1 | N-(5-Chlorobenzoxazol-2-yl)acetamide | 35783-57-4 | |',
+    );
+    expect(result.text.split('Modified INNM-name.')).toHaveLength(2);
+    expect(lines).toContain('[^2]: Modified INNM-name.');
+    expect(result.text.split('[F1 From 23 August 2019')).toHaveLength(2);
+    expect(lines.find((l) => l.includes('[F1 From 23 August 2019'))).toMatch(/^\[\^6\]: /);
+  });
+});
+
+describe('chunkRendered', () => {
+  const CEILING = 40_000;
+
+  /** One annotation's share of `chars`: label, type, type label, text, citation titles and URIs. */
+  const annotationSize = (a: Annotation) =>
+    a.label.length +
+    a.type.length +
+    a.type_label.length +
+    a.text.length +
+    a.citations.reduce((n, c) => n + (c.title?.length ?? 0) + c.uri.length, 0);
+
+  /**
+   * Every chunk of `render` at `max`, each checked: within `max` measured as `chars` is,
+   * carrying exactly the annotations its text references and a definition for every footnote
+   * it references; and the body slices concatenating to the body. Returns each chunk with its
+   * body slice and what comes before (`lead`) and after (`tail`) the slice.
+   */
+  function chunksOf(rendered: Rendered, max: number) {
+    const chunks = chunkRendered(rendered, max);
+    const body = rendered.text.slice(0, chunks.length);
+    const known = new Set(rendered.annotations.map((a) => a.label));
+    const out = chunks.starts.map((start, i) => {
+      const chunk = chunks.at(i);
+      const slice = body.slice(start, chunks.starts[i + 1] ?? chunks.length);
+      const at = chunk.text.indexOf(slice);
+      expect(at).toBeGreaterThanOrEqual(0);
+      const lead = chunk.text.slice(0, at);
+      const tail = chunk.text.slice(at + slice.length);
+      expect(chunk.chars).toBeLessThanOrEqual(max);
+      expect(chunk.chars).toBe(
+        chunk.annotations.reduce((n, a) => n + annotationSize(a), chunk.text.length),
+      );
+      const referenced = new Set(
+        [...chunk.text.matchAll(/\[([^\s[\]]+)/g)]
+          .map(([, l]) => l)
+          .filter((l) => known.has(l as string)),
+      );
+      expect(new Set(chunk.annotations.map((a) => a.label))).toEqual(referenced);
+      const notes = [...new Set([...`${lead}${slice}`.matchAll(/\[\^(\d+)\]/g)].map(([, n]) => n))];
+      expect(tail.split('\n').filter(Boolean)).toEqual(
+        notes
+          .toSorted((a, b) => Number(a) - Number(b))
+          .map((n) => rendered.footnotes[Number(n) - 1]),
+      );
+      return { chunk, slice, lead, tail };
+    });
+    expect(chunks.starts[0]).toBe(0);
+    expect(out.map((c) => c.slice).join('')).toBe(body);
+    return { chunks, body, out };
+  }
+
+  it('returns a render within the size as one chunk, the whole render', () => {
+    const root = load('ukpga-2018-12-section-45.xml');
+    const p1 = byId(root, 'http://www.legislation.gov.uk/id/ukpga/2018/12/section/45');
+    const rendered = renderNodes(root, [p1]);
+    for (const max of [rendered.chars, CEILING]) {
+      const chunks = chunkRendered(rendered, max);
+      expect(chunks.starts).toEqual([0]);
+      expect(chunks.at(0)).toEqual({
+        text: rendered.text,
+        annotations: rendered.annotations,
+        chars: rendered.chars,
+        simplifiedTable: false,
+      });
+    }
+    expect(chunkRendered(rendered, rendered.chars - 1).starts.length).toBeGreaterThan(1);
+  });
+
+  it('flags as simplified only the chunks holding a line of a table with merged cells', () => {
+    /** Paragraphs, a merged-cell table, more paragraphs, a plain table: about 1,000 characters each. */
+    const paragraphs = (from: number) =>
+      Array.from(
+        { length: 10 },
+        (_, i) => `<P><Text>Paragraph ${from + i} ${'z'.repeat(90)}</Text></P>`,
+      ).join('');
+    const rows = (n: number, tag: string) =>
+      Array.from(
+        { length: n },
+        (_, i) => `<tr><td>${tag} ${i} ${'q'.repeat(80)}</td><td>v</td></tr>`,
+      ).join('');
+    const rendered = render(
+      `<Schedule>${paragraphs(0)}<Tabular><table><tr><th colspan="2">Merged</th></tr>${rows(10, 'm')}</table></Tabular>${paragraphs(10)}<Tabular><table><tr><th>Plain</th><th>x</th></tr>${rows(10, 'p')}</table></Tabular></Schedule>`,
+    );
+    expect(rendered.simplifiedTable).toBe(true);
+    const { out } = chunksOf(rendered, 1_000);
+    expect(out.length).toBeGreaterThan(3);
+    for (const { chunk, slice } of out) {
+      /** A chunk holds the merged table exactly when its body slice carries one of that table's lines. */
+      expect(chunk.simplifiedTable).toBe(/\| (?:Merged|m \d+ q+) \|/.test(slice));
+    }
+    expect(out.some(({ chunk }) => chunk.simplifiedTable)).toBe(true);
+    expect(out.some(({ chunk }) => !chunk.simplifiedTable)).toBe(true);
+    /** The plain table alone never flags a chunk. */
+    expect(out.some(({ chunk, slice }) => !chunk.simplifiedTable && slice.includes('| p '))).toBe(
+      true,
+    );
+  });
+
+  describe('recorded Annex II of the Cosmetics Regulation', () => {
+    const root = load('eur-2009-1223-annex-II.xml');
+    const annex = byId(root, 'http://www.legislation.gov.uk/id/eur/2009/1223/annex/II');
+    const rendered = renderNodes(root, [annex]);
+    const { chunks, body, out } = chunksOf(rendered, CEILING);
+    const HEADER =
+      '| Reference number | Substance identification | | |\n| --- | --- | --- | --- |\n| Chemical name/INN | CAS number | EC number | |\n| a | b | c | d |\n';
+
+    it('splits the 213,952-character body into six chunks, each starting at a line', () => {
+      expect(chunks.length).toBe(213_952);
+      expect(chunks.starts).toHaveLength(6);
+      for (const start of chunks.starts.slice(1)) expect(body[start - 1]).toBe('\n');
+    });
+
+    it('opens the first chunk with the annex heading and the header rows, and every later one with the header rows', () => {
+      expect(out[0]?.lead).toBe('');
+      expect(
+        out[0]?.slice.startsWith(
+          `## ANNEX II — LIST OF SUBSTANCES PROHIBITED IN COSMETIC PRODUCTS\n\n${HEADER}`,
+        ),
+      ).toBe(true);
+      for (const { lead } of out.slice(1)) expect(lead).toBe(HEADER);
+    });
+
+    it('ends every chunk on a row boundary no rowspan crosses', () => {
+      /** Which body rows start a rowspan group, read from the CLML: the rows after the three header rows. */
+      const tbody = findDescendant(annex, (e) => localName(e.name) === 'tbody') as XmlElement;
+      const rows = elements(tbody)
+        .filter((e) => localName(e.name) === 'tr')
+        .slice(3);
+      const starts: boolean[] = [];
+      let reach = 0;
+      for (const [i, tr] of rows.entries()) {
+        starts.push(i >= reach);
+        for (const cell of elements(tr))
+          reach = Math.max(reach, i + Number(cell.attrs.rowspan ?? 1));
+      }
+      expect(starts.filter((s) => !s).length).toBeGreaterThan(100);
+      /** Body rows rendered before each later chunk's start: the table's lines after its four header lines. */
+      const top = body.indexOf(HEADER) + HEADER.length;
+      for (const start of chunks.starts.slice(1)) {
+        const before = body.slice(top, start).split('\n').filter(Boolean).length;
+        expect(starts[before]).toBe(true);
+        expect(body.slice(start).split('\n')[0]).toMatch(/^\| (\[F\d+ )?\d+\]? \|/);
+      }
+    });
+
+    it('carries the definition of every footnote a chunk references and none other, outside the offsets', () => {
+      const tails = out.map((c) => c.tail);
+      expect(tails.filter((t) => t !== '')).not.toHaveLength(0);
+      for (const { tail } of out) if (tail !== '') expect(tail).toMatch(/^\n{1,2}\[\^\d+\]: /);
+      /** Each of the ten definitions sits with the chunk holding its first reference, at least. */
+      const all = tails.join('\n');
+      for (const definition of rendered.footnotes) expect(all).toContain(definition);
+    });
+  });
+
+  it('splits a recorded leaf with no table at line breaks, never right after a heading', () => {
+    const root = load('eur-2006-1907-introduction.xml');
+    const intro = byId(root, 'http://www.legislation.gov.uk/id/eur/2006/1907/introduction');
+    const rendered = renderNodes(root, [intro]);
+    expect(rendered.chars).toBe(69_875);
+    const { chunks, body, out } = chunksOf(rendered, CEILING);
+    expect(chunks.starts).toHaveLength(2);
+    for (const { lead } of out) expect(lead).toBe('');
+    for (const start of chunks.starts.slice(1)) {
+      expect(body[start - 1]).toBe('\n');
+      const ended = body.slice(0, start).trimEnd().split('\n').at(-1);
+      expect(ended?.startsWith('#')).toBe(false);
+    }
+  });
+
+  it('cuts a line longer than the size after its last whole word that fits, the next chunk starting at the character after it', () => {
+    const rendered = render(`<P><Text>${'word '.repeat(700)}</Text><Text>after</Text></P>`);
+    const { chunks, out } = chunksOf(rendered, 1_000);
+    expect(chunks.starts.slice(0, 3)).toEqual([0, 999, 1999]);
+    expect(out[0]?.slice).toMatch(/^(word ){199}word$/);
+    expect(out[1]?.slice).toMatch(/^( word){200}$/);
+    expect(out.at(-1)?.slice.endsWith(' word\nafter')).toBe(true);
+  });
+
+  it('cuts a word longer than the size at the last character that fits', () => {
+    const rendered = render(`<P><Text>${'x'.repeat(2_500)}</Text></P>`);
+    const { chunks, out } = chunksOf(rendered, 1_000);
+    expect(chunks.starts).toEqual([0, 1_000, 2_000]);
+    expect(out.map((c) => c.slice.length)).toEqual([1_000, 1_000, 500]);
+  });
+
+  /**
+   * A table of `rows` rows, each `| <ref> | y…y <i> |` (80 `y`s, about 90 characters a line),
+   * under one header row; rows `from` to `from + spanned - 1` are one rowspan group, whose
+   * first row's reference cell reads `group` and whose later rows have no reference cell.
+   */
+  function spannedTable(rows: number, from: number, spanned: number): Rendered {
+    const tr = (i: number) =>
+      `<tr>${i === from ? `<td rowspan="${spanned}">group</td>` : i > from && i < from + spanned ? '' : `<td>${i}</td>`}<td>${'y'.repeat(80)} ${i}</td></tr>`;
+    return render(
+      `<Tabular><table><thead><tr><th>Ref</th><th>Text</th></tr></thead><tbody>${Array.from({ length: rows }, (_, i) => tr(i)).join('')}</tbody></table></Tabular>`,
+    );
+  }
+  const SPAN_HEADER = '| Ref | Text |\n| --- | --- |\n';
+
+  it('keeps a rowspan group whole, starting the next chunk at its first row with the header rows', () => {
+    /** Rows 15–29 are one group: a greedy cut at 2,000 characters lands inside it, about row 21. */
+    const rendered = spannedTable(60, 15, 15);
+    const { chunks, body, out } = chunksOf(rendered, 2_000);
+    expect(chunks.starts.length).toBeGreaterThan(2);
+    expect(body.slice(chunks.starts[1]).split('\n')[0]).toMatch(/^\| group \| y{80} 15 \|$/);
+    /** No chunk starts on a row inside the group: every start's row has its own reference cell. */
+    for (const start of chunks.starts.slice(1)) {
+      expect(body.slice(start).split('\n')[0]).toMatch(/^\| (group|\d+) \| y{80} \d+ \|$/);
+    }
+    for (const { lead } of out.slice(1)) expect(lead).toBe(SPAN_HEADER);
+  });
+
+  it('breaks inside a rowspan group too large for one chunk at any line break', () => {
+    const rendered = spannedTable(60, 0, 60);
+    const { chunks, body, out } = chunksOf(rendered, 2_000);
+    expect(chunks.starts.length).toBeGreaterThan(2);
+    /** Rows after the group's first carry no reference cell: the group's span covers them. */
+    for (const start of chunks.starts.slice(1)) {
+      expect(body[start - 1]).toBe('\n');
+      expect(body.slice(start).split('\n')[0]).toMatch(/^\| y{80} \d+ \| \|$/);
+    }
+    for (const { lead } of out.slice(1)) expect(lead).toBe(SPAN_HEADER);
+  });
+
+  it('repeats no header for a table without header rows, and drops one that cannot fit with a row', () => {
+    const plain = render(
+      `<Tabular><table>${Array.from({ length: 60 }, (_, i) => `<tr><td>row ${i}</td><td>${'z'.repeat(60)}</td></tr>`).join('')}</table></Tabular>`,
+    );
+    const plainChunks = chunksOf(plain, 1_000).out;
+    expect(plainChunks.length).toBeGreaterThan(1);
+    for (const { lead } of plainChunks) expect(lead).toBe('');
+    const wide = render(
+      `<Tabular><table><thead><tr><th>${'h'.repeat(700)}</th></tr></thead><tbody>${Array.from({ length: 6 }, (_, i) => `<tr><td>${'r'.repeat(400)} ${i}</td></tr>`).join('')}</tbody></table></Tabular>`,
+    );
+    const { out } = chunksOf(wide, 1_000);
+    expect(out.length).toBeGreaterThan(1);
+    expect(out.slice(1).every((c) => c.lead === '')).toBe(true);
+  });
+
+  it('carries each chunk’s own annotations and footnote definitions, counted toward its size', () => {
+    const commentaries = `<Commentaries>${Array.from({ length: 30 }, (_, i) => `<Commentary id="c${i}" Type="F"><Para><Text>Entry ${i} substituted by ${'s'.repeat(60)}.</Text></Para></Commentary>`).join('')}</Commentaries>`;
+    const footnotes = `<Footnotes>${Array.from({ length: 30 }, (_, i) => `<Footnote id="f${i}"><FootnoteText><Para><Text>Note ${i} ${'n'.repeat(50)}.</Text></Para></FootnoteText></Footnote>`).join('')}</Footnotes>`;
+    const rendered = render(
+      `<P>${Array.from({ length: 30 }, (_, i) => `<Text><Substitution CommentaryRef="c${i}">Text ${i}</Substitution> ${'t'.repeat(100)}<FootnoteRef Ref="f${i}"/></Text>`).join('')}</P>`,
+      `${commentaries}${footnotes}`,
+    );
+    const { out } = chunksOf(rendered, 1_200);
+    expect(out.length).toBeGreaterThan(4);
+    expect(out.every((c) => c.chunk.annotations.length > 0 && c.tail !== '')).toBe(true);
+  });
+
+  /**
+   * Times a whole walk (`chunkRendered`, then every chunk) at doubling sizes in thread CPU time,
+   * the least of several runs, the 5,000-character baseline re-timed beside each size, and fails
+   * on super-linear growth. The chunk size splits even the baseline, so every size times real
+   * chunking rather than the one-chunk shortcut.
+   */
+  function assertLinear(build: (chars: number) => Rendered): void {
+    const SIZE = 1_000;
+    const cpu = (rendered: Rendered) => {
+      let best = Number.POSITIVE_INFINITY;
+      for (let run = 0; run < 7; run += 1) {
+        const before = process.threadCpuUsage();
+        const chunks = chunkRendered(rendered, SIZE);
+        for (let i = 0; i < chunks.starts.length; i += 1) chunks.at(i);
+        const spent = process.threadCpuUsage(before);
+        best = Math.min(best, spent.user + spent.system);
+      }
+      return Math.max(best, 1);
+    };
+    const base = build(5_000);
+    expect(base.text.length).toBeGreaterThanOrEqual(5_000);
+    expect(chunkRendered(base, SIZE).starts.length).toBeGreaterThan(4);
+    for (let chars = 10_000; chars <= 320_000; chars *= 2) {
+      const rendered = build(chars);
+      const ratio = cpu(rendered) / cpu(base);
+      /** 64 times the input: linear stays far below 256, quadratic reaches about 4,096. */
+      expect(ratio).toBeLessThan(256);
+    }
+  }
+
+  it('chunks in linear time: one long line ending in a line break', () => {
+    assertLinear((chars) =>
+      render(`<P><Text>${'word '.repeat(chars / 5)}</Text><Text>end</Text></P>`),
+    );
+  }, 0);
+
+  it('chunks in linear time: line breaks throughout, with annotations and footnotes', () => {
+    assertLinear((chars) => {
+      const n = Math.ceil(chars / 85);
+      return render(
+        `<P>${Array.from({ length: n }, (_, i) => `<Text>${i % 7 === 0 ? `<Addition CommentaryRef="c${i % 50}">amended</Addition>` : 'plain'} ${'w'.repeat(80)}${i % 11 === 0 ? `<FootnoteRef Ref="f${i % 40}"/>` : ''}</Text>`).join('')}</P>`,
+        `<Commentaries>${Array.from({ length: 50 }, (_, i) => `<Commentary id="c${i}" Type="F"><Para><Text>Note ${i}.</Text></Para></Commentary>`).join('')}</Commentaries><Footnotes>${Array.from({ length: 40 }, (_, i) => `<Footnote id="f${i}"><FootnoteText><Para><Text>Footnote ${i}.</Text></Para></FootnoteText></Footnote>`).join('')}</Footnotes>`,
+      );
+    });
+  }, 0);
+});
+
 describe('renderNodes — CLML constructs', () => {
   it('turns divisions into headings nested by depth', () => {
     const { text } = render(
@@ -267,6 +629,32 @@ describe('renderNodes — CLML constructs', () => {
     expect(result.simplifiedTable).toBe(false);
   });
 
+  it('renders header rows first, then the body, then tfoot rows, numbering labels in document order', () => {
+    const commentaries =
+      '<Commentaries><Commentary id="c1" Type="F"><Para><Text>Foot amended.</Text></Para></Commentary>' +
+      '<Commentary id="c2" Type="F"><Para><Text>Body amended.</Text></Para></Commentary></Commentaries>';
+    const result = render(
+      '<Tabular><table><thead><tr><td>Note</td></tr></thead>' +
+        '<tfoot><tr><td><Addition CommentaryRef="c1">Foot</Addition></td></tr></tfoot>' +
+        '<tbody><tr><th>Col A</th><th>Col B</th></tr><tr><td><Addition CommentaryRef="c2">a</Addition></td><td>b</td></tr></tbody>' +
+        '</table></Tabular>',
+      commentaries,
+    );
+    expect(result.text).toBe(
+      [
+        '| Note | |',
+        '| --- | --- |',
+        '| Col A | Col B |',
+        '| [F2 a] | b |',
+        '| [F1 Foot] | |',
+      ].join('\n'),
+    );
+    expect(result.annotations.map((a) => [a.label, a.text])).toEqual([
+      ['F1', 'Foot amended.'],
+      ['F2', 'Body amended.'],
+    ]);
+  });
+
   it('escapes backslashes in text so a backslash before a pipe cannot split a table cell', () => {
     const result = render(
       '<Tabular><table><tr><th>Head</th><th>Other</th></tr><tr><td>a\\|b</td><td>c\\*d*</td></tr></table></Tabular>',
@@ -332,6 +720,29 @@ describe('renderNodes — CLML constructs', () => {
         citations: [],
       },
     ]);
+  });
+
+  it('renders an unreferenced footnote held in a table cell in place', () => {
+    const { text } = render(
+      '<Tabular><table><tfoot><tr><td><Footnote id="f1"><FootnoteText><Para><Text>Kept in its row.</Text></Para></FootnoteText></Footnote></td></tr></tfoot>' +
+        '<tbody><tr><td>Body</td></tr></tbody></table></Tabular>',
+    );
+    expect(text).toContain('| Kept in its row. |');
+    expect(text).not.toContain('[^1]');
+  });
+
+  it('renders a referenced footnote held in a table cell once, as its definition, dropping the row it empties', () => {
+    const { text } = render(
+      '<Tabular><table><tfoot>' +
+        '<tr><td><Footnote id="f1"><FootnoteText><Para><Text>Note one.</Text></Para></FootnoteText></Footnote></td></tr>' +
+        '<tr><td>See<Footnote id="f2"><FootnoteText><Para><Text>Note two.</Text></Para></FootnoteText></Footnote></td></tr>' +
+        '</tfoot><tbody><tr><td>Body<FootnoteRef Ref="f1"/> and<FootnoteRef Ref="f2"/></td></tr></tbody></table></Tabular>',
+    );
+    expect(text).toBe(
+      ['| Body[^1] and[^2] |', '| --- |', '| See |', '', '[^1]: Note one.', '[^2]: Note two.'].join(
+        '\n',
+      ),
+    );
   });
 
   it('numbers footnotes once per reference target', () => {

@@ -23,7 +23,6 @@ import {
   DateInput,
   ItemInput,
   limitField,
-  withClamp,
 } from './_schemas.js';
 
 const CONTENT_TYPES = ['legislation', 'changes', 'draft', 'associated-documents'] as const;
@@ -204,7 +203,7 @@ export const trackChangesTool = tool('uklaw_track_changes', {
       .string()
       .optional()
       .describe(
-        'Guidance when the window is quiet or the list continues, opening with a note when limit was above the cap.',
+        'Guidance when the window is quiet or the list continues, opening with a note when limit was above the cap and closing with a note naming any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
       ),
     truncated: z.boolean().optional().describe('True when the list was capped at limit.'),
     shown: z.number().optional().describe('Events returned.'),
@@ -387,20 +386,17 @@ export const trackChangesTool = tool('uklaw_track_changes', {
     const nextCursor = outcome.next
       ? encodeCursor(queryKey, { ...outcome.next, ...(returned ? { returned } : {}) })
       : undefined;
+    /** The call's one notice, in order: the clamp sentence, the branch's sentence, then the expired-cache disclosure. */
+    const parts: string[] = served.clamp ? [served.clamp] : [];
+    let capped = false;
     if (input.start_date > today) {
-      ctx.enrich.notice(
-        withClamp(
-          served,
-          `The window starts after today (${today}, UK date): the Publication Log holds no events for future dates, so nothing was requested. Pass a start_date on or before ${today}.`,
-        ),
+      parts.push(
+        `The window starts after today (${today}, UK date): the Publication Log holds no events for future dates, so nothing was requested. Pass a start_date on or before ${today}.`,
       );
     } else if (outcome.events.length === 0 && outcome.hasMore && item && outcome.readBackTo) {
       // Every event read so far is newer than the window: progress, not a quiet window (Design Decision 68).
-      ctx.enrich.notice(
-        withClamp(
-          served,
-          `No events yet: the log of ${item.path} is read newest first, and this call reached ${outcome.readBackTo}, after the window's end (${endDate}); call again with cursor set to next_cursor to read further back toward ${input.start_date}.`,
-        ),
+      parts.push(
+        `No events yet: the log of ${item.path} is read newest first, and this call reached ${outcome.readBackTo}, after the window's end (${endDate}); call again with cursor set to next_cursor to read further back toward ${input.start_date}.`,
       );
     } else if (outcome.events.length === 0) {
       /**
@@ -431,25 +427,21 @@ export const trackChangesTool = tool('uklaw_track_changes', {
         );
       }
       if (item && !windowEnd) fragments.push('Confirm the item with uklaw_lookup_citation.');
-      ctx.enrich.notice(withClamp(served, fragments.join(' ')));
+      parts.push(fragments.join(' '));
     } else if (outcome.capped) {
-      ctx.enrich.truncated({
-        shown: outcome.events.length,
-        cap: served.limit,
-        guidance: withClamp(
-          served,
-          'More events remain in the window: call again with cursor set to next_cursor.',
-        ),
-      });
+      capped = true;
+      parts.push('More events remain in the window: call again with cursor set to next_cursor.');
     } else if (outcome.hasMore) {
-      ctx.enrich.notice(
-        withClamp(
-          served,
-          "This call's request budget ended before the window did: call again with cursor set to next_cursor.",
-        ),
+      parts.push(
+        "This call's request budget ended before the window did: call again with cursor set to next_cursor.",
       );
-    } else if (served.clamp) {
-      ctx.enrich.notice(served.clamp);
+    }
+    if (outcome.staleNotice) parts.push(outcome.staleNotice);
+    const notice = parts.join(' ');
+    if (capped) {
+      ctx.enrich.truncated({ shown: outcome.events.length, cap: served.limit, guidance: notice });
+    } else if (notice) {
+      ctx.enrich.notice(notice);
     }
 
     return {

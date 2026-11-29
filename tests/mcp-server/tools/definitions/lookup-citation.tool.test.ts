@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { getDocumentTool } from '@/mcp-server/tools/definitions/get-document.tool.js';
 import { lookupCitationTool } from '@/mcp-server/tools/definitions/lookup-citation.tool.js';
 import { ATTRIBUTION_LINES } from '@/services/legislation/reference-data.js';
+import { ResponseCache } from '@/services/legislation/response-cache.js';
 import {
   clml,
   contentText,
@@ -28,6 +29,8 @@ import {
   redirect,
   routes,
   status,
+  testClock,
+  thrown,
 } from '../../../helpers/upstream.js';
 
 const NUMBER_DPA = '/ukpga/2018/data.feed?number=12';
@@ -77,6 +80,32 @@ describe('numbered citations', () => {
     expect(result.guidance).toBeUndefined();
     expect(up.paths()).toEqual([NUMBER_DPA, S45]);
     expect(up.paths().some((p) => p.startsWith('/id/'))).toBe(false);
+  });
+
+  it('reports the provision path the check is redirected to, on both surfaces', async () => {
+    const ALIAS = '/ukpga/2018/12/article/45/data.xml';
+    const up = createUpstream([
+      dpaNumber(),
+      { path: ALIAS, respond: redirect(303, S45) },
+      { path: S45, respond: clml('ukpga-2018-12-section-45.xml') },
+    ]);
+    const result = await runToolContract(lookupCitationTool, { citation: '2018 c. 12 art. 45' });
+    expect(up.paths()).toEqual([NUMBER_DPA, ALIAS, S45]);
+    const guidance =
+      'legislation.gov.uk serves article/45 of ukpga/2018/12 at section/45, which provision_path reports.';
+    expect(result.structuredContent).toMatchObject({
+      found: true,
+      parsed: { provision: 'article/45' },
+      provision_path: 'section/45',
+      provision_uri: 'https://www.legislation.gov.uk/id/ukpga/2018/12/section/45',
+      provision_found: true,
+      guidance,
+    });
+    const text = contentText(result);
+    expect(text).toContain(
+      '`section/45` (https://www.legislation.gov.uk/id/ukpga/2018/12/section/45)',
+    );
+    expect(text).toContain(guidance);
   });
 
   it('reports a provision the current version does not hold as provision_found false', async () => {
@@ -208,6 +237,67 @@ describe('short titles', () => {
     expect(up.paths()).toEqual(['/id?title=Data%20Protection%20Act%202018', NUMBER_DPA]);
   });
 
+  describe('an item whose made_date falls outside the year in its path', () => {
+    const TITLE_INSOLVENCY = '/id?title=Insolvency%20Act%201986';
+    /** The Insolvency Act 1986's listing entry (live, 2026-11-29) records its enactment as 1983-07-25. */
+    const NUMBER_INSOLVENCY = '/ukpga/1986/data.feed?number=45';
+    const DISCLOSURE =
+      'made_date 1983-07-25 falls outside 1986, the year in the item path. legislation.gov.uk records some made and enacted dates in the wrong year, in documents as well as listings.';
+    const insolvency = (...more: [string, Response][]) =>
+      createUpstream(
+        routes(
+          [TITLE_INSOLVENCY, redirect(301, '/id/ukpga/1986/45')],
+          [NUMBER_INSOLVENCY, feed('number-ukpga-1986-45.feed')],
+          ...more,
+        ),
+      );
+
+    it('keeps the recorded made_date and discloses it in guidance, on both surfaces', async () => {
+      const up = insolvency();
+      const result = await runToolContract(lookupCitationTool, { citation: 'Insolvency Act 1986' });
+      expect(up.paths()).toEqual([TITLE_INSOLVENCY, NUMBER_INSOLVENCY]);
+      expect(result.structuredContent).toMatchObject({
+        found: true,
+        item: 'ukpga/1986/45',
+        title: 'Insolvency Act 1986',
+        year: 1986,
+        made_date: '1983-07-25',
+        guidance: DISCLOSURE,
+      });
+      const text = contentText(result);
+      expect(text).toContain('Made/enacted: 1983-07-25');
+      expect(text).toContain(`**Guidance:** ${DISCLOSURE}`);
+    });
+
+    it('puts the disclosure before the provision check’s guidance, on both surfaces', async () => {
+      insolvency(['/ukpga/1986/45/section/999/data.xml', notFound()]);
+      const result = await runToolContract(lookupCitationTool, {
+        citation: 'Insolvency Act 1986 s. 999',
+      });
+      const guidance = `${DISCLOSURE} ukpga/1986/45 has no provision at section/999 in its current version. Call uklaw_get_document with item ukpga/1986/45 and no provision to list its provision paths.`;
+      expect(result.structuredContent).toMatchObject({
+        found: true,
+        provision_found: false,
+        guidance,
+      });
+      expect(contentText(result)).toContain(`**Guidance:** ${guidance}`);
+    });
+
+    it('follows the chapter-number line when the title did not resolve', async () => {
+      createUpstream(
+        routes(
+          ['/id?title=Insolvncy%20Act%201986', notFound()],
+          [NUMBER_INSOLVENCY, feed('number-ukpga-1986-45.feed')],
+        ),
+      );
+      const result = await lookup('Insolvncy Act 1986 (c. 45)');
+      expect(result).toMatchObject({ found: true, item: 'ukpga/1986/45', made_date: '1983-07-25' });
+      expect(result.guidance).toBe(
+        `"Insolvncy Act 1986" did not resolve as a short title; the item was found by its chapter number, 1986 c. 45. ${DISCLOSURE}`,
+      );
+    });
+  });
+
   it('picks the one exact match from a 300 list, ignoring case and a leading "The"', async () => {
     createUpstream([
       {
@@ -241,6 +331,26 @@ describe('short titles', () => {
     });
     expect(result.year).toBeUndefined();
     expect(up.paths()).toHaveLength(1);
+  });
+
+  it('resolves a title that redirects to a regnal year two monarchs shared, and confirms its provision', async () => {
+    const title = '/id?title=Public%20Order%20Act%201936';
+    const s1 = '/ukpga/Edw8and1Geo6/1/6/section/1/data.xml';
+    const up = createUpstream([
+      { path: title, respond: redirect(301, '/id/ukpga/Edw8and1Geo6/1/6') },
+      { path: s1, respond: ok('<Legislation/>') },
+    ]);
+    const result = await lookup('Public Order Act 1936 s. 1');
+    expect(result).toMatchObject({
+      found: true,
+      item: 'ukpga/Edw8and1Geo6/1/6',
+      id_uri: 'https://www.legislation.gov.uk/id/ukpga/Edw8and1Geo6/1/6',
+      type: 'ukpga',
+      number: '6',
+      provision_path: 'section/1',
+      provision_found: true,
+    });
+    expect(up.paths()).toEqual([title, s1]);
   });
 
   it('returns the candidates of an ambiguous title', async () => {
@@ -511,6 +621,280 @@ describe('written citation forms', () => {
     expect(up.paths()).toEqual([TITLE_DPA, NUMBER_DPA]);
   });
 
+  describe('a title whose chapter names another item', () => {
+    const TITLE_HRA = '/id?title=Human%20Rights%20Act%201998';
+    const NUMBER_1998_42 = '/ukpga/1998/data.feed?number=42';
+    const NUMBER_1998_29 = '/ukpga/1998/data.feed?number=29';
+    const TITLE_JUSTICE_NI = '/id?title=Justice%20Act%20(Northern%20Ireland)%202016';
+    const NUMBER_NIA_21 = '/nia/2016/data.feed?number=21';
+    const NUMBER_NIA_5 = '/nia/2016/data.feed?number=5';
+    const TITLE_ARMY = '/id?title=Army%20Act%201955';
+    const idUri = (item: string) => `https://www.legislation.gov.uk/id/${item}`;
+    const HRA = {
+      item: 'ukpga/1998/42',
+      id_uri: idUri('ukpga/1998/42'),
+      title: 'Human Rights Act 1998',
+    };
+    const UNCHECKED_CHAPTER =
+      '"Human Rights Act 1998" resolves to ukpga/1998/42, numbered 42, but the chapter, 1998 c. 29, could not be looked up within this call. Call uklaw_lookup_citation with "1998 c. 29" to see what it names, or uklaw_get_document with item ukpga/1998/42.';
+    const hraRoutes = (): Route[] =>
+      routes(
+        [TITLE_HRA, redirect(301, '/id/ukpga/1998/42')],
+        [NUMBER_1998_42, feed('number-ukpga-1998-42.feed')],
+        [NUMBER_1998_29, feed('number-ukpga-1998-29.feed')],
+        ['/ukpga/1998/data.feed?number=999', feed('number-ukpga-1998-999.feed')],
+      );
+
+    it('answers as before when the chapter agrees with the title, on both surfaces', async () => {
+      const up = createUpstream(hraRoutes());
+      const result = await runToolContract(lookupCitationTool, {
+        citation: 'Human Rights Act 1998 (c. 42)',
+      });
+      expect(result.structuredContent).toMatchObject({
+        found: true,
+        item: 'ukpga/1998/42',
+        title: 'Human Rights Act 1998',
+        number: '42',
+      });
+      expect(result.structuredContent).not.toHaveProperty('guidance');
+      expect(result.structuredContent).not.toHaveProperty('candidates');
+      expect(contentText(result)).toContain('## Citation found');
+      expect(up.paths()).toEqual([TITLE_HRA, NUMBER_1998_42]);
+    });
+
+    it('is not found, listing the title’s item then the chapter’s, in three requests, on both surfaces', async () => {
+      const up = createUpstream(hraRoutes());
+      const result = await runToolContract(lookupCitationTool, {
+        citation: 'Human Rights Act 1998 (c. 29)',
+      });
+      const guidance =
+        '"Human Rights Act 1998" resolves to ukpga/1998/42, numbered 42, but 1998 c. 29 is ukpga/1998/29 (Data Protection Act 1998). The citation names two items: pick the one it means and call uklaw_get_document with its item path.';
+      expect(result.structuredContent).toEqual({
+        found: false,
+        parsed: {
+          kind: 'title',
+          type: 'ukpga',
+          year: '1998',
+          number: '29',
+          title: 'Human Rights Act 1998',
+        },
+        candidates: [
+          HRA,
+          {
+            item: 'ukpga/1998/29',
+            id_uri: idUri('ukpga/1998/29'),
+            title: 'Data Protection Act 1998',
+          },
+        ],
+        guidance,
+        attribution: [ATTRIBUTION_LINES.ogl],
+      });
+      const text = contentText(result);
+      expect(text).toContain('## Citation not resolved');
+      expect(text).toContain('**Found:** false');
+      expect(text).toContain(
+        '| `ukpga/1998/42` | Human Rights Act 1998 | https://www.legislation.gov.uk/id/ukpga/1998/42 |',
+      );
+      expect(text).toContain(
+        '| `ukpga/1998/29` | Data Protection Act 1998 | https://www.legislation.gov.uk/id/ukpga/1998/29 |',
+      );
+      expect(text).toContain(
+        'resolves to ukpga/1998/42, numbered 42, but 1998 c. 29 is ukpga/1998/29',
+      );
+      expect(up.paths()).toEqual([TITLE_HRA, NUMBER_1998_42, NUMBER_1998_29]);
+    });
+
+    it('checks a Northern Ireland Act’s chapter in its own series', async () => {
+      const up = createUpstream(
+        routes(
+          [TITLE_JUSTICE_NI, multipleChoices('id-title-justice-ni-2016-300')],
+          [NUMBER_NIA_21, feed('number-nia-2016-21.feed')],
+          [NUMBER_NIA_5, feed('number-nia-2016-5.feed')],
+        ),
+      );
+      const result = await lookup('Justice Act (Northern Ireland) 2016 (c. 5)');
+      expect(result.found).toBe(false);
+      expect(result.item).toBeUndefined();
+      expect(result.candidates).toEqual([
+        {
+          item: 'nia/2016/21',
+          id_uri: idUri('nia/2016/21'),
+          title: 'Justice Act (Northern Ireland) 2016',
+        },
+        {
+          item: 'nia/2016/5',
+          id_uri: idUri('nia/2016/5'),
+          title: 'Departments Act (Northern Ireland) 2016',
+        },
+      ]);
+      expect(result.guidance).toBe(
+        '"Justice Act (Northern Ireland) 2016" resolves to nia/2016/21, numbered 21, but 2016 c. 5 is nia/2016/5 (Departments Act (Northern Ireland) 2016). The citation names two items: pick the one it means and call uklaw_get_document with its item path.',
+      );
+      expect(up.paths()).toEqual([TITLE_JUSTICE_NI, NUMBER_NIA_21, NUMBER_NIA_5]);
+    });
+
+    it('lists every item a shared pre-1963 chapter names after an unhydrated regnal title, in two requests', async () => {
+      const up = createUpstream(
+        routes(
+          [TITLE_ARMY, redirect(301, '/id/ukpga/Eliz2/3-4/18')],
+          [NUMBER_1955_19, feed('number-ukpga-1955-19.feed')],
+        ),
+      );
+      const result = await lookup('Army Act 1955 (c. 19)');
+      expect(result.found).toBe(false);
+      expect(result.candidates).toEqual([
+        { item: 'ukpga/Eliz2/3-4/18', id_uri: idUri('ukpga/Eliz2/3-4/18'), title: 'Army Act 1955' },
+        {
+          item: 'ukpga/Eliz2/4-5/19',
+          id_uri: idUri('ukpga/Eliz2/4-5/19'),
+          title: 'Friendly Societies Act 1955',
+        },
+        {
+          item: 'ukpga/Eliz2/3-4/19',
+          id_uri: idUri('ukpga/Eliz2/3-4/19'),
+          title: 'Air Force Act 1955 (repealed)',
+        },
+      ]);
+      expect(result.guidance).toBe(
+        '"Army Act 1955" resolves to ukpga/Eliz2/3-4/18, numbered 18, but 2 items carry 1955 c. 19, listed after it in candidates. The citation names more than one item: pick the one it means and call uklaw_get_document with its item path.',
+      );
+      expect(up.paths()).toEqual([TITLE_ARMY, NUMBER_1955_19]);
+    });
+
+    it('lists only the title’s item when the chapter names nothing', async () => {
+      const up = createUpstream(hraRoutes());
+      const result = await lookup('Human Rights Act 1998 (c. 999)');
+      expect(result.found).toBe(false);
+      expect(result.candidates).toEqual([HRA]);
+      expect(result.guidance).toBe(
+        '"Human Rights Act 1998" resolves to ukpga/1998/42, numbered 42, but no UK Public General Acts item is numbered 1998 c. 999. Check the chapter number, or call uklaw_get_document with item ukpga/1998/42.',
+      );
+      expect(up.paths()).toEqual([TITLE_HRA, NUMBER_1998_42, '/ukpga/1998/data.feed?number=999']);
+    });
+
+    it('routes to the chapter citation when the chapter read cannot start', async () => {
+      const up = createUpstream(hraRoutes(), { pacer: await gatedPacer(2) });
+      const result = await lookup('Human Rights Act 1998 (c. 29)');
+      expect(result.found).toBe(false);
+      expect(result.candidates).toEqual([HRA]);
+      expect(result.guidance).toBe(UNCHECKED_CHAPTER);
+      expect(up.paths()).toEqual([TITLE_HRA, NUMBER_1998_42]);
+    });
+
+    /** A 422 stands for the unavailable class: it fails ServiceUnavailable as a 5xx does, without the 5xx's timed retry. */
+    it.each([
+      [422, 'unavailable'],
+      [429, 'rate limited'],
+      [403, 'refused'],
+    ])(
+      'keeps the title’s item and routes to the chapter citation when the chapter read answers %i (%s), on both surfaces',
+      async (code) => {
+        const up = createUpstream([
+          ...hraRoutes().filter((r) => r.path !== NUMBER_1998_29),
+          { path: NUMBER_1998_29, respond: status(code) },
+        ]);
+        const result = await runToolContract(lookupCitationTool, {
+          citation: 'Human Rights Act 1998 (c. 29)',
+        });
+        expect(result.structuredContent).toMatchObject({
+          found: false,
+          candidates: [HRA],
+          guidance: UNCHECKED_CHAPTER,
+        });
+        expect(contentText(result)).toContain('uklaw_lookup_citation with "1998 c. 29"');
+        expect(up.paths().filter((p) => p !== NUMBER_1998_29)).toEqual([TITLE_HRA, NUMBER_1998_42]);
+        expect(up.paths()).toContain(NUMBER_1998_29);
+      },
+    );
+
+    it('fails, rather than answering without the chapter, when the caller cancels during the chapter read', async () => {
+      let chapterAsked: () => void = () => undefined;
+      const asked = new Promise<void>((resolve) => {
+        chapterAsked = resolve;
+      });
+      createUpstream([
+        ...hraRoutes().filter((r) => r.path !== NUMBER_1998_29),
+        {
+          path: NUMBER_1998_29,
+          respond: (request: Request) =>
+            new Promise<Response>((_, reject) => {
+              chapterAsked();
+              request.signal.addEventListener('abort', () => reject(request.signal.reason), {
+                once: true,
+              });
+            }),
+        },
+      ]);
+      const controller = new AbortController();
+      const ctx = createMockContext({
+        errors: lookupCitationTool.errors,
+        signal: controller.signal,
+      });
+      const pending = thrown(() =>
+        lookupCitationTool.handler(
+          lookupCitationTool.input.parse({ citation: 'Human Rights Act 1998 (c. 29)' }),
+          ctx,
+        ),
+      );
+      await asked;
+      controller.abort();
+      expect((await pending).name).toBe('AbortError');
+    });
+
+    it('names the title’s item by the title cited when neither hydration nor the chapter read can start', async () => {
+      const up = createUpstream(hraRoutes(), { pacer: await gatedPacer(1) });
+      const result = await lookup('Human Rights Act 1998 (c. 29)');
+      expect(result.found).toBe(false);
+      expect(result.candidates).toEqual([HRA]);
+      expect(result.guidance).toContain('Call uklaw_lookup_citation with "1998 c. 29"');
+      expect(up.paths()).toEqual([TITLE_HRA]);
+    });
+
+    it('runs no provision check for a citation naming two items', async () => {
+      const up = createUpstream(hraRoutes());
+      const result = await lookup('Human Rights Act 1998 (c. 29) s. 3');
+      expect(result).toMatchObject({ found: false, parsed: { provision: 'section/3' } });
+      expect(result).not.toHaveProperty('provision_path');
+      expect(result).not.toHaveProperty('provision_found');
+      expect(up.paths()).toEqual([TITLE_HRA, NUMBER_1998_42, NUMBER_1998_29]);
+    });
+
+    it('reads an instrument’s (C. N) as its commencement number, never as a chapter', async () => {
+      const title =
+        '/id?title=The%20Mobile%20Homes%20Act%202013%20(Commencement%20No.%202)%20(England)%20Order%202020';
+      const number = '/uksi/2020/data.feed?number=565';
+      const up = createUpstream(
+        routes(
+          [title, redirect(301, '/id/uksi/2020/565')],
+          [number, feed('number-uksi-2020-565.feed')],
+        ),
+      );
+      const result = await lookup(
+        'The Mobile Homes Act 2013 (Commencement No. 2) (England) Order 2020 (C. 24)',
+      );
+      expect(result).toMatchObject({ found: true, item: 'uksi/2020/565', number: '565' });
+      expect(result).not.toHaveProperty('guidance');
+      expect(up.paths()).toEqual([title, number]);
+    });
+
+    it('keeps the disclosed chapter fallback when the title does not resolve', async () => {
+      const title = '/id?title=Human%20Rights%20Act%201999';
+      const number = '/ukpga/1999/data.feed?number=29';
+      const up = createUpstream(
+        routes([title, notFound()], [number, feed('number-ukpga-1999-29.feed')]),
+      );
+      const result = await lookup('Human Rights Act 1999 (c. 29)');
+      expect(result).toMatchObject({
+        found: true,
+        item: 'ukpga/1999/29',
+        title: 'Greater London Authority Act 1999',
+        guidance:
+          '"Human Rights Act 1999" did not resolve as a short title; the item was found by its chapter number, 1999 c. 29.',
+      });
+      expect(up.paths()).toEqual([title, number]);
+    });
+  });
+
   it('resolves through the chapter number when the title does not, on both surfaces', async () => {
     const up = createUpstream([
       { path: TITLE_TYPO, respond: notFound() },
@@ -737,6 +1121,133 @@ describe('request budget and refusals', () => {
     ).rejects.toMatchObject({
       code: JsonRpcErrorCode.RateLimited,
       data: { reason: 'upstream_refused' },
+    });
+  });
+
+  describe('an expired entry served when its revalidation is refused or shed (Design Decision 38)', () => {
+    const LAST_MODIFIED = 'Mon, 14 Sep 2026 16:04:15 GMT';
+    const NUMBER_1955 = '/ukpga/1955/data.feed?number=19';
+    /** When the number feed, fetched at the test clock's start with a 1 s max-age, expired. */
+    const EXPIRED = '2026-09-26T12:00:01Z';
+    const disclosure = (why: string) =>
+      `This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${NUMBER_DPA} (expired ${EXPIRED}; ${why}). Call again later for a fresh copy.`;
+    const REFUSED_429 = disclosure('legislation.gov.uk answered HTTP 429');
+
+    /**
+     * One process: lookups that cache the `2018 c. 12` number feed for 1 s and
+     * the `1955 c. 19` one for an hour, then the clock moved past the first's expiry.
+     */
+    async function primed() {
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      createUpstream(
+        routes(
+          [
+            NUMBER_DPA,
+            feed('number-ukpga-2018-12.feed', { maxAge: 1, lastModified: LAST_MODIFIED }),
+          ],
+          [NUMBER_1955, feed('number-ukpga-1955-19.feed', { lastModified: LAST_MODIFIED })],
+        ),
+        { clock, cache },
+      );
+      const first = await runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+      const first1955 = await runToolContract(lookupCitationTool, { citation: '1955 c. 19' });
+      clock.t += 2_000;
+      return { cache, clock, first, first1955 };
+    }
+
+    it.each([
+      [
+        '429',
+        () => routes([NUMBER_DPA, status(429, { 'retry-after': '120' })]),
+        false,
+        'legislation.gov.uk answered HTTP 429',
+      ],
+      [
+        '403',
+        () => routes([NUMBER_DPA, status(403)]),
+        false,
+        'legislation.gov.uk answered HTTP 403',
+      ],
+      ['shed', () => [], true, 'the shared request queue shed the revalidation'],
+    ] as const)(
+      'a %s revalidation returns the first result plus a guidance sentence naming the feed, its expiry and the failure, on both surfaces',
+      async (_name, answer, shed, why) => {
+        const { cache, clock, first } = await primed();
+        createUpstream(answer(), { clock, cache, ...(shed ? { pacer: await gatedPacer(0) } : {}) });
+        const again = await runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+        const guidance = disclosure(why);
+        expect(first.structuredContent).not.toHaveProperty('guidance');
+        expect(again.structuredContent).toEqual({
+          ...(first.structuredContent as object),
+          guidance,
+        });
+        const line = `\n\n**Guidance:** ${guidance}`;
+        expect(contentText(again)).toContain(line);
+        expect(contentText(again).replace(line, '')).toBe(contentText(first));
+      },
+    );
+
+    it('keeps the guidance a provision check adds in the same string, the disclosure after it', async () => {
+      const { cache, clock } = await primed();
+      createUpstream(routes([NUMBER_DPA, status(429)], [S45, notFound()]), { clock, cache });
+      const result = await runToolContract(lookupCitationTool, { citation: '2018 c. 12 s. 45' });
+      const guidance = `ukpga/2018/12 has no provision at section/45 in its current version. Call uklaw_get_document with item ukpga/2018/12 and no provision to list its provision paths. ${REFUSED_429}`;
+      expect(result.structuredContent).toMatchObject({ provision_found: false, guidance });
+      expect(contentText(result)).toContain(`**Guidance:** ${guidance}`);
+    });
+
+    it('gives the same result in a fresh process as in one where other calls were served expired entries', async () => {
+      async function target(primedByOthers: boolean) {
+        const { cache, clock } = await primed();
+        clock.t += 3_600_000;
+        createUpstream(routes([NUMBER_DPA, () => status(429)], [NUMBER_1955, () => status(429)]), {
+          clock,
+          cache,
+        });
+        if (primedByOthers) {
+          await runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+          await runToolContract(lookupCitationTool, { citation: '1955 c. 19' });
+          await runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+        }
+        return runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+      }
+      const fresh = await target(false);
+      expect((fresh.structuredContent as { guidance: string }).guidance).toBe(REFUSED_429);
+      expect(await target(true)).toEqual(fresh);
+    });
+
+    it('a call whose revalidation answers 200 carries no disclosure after another call was served the expired entry', async () => {
+      const { cache, clock, first } = await primed();
+      createUpstream(
+        routes(
+          [NUMBER_DPA, status(429)],
+          [NUMBER_DPA, feed('number-ukpga-2018-12.feed', { maxAge: 1 })],
+        ).map((route, i) => ({ ...route, once: i === 0 })),
+        { clock, cache },
+      );
+      const served = await runToolContract(lookupCitationTool, { citation: '2018 c. 12' });
+      expect((served.structuredContent as { guidance?: string }).guidance).toBe(REFUSED_429);
+      expect(await runToolContract(lookupCitationTool, { citation: '2018 c. 12' })).toEqual(first);
+    });
+
+    it('discloses to each concurrent call only the expired entries it was served', async () => {
+      const { cache, clock, first, first1955 } = await primed();
+      createUpstream(routes([NUMBER_DPA, () => status(429)]), { clock, cache });
+      const [a, b, c] = await Promise.all([
+        runToolContract(lookupCitationTool, { citation: '2018 c. 12' }),
+        runToolContract(lookupCitationTool, { citation: '1955 c. 19' }),
+        runToolContract(lookupCitationTool, { citation: '2018 c. 12' }),
+      ]);
+      expect(a.structuredContent).toEqual({
+        ...(first.structuredContent as object),
+        guidance: REFUSED_429,
+      });
+      expect(c.structuredContent).toEqual({
+        ...(first.structuredContent as object),
+        guidance: REFUSED_429,
+      });
+      expect(b).toEqual(first1955);
     });
   });
 });

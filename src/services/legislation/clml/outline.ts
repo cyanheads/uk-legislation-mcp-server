@@ -124,11 +124,16 @@ interface ChildProvision {
 /**
  * The nearest descendants of `target` carrying a `DocumentURI` — the
  * fragment's child provisions. A numbered provision wrapped in its heading
- * group is returned with the group so its heading renders with it.
+ * group is returned with the group so its heading renders with it. A table is
+ * never entered: a provision in one of its cells is part of a row, and
+ * legislation.gov.uk can give the paragraphs of different rows one path (REACH
+ * Annex XVII table 1 holds `division/5.` twelve times), so the table is read
+ * whole, in chunks.
  */
 function childProvisions(target: XmlElement): ChildProvision[] {
   const out: ChildProvision[] = [];
   const walk = (node: XmlElement): void => {
+    if (node.name === 'Tabular') return;
     for (const el of elements(node)) {
       if (attr(el, 'DocumentURI')) {
         out.push({ node: el, renderAs: el, container: node });

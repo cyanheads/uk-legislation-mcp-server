@@ -282,6 +282,45 @@ describe('fragmentOutline', () => {
     ]);
   });
 
+  it('lists a table with its own address once, never the provisions in its cells', () => {
+    const uri = (p: string) => `http://www.legislation.gov.uk/eur/2006/1907/${p}`;
+    const root = parseXml(
+      '<Legislation><EURetained><Attachments><Attachment>' +
+        `<Division DocumentURI="${uri('annex/XVII')}"><Tabular DocumentURI="${uri('annex/XVII/table/1')}"><table><tbody>` +
+        `<tr><td><P DocumentURI="${uri('annex/XVII/division/5.')}"><Text>Benzene</Text></P></td></tr>` +
+        '</tbody></table></Tabular></Division></Attachment></Attachments></EURetained></Legislation>',
+      'x',
+    );
+    const annex = findDescendant(root, (e) => e.name === 'Division') as XmlElement;
+    const { entries, total } = fragmentOutline(root, annex, 'eur/2006/1907', ALL);
+    expect(total).toBe(1);
+    expect(entries.map((e) => e.provision)).toEqual(['annex/XVII/table/1']);
+  });
+
+  it('never lists a provision held in a table cell, the read table itself or one nested below the fragment', () => {
+    const uri = (p: string) => `http://www.legislation.gov.uk/eur/2009/1223/${p}`;
+    const cell = (p: string) =>
+      `<tr><td><P DocumentURI="${uri(p)}"><Text>${p}</Text></P></td></tr>`;
+    const root = parseXml(
+      '<Legislation><EURetained><Attachments>' +
+        `<Attachment><Division DocumentURI="${uri('annex/III')}">` +
+        `<P><Tabular><table><tbody>${cell('annex/III/division/a')}${cell('annex/III/division/b')}</tbody></table></Tabular></P>` +
+        `<P1group><P1 DocumentURI="${uri('annex/III/paragraph/1')}"><Text>Outside the table.</Text></P1></P1group>` +
+        `</Division></Attachment><Tabular DocumentURI="${uri('annex/IV/table/1')}"><table><tbody>${cell('annex/IV/division/a')}</tbody></table></Tabular>` +
+        '</Attachments></EURetained></Legislation>',
+      'x',
+    );
+    const annex = findDescendant(root, (e) => e.name === 'Division') as XmlElement;
+    const outline = fragmentOutline(root, annex, 'eur/2009/1223', ALL);
+    expect(outline.entries.map((e) => e.provision)).toEqual(['annex/III/paragraph/1']);
+    expect(outline.total).toBe(1);
+    const table = findDescendant(
+      root,
+      (e) => e.name === 'Tabular' && attr(e, 'DocumentURI') !== undefined,
+    ) as XmlElement;
+    expect(fragmentOutline(root, table, 'eur/2009/1223', ALL)).toEqual({ entries: [], total: 0 });
+  });
+
   it('drops a child provision of another item before cutting the window', () => {
     const root = parseXml(
       '<Legislation><Body>' +

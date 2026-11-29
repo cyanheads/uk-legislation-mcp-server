@@ -126,11 +126,15 @@ export const lookupCitationTool = tool('uklaw_lookup_citation', {
     made_date: z
       .string()
       .optional()
-      .describe('Date enacted or made (YYYY-MM-DD); absent when not fetched or not reported.'),
+      .describe(
+        'Date enacted or made (YYYY-MM-DD) as legislation.gov.uk records it, which can sit in the wrong year (guidance says so when it falls outside the year in the item path); absent when not fetched or not reported.',
+      ),
     provision_path: z
       .string()
       .optional()
-      .describe('Provision path the citation named, when it named one and the item was found.'),
+      .describe(
+        'Provision path the citation named, when it named one and the item was found; the path legislation.gov.uk serves it at when the check is redirected (art. 14 of an Act held as section/14), which guidance names.',
+      ),
     provision_uri: z
       .string()
       .optional()
@@ -156,7 +160,9 @@ export const lookupCitationTool = tool('uklaw_lookup_citation', {
     guidance: z
       .string()
       .optional()
-      .describe('What to do next after a miss, ambiguity, or a check that could not run.'),
+      .describe(
+        'What to do next after a miss, ambiguity, or a check that could not run, a made_date outside the year in the item path, a provision served at another path, and any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
+      ),
     attribution: AttributionSchema,
   }),
   errors: [

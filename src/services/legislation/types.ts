@@ -66,8 +66,10 @@ export interface ItemPath {
   year?: string;
 }
 
-/** A parsed item input: the item plus any provision, version, and language a URI carried. */
+/** A parsed item input: the item plus any provision, extent, version, and language a URI carried. */
 export interface ParsedItemInput {
+  /** Extent segment, normalized: lowercase, no leading `=`, members ordered england, wales, scotland, ni. */
+  extent?: string;
   item: ItemPath;
   language?: 'cy';
   provision?: string;

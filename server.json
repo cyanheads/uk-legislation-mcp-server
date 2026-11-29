@@ -49,6 +49,13 @@
           "default": "true"
         },
         {
+          "name": "UK_LEGISLATION_PROVISION_COMMAS",
+          "description": "true rewrites comma-separated provision shorthand (Sch. 2, para. 3) to its path before validation; false rejects it.",
+          "format": "boolean",
+          "isRequired": false,
+          "default": "true"
+        },
+        {
           "name": "MCP_LOG_LEVEL",
           "description": "Sets the minimum log level for output (e.g., 'debug', 'info', 'warn').",
           "format": "string",
@@ -124,6 +131,13 @@
         {
           "name": "UK_LEGISLATION_CLAMP_LIMITS",
           "description": "true serves a limit above a tool's cap at the cap, with a notice; false advertises each cap as the maximum and rejects a larger limit.",
+          "format": "boolean",
+          "isRequired": false,
+          "default": "true"
+        },
+        {
+          "name": "UK_LEGISLATION_PROVISION_COMMAS",
+          "description": "true rewrites comma-separated provision shorthand (Sch. 2, para. 3) to its path before validation; false rejects it.",
           "format": "boolean",
           "isRequired": false,
           "default": "true"

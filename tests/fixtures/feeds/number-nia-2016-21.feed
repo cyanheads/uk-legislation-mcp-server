@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2016&amp;number=21</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2016&amp;number=21"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=nia&amp;year=2016&amp;number=21"/>
+			<updated>2024-01-18T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="nia" leg:year="2016" leg:number="21"> </openSearch:Query>
+			<openSearch:itemsPerPage>20</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/2016/21/data.feed"><leg:facetType type="NorthernIrelandAct" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2016&amp;number=21" value="1"/></leg:facetTypes>
+								<leg:facetYears remove="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;number=21"><leg:facetYear year="2022" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2022&amp;number=21" total="1"/><leg:facetYear year="2016" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2016&amp;number=21" total="1" value="1"/><leg:facetYear year="2011" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2011&amp;number=21" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			
+			<openSearch:totalResults>1</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;year=2016&amp;number=21"/><entry>
+			<id>http://www.legislation.gov.uk/id/nia/2016/21</id>
+			<title>Justice Act (Northern Ireland) 2016</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/nia/2016/21"/>
+			<link href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/nia/2016/21/2023-11-27/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/nia/2016/21/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T10:44:20Z</updated>
+			<published>2016-05-17T15:37:11.743Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandAct"/><ukm:Year Value="2016"/><ukm:Number Value="21"/><ukm:ISBN Value="9780105951889"/><ukm:CreationDate Date="2016-05-12"/>
+			
+			
+			
+			<summary>An Act to make provision about enforcement of the payment of fines and other penalties; to provide for the appointment and functions of a Prison Ombudsman for Northern Ireland; to amend the law relating to the penalties for certain animal welfare offences, lay visitors for police stations, extreme pornographic and other sexual images, assaults on persons providing ambulance services, the early removal from prison of prisoners liable to removal from the United Kingdom, direct committal for trial, and firearms; and to make provision relating to the costs of the Accountant General of the Court of Judicature.</summary>
+		</entry>
+		</feed>

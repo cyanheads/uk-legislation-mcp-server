@@ -84,6 +84,20 @@ describe('document URLs', () => {
     expect(documentPath({ item: 'uksi/1984/458', version: 'made' })).toBe('/uksi/1984/458/made');
   });
 
+  it('puts an extent after the provision and before the version and /welsh', () => {
+    expect(
+      documentUrl({
+        item: 'uksi/2013/2033',
+        provision: 'schedule/7/paragraph/15',
+        extent: 'ni',
+        version: '2024-05-17',
+      }),
+    ).toBe('/uksi/2013/2033/schedule/7/paragraph/15/ni/2024-05-17/data.xml');
+    expect(
+      documentPath({ item: 'anaw/2016/1', provision: 'section/1', extent: 'wales', welsh: true }),
+    ).toBe('/anaw/2016/1/section/1/wales/welsh');
+  });
+
   it('puts the version after contents and encodes the text filter', () => {
     expect(contentsUrl({ item: 'ukpga/2018/12' })).toBe('/ukpga/2018/12/contents/data.xml');
     expect(

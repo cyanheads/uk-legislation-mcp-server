@@ -18,6 +18,7 @@ import { setStrictLimits } from '@/mcp-server/tools/definitions/_schemas.js';
 import { trackChangesTool } from '@/mcp-server/tools/definitions/track-changes.tool.js';
 import { parsePublicationLog } from '@/services/legislation/atom/publication-log.js';
 import { ATTRIBUTION_LINES } from '@/services/legislation/reference-data.js';
+import { ResponseCache } from '@/services/legislation/response-cache.js';
 import {
   contentText,
   createUpstream,
@@ -1592,6 +1593,57 @@ describe('limit cap and clamp', () => {
     });
     expect(output.events).toHaveLength(80);
     expect(up.paths()).toEqual(pages(1, 2, 3, 4, 5, 6, 7, 8));
+  });
+
+  describe('an expired Publication Log page served when its revalidation is refused (Design Decision 38)', () => {
+    const CHANGES_DAY = '/update/2026-09-24/changes/data.feed';
+    /** When a page fetched at the test clock's start expired: the cache keeps a Publication Log page 300 s at most. */
+    const EXPIRED = '2026-09-26T12:05:00Z';
+    const disclosure = (path: string) =>
+      `This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${path} (expired ${EXPIRED}; legislation.gov.uk answered HTTP 429). Call again later for a fresh copy.`;
+
+    it.each([
+      [
+        'a capped page, after the continuation sentence',
+        dayRoutes,
+        { start_date: '2026-09-24', limit: 20 },
+        DAY,
+        MORE,
+      ],
+      [
+        'a quiet window, after the clamp and quiet-window sentences',
+        () => routes([CHANGES_DAY, feed(EMPTY)]),
+        { start_date: '2026-09-24', content_type: 'changes', limit: 81 },
+        CHANGES_DAY,
+        'limit 81 is above the cap; 80 applied. No Publication Log events in this window.',
+      ],
+      [
+        'a window read to its end, alone',
+        () => routes([NEW('2026-09-24'), feed('update-2026-09-24-legislation-new.feed')]),
+        { start_date: '2026-09-24', content_type: 'legislation', new_only: true },
+        NEW('2026-09-24'),
+        undefined,
+      ],
+    ] as [string, () => Route[], TrackInput, string, string | undefined][])(
+      'closes the notice of %s with the disclosure, on both surfaces',
+      async (_branch, upstream, input, refused, before) => {
+        const clock = testClock();
+        const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+        createUpstream(upstream(), { clock, cache });
+        const first = await runToolContract(trackChangesTool, input);
+        expect((first.structuredContent as { notice?: string }).notice).toBe(before);
+        clock.t += 301_000;
+        const up = createUpstream(routes([refused, status(429)]), { clock, cache });
+        const result = await runToolContract(trackChangesTool, input);
+        expect(up.paths()).toEqual([refused]);
+        const notice = before ? `${before} ${disclosure(refused)}` : disclosure(refused);
+        expect(result.structuredContent).toEqual({
+          ...(first.structuredContent as object),
+          notice,
+        });
+        expect(contentText(result)).toContain(notice);
+      },
+    );
   });
 
   describe('strict (UK_LEGISLATION_CLAMP_LIMITS=false)', () => {

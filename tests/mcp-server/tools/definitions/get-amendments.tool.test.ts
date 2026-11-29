@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setStrictLimits } from '@/mcp-server/tools/definitions/_schemas.js';
 import { getAmendmentsTool } from '@/mcp-server/tools/definitions/get-amendments.tool.js';
 import { ATTRIBUTION_LINES } from '@/services/legislation/reference-data.js';
+import { ResponseCache } from '@/services/legislation/response-cache.js';
 import {
   contentText,
   createUpstream,
@@ -28,6 +29,7 @@ import {
   type Route,
   routes,
   status,
+  testClock,
   thrown,
 } from '../../../helpers/upstream.js';
 
@@ -182,6 +184,15 @@ describe('listing effects', () => {
       { item: 'ukpga/2025', direction: 'affecting', counterpart: 'uksi/2026' },
       '/changes/affected/uksi/2026/affecting/ukpga/2025/data.feed?results-count=3',
     ],
+    // An affecting side dated 2002 or later keeps the counterpart route, whatever the affected side's year.
+    [
+      { item: 'ukpga/1998/42', counterpart: 'ukpga/2002' },
+      '/changes/affected/ukpga/1998/42/affecting/ukpga/2002/data.feed?results-count=3',
+    ],
+    [
+      { item: 'ukpga/2025/18', direction: 'affecting', counterpart: 'ukpga/1968/60' },
+      '/changes/affected/ukpga/1968/60/affecting/ukpga/2025/18/data.feed?results-count=3',
+    ],
   ] as [Partial<AmendmentsInput>, string][])('%j → %s', async (input, path) => {
     const up = createUpstream(
       routes([path, feed('changes-affected-ukpga-2018-12-affecting-ukpga-2025-18.feed')]),
@@ -304,6 +315,26 @@ describe('provision scan', () => {
     });
     expect(enrichment.notice).toMatch(/Scanned 24 of 309 effects this call/);
     expect(enrichment).not.toHaveProperty('truncated');
+  });
+
+  it('drops an extent segment ending provision, as it drops one in an item URI, on both surfaces', async () => {
+    createUpstream(scanRoutes());
+    const plain = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/2018/12',
+      provision: 'section/45',
+      status: 'unapplied',
+    });
+    for (const provision of ['section/45/ni', 'section/45/England', 'section/45/wales']) {
+      const withExtent = await runToolContract(getAmendmentsTool, {
+        item: 'ukpga/2018/12',
+        provision,
+        status: 'unapplied',
+      });
+      expect(withExtent.structuredContent).toEqual(plain.structuredContent);
+      expect(contentText(withExtent)).toBe(contentText(plain));
+    }
+    expect(plain.structuredContent).toMatchObject({ query: { provision: 'section/45' } });
+    expect((plain.structuredContent as { effects: unknown[] }).effects.length).toBeGreaterThan(0);
   });
 
   it('attributes a recorded section-range effect only to its range', async () => {
@@ -593,6 +624,72 @@ describe('provision scan', () => {
     expect(up.paths()[0]).toBe(SCAN);
   });
 
+  it('scans for comma-separated shorthand as its provision path, on both surfaces', async () => {
+    const up = createUpstream(scanRoutes());
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/2018/12',
+      provision: 'Sch. 2, para. 3',
+      status: 'unapplied',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()[0]).toBe(SCAN);
+    expect(result.structuredContent).toMatchObject({
+      query: { provision: 'schedule/2/paragraph/3' },
+    });
+    expect(contentText(result)).toContain('provision `schedule/2/paragraph/3`');
+  });
+
+  describe('a pre-1963 Act passed by its calendar-year path, its effects naming the regnal path', () => {
+    const LPA = 'ukpga/Geo5/15-16/20';
+
+    it('matches the provision of the counterpart pair’s one effect, with no zero-match notice, on both surfaces', async () => {
+      const pair =
+        '/changes/affected/ukpga/1925/20/affecting/ukpga/2023/52/data.feed?results-count=500';
+      const up = createUpstream(
+        routes([pair, feed('changes-affected-ukpga-1925-20-affecting-ukpga-2023-52.feed')]),
+      );
+      const result = await runToolContract(getAmendmentsTool, {
+        item: 'ukpga/1925/20',
+        counterpart: 'ukpga/2023/52',
+        provision: 'section/64',
+      });
+      expect(up.paths()).toEqual([pair]);
+      const structured = result.structuredContent as z.output<typeof getAmendmentsTool.output> & {
+        notice?: string;
+      };
+      expect(structured).toMatchObject({
+        total: 1,
+        has_more: false,
+        scan: { effects_scanned: 1, pages_scanned: 1, total_effects: 1 },
+      });
+      expect(structured.effects.map((e) => [e.affected.item, e.affected.provisions_label])).toEqual(
+        [[LPA, 's. 64']],
+      );
+      expect(structured).not.toHaveProperty('notice');
+      const text = contentText(result);
+      expect(text).toContain(`<https://www.legislation.gov.uk/id/${LPA}> — s. 64`);
+      expect(text).not.toContain('No effects matched.');
+    });
+
+    it('matches the effect naming the provision under the regnal path, keeping its affected.item', async () => {
+      const scan = '/changes/unapplied/affected/ukpga/1925/20/data.feed?results-count=500';
+      createUpstream(routes([scan, feed('changes-unapplied-affected-ukpga-1925-20.feed')]));
+      const { output, enrichment } = await amendments({
+        item: 'ukpga/1925/20',
+        provision: 'section/84',
+        status: 'unapplied',
+      });
+      expect(output.effects.map((e) => [e.affected.item, e.affected.provisions_label])).toEqual([
+        [LPA, 's. 84'],
+      ]);
+      expect(output.effects[0]?.affected.provisions[0]?.uri).toBe(
+        `https://www.legislation.gov.uk/id/${LPA}/section/84`,
+      );
+      expect(output).toMatchObject({ total: 4, has_more: false, query: { item: 'ukpga/1925/20' } });
+      expect(enrichment).not.toHaveProperty('notice');
+    });
+  });
+
   describe('a citation recorded under its prefix (Companies Act 2006 unapplied feed)', () => {
     const CA_SCAN = '/changes/unapplied/affected/ukpga/2006/46/data.feed?results-count=500';
     const scan = async (provision: string) => {
@@ -645,6 +742,328 @@ describe('provision scan', () => {
       expect(await scan('part/3')).toEqual(['Act', 'Act', 'Pt. 3 Ch. 3']);
       expect(await scan('part/3/chapter/2')).toEqual(['Act', 'Act']);
     });
+  });
+});
+
+/**
+ * legislation.gov.uk answers 404 for every changes feed whose affecting segment is dated
+ * 2001 or earlier, so such a counterpart is matched over the affected side's own feed.
+ */
+describe('an affecting item dated 2001 or earlier', () => {
+  const RTA_FEED = '/changes/affected/ukpga/1968/60/data.feed?results-count=500';
+  const rtaRoutes = () => routes([RTA_FEED, feed('changes-affected-ukpga-1968-60.feed')]);
+  const matchedLocally = (scanned: string, madeBy: string) =>
+    `Matched locally: legislation.gov.uk refuses a changes feed filtered by an affecting item dated before 2002, so this call read the effects on ${scanned} and kept those made by ${madeBy}. total and scan count the effects on ${scanned}; limit caps the matches returned.`;
+  type Structured = z.output<typeof getAmendmentsTool.output> & { notice?: string };
+  const labels = (s: Structured) => s.effects.map((e) => e.affected.provisions_label);
+
+  it('matches the counterpart over the item’s own feed, never asking for the pair, on both surfaces', async () => {
+    const up = createUpstream(rtaRoutes());
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/1968/60',
+      counterpart: 'ukpga/1996/62',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()).toEqual([RTA_FEED]);
+    expect(up.unhandled).toEqual([]);
+    const structured = result.structuredContent as Structured;
+    expect(labels(structured)).toEqual(['s. 15A 15B', 's. 24A']);
+    expect(structured.effects.map((e) => e.affecting.item)).toEqual([
+      'ukpga/1996/62',
+      'ukpga/1996/62',
+    ]);
+    expect(structured).toMatchObject({
+      query: { item: 'ukpga/1968/60', direction: 'affected', counterpart: 'ukpga/1996/62' },
+      total: 73,
+      has_more: false,
+      scan: { effects_scanned: 73, pages_scanned: 1, total_effects: 73 },
+    });
+    expect(structured).not.toHaveProperty('next_cursor');
+    const notice = matchedLocally('ukpga/1968/60', 'ukpga/1996/62');
+    expect(structured.notice).toBe(notice);
+    const text = contentText(result);
+    expect(text).toContain(notice);
+    expect(summaryLines(text).slice(1)).toEqual([
+      {
+        label: 'Matched this call:',
+        line: 'Matched this call: 2 · item total: 73 · has_more: false',
+      },
+      {
+        label: 'Scan:',
+        line: 'Scan: 73 of 73 effects held for the item scanned this call (1 page(s))',
+      },
+    ]);
+  });
+
+  it('keeps every effect made by an item under a partial counterpart', async () => {
+    const up = createUpstream(rtaRoutes());
+    const { output, enrichment } = await amendments({
+      item: 'ukpga/1968/60',
+      counterpart: 'ukpga/1996',
+      limit: 20,
+    });
+    expect(up.paths()).toEqual([RTA_FEED]);
+    expect(output.effects.map((e) => [e.affecting.item, e.affected.provisions_label])).toEqual([
+      ['ukpga/1996/62', 's. 15A 15B'],
+      ['ukpga/1996/62', 's. 24A'],
+      ['ukpga/1996/25', 's. 27(4A)'],
+      ['ukpga/1996/25', 's. 28(4)'],
+    ]);
+    expect(enrichment.notice).toBe(matchedLocally('ukpga/1968/60', 'an item under ukpga/1996'));
+  });
+
+  /**
+   * An NI Order in Council is numbered in the UK SI series and its effects name it nisi; the
+   * feeds' own affecting filter matches it for its uksi path. The Judicature (Northern Ireland)
+   * Act 1978 feed (444 effects, recorded 2026-11-29) is trimmed to its first 4 entries and every
+   * entry made by a UK SI, Welsh SI or NI Order dated 2001 or earlier.
+   */
+  describe('a uksi counterpart whose effects name the NI Order published under its number', () => {
+    const JUDICATURE = '/changes/affected/ukpga/1978/23/data.feed?results-count=500';
+    const judicature = () => routes([JUDICATURE, feed('changes-affected-ukpga-1978-23.feed')]);
+    const madeBy = (effects: Structured['effects']) =>
+      effects.map((e) => [e.affecting.item, e.affected.provisions_label]);
+    const CHILDREN_ORDER = [
+      ['nisi/1995/755', 's. 26(2A)'],
+      ['nisi/1995/755', 's. 27'],
+      ['nisi/1995/755', 's. 29(2)(c)'],
+      ['nisi/1995/755', 's. 35(2)(g)(i)'],
+      ['nisi/1995/755', 'Sch. 5 Pt. 2'],
+    ];
+
+    it('keeps the NI Order’s effects for its uksi path, not the next number’s, on both surfaces', async () => {
+      const up = createUpstream(judicature());
+      const result = await runToolContract(getAmendmentsTool, {
+        item: 'ukpga/1978/23',
+        counterpart: 'uksi/1995/755',
+      });
+      expect(up.paths()).toEqual([JUDICATURE]);
+      const structured = result.structuredContent as Structured;
+      expect(madeBy(structured.effects)).toEqual(CHILDREN_ORDER);
+      expect(structured).toMatchObject({
+        query: { item: 'ukpga/1978/23', counterpart: 'uksi/1995/755' },
+        total: 444,
+        has_more: false,
+        scan: { effects_scanned: 31, pages_scanned: 1, total_effects: 444 },
+      });
+      const notice = matchedLocally('ukpga/1978/23', 'uksi/1995/755');
+      expect(structured.notice).toBe(notice);
+      const text = contentText(result);
+      expect(text).toContain(notice);
+      expect(text.match(/- Affecting: [^\n]*`nisi\/1995\/755`/g)).toHaveLength(5);
+      expect(text).not.toContain('`uksi/1995/756`');
+    });
+
+    it('keeps the same effects for the nisi path the records name, and in direction affecting', async () => {
+      createUpstream(judicature());
+      const byNisi = await amendments({ item: 'ukpga/1978/23', counterpart: 'nisi/1995/755' });
+      expect(madeBy(byNisi.output.effects)).toEqual(CHILDREN_ORDER);
+      const affecting = await amendments({
+        item: 'uksi/1995/755',
+        direction: 'affecting',
+        counterpart: 'ukpga/1978/23',
+      });
+      expect(madeBy(affecting.output.effects)).toEqual(CHILDREN_ORDER);
+    });
+
+    it('keeps the NI Orders of the year beside its UK SIs for a partial uksi path', async () => {
+      createUpstream(judicature());
+      const { output } = await amendments({ item: 'ukpga/1978/23', counterpart: 'uksi/1995' });
+      expect(madeBy(output.effects)).toEqual([
+        ...CHILDREN_ORDER.slice(0, 4),
+        ['nisi/1995/757', 's. 48(2)(3)(5)(a)(b)'],
+        ['nisi/1995/757', 's. 51(4)(a)'],
+        ['uksi/1995/756', 'Sch. 5 Pt. 2'],
+        ['nisi/1995/755', 'Sch. 5 Pt. 2'],
+        ['uksi/1995/631', 'specified amended provision(s)'],
+      ]);
+    });
+
+    it('keeps only NI Orders for a partial nisi path', async () => {
+      createUpstream(judicature());
+      const { output } = await amendments({ item: 'ukpga/1978/23', counterpart: 'nisi/1995' });
+      expect(output.effects.map((e) => e.affecting.item)).toEqual([
+        'nisi/1995/755',
+        'nisi/1995/755',
+        'nisi/1995/755',
+        'nisi/1995/755',
+        'nisi/1995/757',
+        'nisi/1995/757',
+        'nisi/1995/755',
+      ]);
+    });
+  });
+
+  it('direction affecting reads the counterpart’s feed and labels its total as the counterpart’s, on both surfaces', async () => {
+    const up = createUpstream(rtaRoutes());
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/1996/62',
+      direction: 'affecting',
+      counterpart: 'ukpga/1968/60',
+    });
+    expect(up.paths()).toEqual([RTA_FEED]);
+    const structured = result.structuredContent as Structured;
+    expect(labels(structured)).toEqual(['s. 15A 15B', 's. 24A']);
+    expect(structured).toMatchObject({
+      query: { item: 'ukpga/1996/62', direction: 'affecting', counterpart: 'ukpga/1968/60' },
+      total: 73,
+      has_more: false,
+    });
+    const notice = matchedLocally('ukpga/1968/60', 'ukpga/1996/62');
+    expect(structured.notice).toBe(notice);
+    const text = contentText(result);
+    expect(text).toContain('## Effects made by `ukpga/1996/62`');
+    expect(text).toContain(notice);
+    expect(summaryLines(text).slice(1)).toEqual([
+      {
+        label: 'Matched this call:',
+        line: 'Matched this call: 2 · counterpart total: 73 · has_more: false',
+      },
+      {
+        label: 'Scan:',
+        line: 'Scan: 73 of 73 effects held for the counterpart scanned this call (1 page(s))',
+      },
+    ]);
+  });
+
+  it.each([
+    [
+      'affected, provision on the item',
+      { item: 'ukpga/1968/60', counterpart: 'ukpga/1996/62', provision: 'section/24A' },
+      ['s. 24A'],
+    ],
+    [
+      'affecting, provision on the item',
+      {
+        item: 'ukpga/1996/62',
+        direction: 'affecting',
+        counterpart: 'ukpga/1968/60',
+        provision: 'section/2',
+      },
+      ['s. 24A'],
+    ],
+    [
+      'affecting, provision on the counterpart side matches nothing',
+      {
+        item: 'ukpga/1996/62',
+        direction: 'affecting',
+        counterpart: 'ukpga/1968/60',
+        provision: 'section/24A',
+      },
+      [],
+    ],
+  ] as [string, AmendmentsInput, string[]][])(
+    'composes provision on the item’s side: %s',
+    async (_case, input, expected) => {
+      const up = createUpstream(rtaRoutes());
+      const { output } = await amendments(input);
+      expect(up.paths()).toEqual([RTA_FEED]);
+      expect(output.effects.map((e) => e.affected.provisions_label)).toEqual(expected);
+      expect(output.scan).toEqual({ effects_scanned: 73, pages_scanned: 1, total_effects: 73 });
+    },
+  );
+
+  it('continues from the exact effect where limit filled part-way through a page, at any limit, from the cache', async () => {
+    const up = createUpstream(rtaRoutes());
+    const base = { item: 'ukpga/1968/60', counterpart: 'ukpga/1996' };
+    const first = await amendments({ ...base, limit: 2 });
+    expect(first.output.effects.map((e) => e.affected.provisions_label)).toEqual([
+      's. 15A 15B',
+      's. 24A',
+    ]);
+    expect(first.output).toMatchObject({
+      has_more: true,
+      scan: { effects_scanned: 58, pages_scanned: 1 },
+    });
+    expect(first.enrichment).toMatchObject({
+      truncated: true,
+      shown: 2,
+      cap: 2,
+      notice: `More effects remain: call again with cursor set to next_cursor. ${matchedLocally('ukpga/1968/60', 'an item under ukpga/1996')}`,
+    });
+    const cursor = first.output.next_cursor as string;
+    expect(JSON.parse(Buffer.from(cursor, 'base64url').toString())).toMatchObject({ p: 1, o: 58 });
+
+    const second = await amendments({ ...base, limit: 3, cursor });
+    expect(second.output.effects.map((e) => e.affected.provisions_label)).toEqual([
+      's. 27(4A)',
+      's. 28(4)',
+    ]);
+    expect(second.output).toMatchObject({
+      has_more: false,
+      scan: { effects_scanned: 15, pages_scanned: 1 },
+    });
+    expect(up.paths()).toEqual([RTA_FEED]);
+
+    const forged = forgeCursor(cursor, { o: 500 });
+    await expect(failure({ ...base, cursor: forged })).resolves.toMatchObject({
+      data: { reason: 'invalid_cursor' },
+    });
+  });
+
+  it('a zero-match scan keeps the zero-hit fragments, with the local note and no provision advice, on both surfaces', async () => {
+    createUpstream(rtaRoutes());
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/1968/60',
+      counterpart: 'ukpga/1999/9999',
+    });
+    const structured = result.structuredContent as Structured;
+    expect(structured).toMatchObject({ effects: [], total: 73, has_more: false });
+    const notice = `No effects matched. Effects are normally recorded only from amending legislation of 1994 onwards; uklaw_list_reference topic coverage has the details. ${matchedLocally('ukpga/1968/60', 'ukpga/1999/9999')}`;
+    expect(structured.notice).toBe(notice);
+    expect(contentText(result)).toContain(notice);
+  });
+
+  it('scans at most three pages a call on one request budget, then continues to the end of the feed', async () => {
+    const up = createUpstream(scanRoutes());
+    const base = { item: 'ukpga/2018/12', status: 'unapplied', counterpart: 'uksi/2001' } as const;
+    const local = matchedLocally('ukpga/2018/12', 'an item under uksi/2001');
+    const first = await runToolContract(getAmendmentsTool, base);
+    expect(up.paths()).toEqual([SCAN, `${SCAN}&page=2`, `${SCAN}&page=3`]);
+    const structured = first.structuredContent as Structured;
+    expect(structured).toMatchObject({
+      effects: [],
+      total: 309,
+      has_more: true,
+      scan: { effects_scanned: 24, pages_scanned: 3, total_effects: 309 },
+    });
+    expect(structured.notice).toBe(
+      `No effects matched. Effects are normally recorded only from amending legislation of 1994 onwards; uklaw_list_reference topic coverage has the details. Retry with status "all". Only the first 24 of 309 effects were scanned; call again with cursor to continue. ${local}`,
+    );
+
+    const second = await runToolContract(getAmendmentsTool, {
+      ...base,
+      cursor: structured.next_cursor as string,
+    });
+    expect(up.paths().slice(3)).toEqual([`${SCAN}&page=4`]);
+    const last = second.structuredContent as Structured;
+    expect(last).toMatchObject({
+      effects: [],
+      has_more: false,
+      scan: { effects_scanned: 4, pages_scanned: 1 },
+    });
+    const complete = `No further matches: this call scanned the last 4 of 309 effects, so the scan is complete. ${local}`;
+    expect(last.notice).toBe(complete);
+    expect(contentText(second)).toContain(complete);
+  });
+
+  it('keeps the counterpart route for a type-only counterpart, which names no year', async () => {
+    const path = '/changes/affected/ukpga/1968/60/affecting/uksi/data.feed?results-count=20';
+    const up = createUpstream(routes([path, feed('changes-affected-ukpga-1968-60.feed')]));
+    const { output, enrichment } = await amendments({ item: 'ukpga/1968/60', counterpart: 'uksi' });
+    expect(up.paths()).toEqual([path]);
+    expect(output).not.toHaveProperty('scan');
+    expect(enrichment.notice ?? '').not.toContain('Matched locally');
+  });
+
+  it('a 404 on the feed it scans still fails filter_refused naming the refused path', async () => {
+    createUpstream(routes([RTA_FEED, status(404)]));
+    const error = await failure({ item: 'ukpga/1968/60', counterpart: 'ukpga/1996/62' });
+    expect(error).toMatchObject({
+      code: JsonRpcErrorCode.ValidationError,
+      data: { reason: 'filter_refused', status: 404 },
+    });
+    expect(error.message).toContain(RTA_FEED);
   });
 });
 
@@ -724,7 +1143,19 @@ describe('errors', () => {
       'item with provision',
       { item: LPA, provision: 'section/1' },
       LPA_MESSAGE,
-      `${LPA_CALENDAR} Leave provision out: effects give section/1 as a URI under the regnal path, which the provision filter cannot match on the calendar path; look for it in each effect's affected.provisions.`,
+      `Call uklaw_get_amendments with item ukpga/YYYY/20 and provision section/1, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}, and keep the effects whose affected.item is ${LPA}: two sessions sitting in one calendar year can share a chapter number.`,
+    ],
+    [
+      'partial item with provision',
+      { item: 'aep/Ann/6', provision: 'section/1' },
+      `item "aep/Ann/6" addresses the Acts of a pre-1963 session by regnal year; ${BY_CALENDAR_YEAR}`,
+      "Call uklaw_get_amendments with item aep/YYYY for each calendar year the session aep/Ann/6 sat in (uklaw_get_document reports item.year for any Act of it), and keep the effects whose affected.item starts with aep/Ann/6/. provision filters one Act: pass it with that Act's calendar-year path, aep/YYYY/{number}.",
+    ],
+    [
+      'item in a session two monarchs shared',
+      { item: 'ukpga/Edw8and1Geo6/1/6' },
+      `item "ukpga/Edw8and1Geo6/1/6" addresses a pre-1963 Act by regnal year; ${BY_CALENDAR_YEAR}`,
+      'Call uklaw_get_amendments with item ukpga/YYYY/6, where YYYY is the calendar year uklaw_get_document reports as item.year for ukpga/Edw8and1Geo6/1/6, and keep the effects whose affected.item is ukpga/Edw8and1Geo6/1/6: two sessions sitting in one calendar year can share a chapter number.',
     ],
     [
       'item, direction affecting',
@@ -838,6 +1269,54 @@ describe('errors', () => {
         },
       },
     });
+  });
+
+  it.each([
+    [{ item: 'ukpga/1996/62', direction: 'affecting' }, 'ukpga/1996/62'],
+    [{ item: 'ukpga/2001/16', direction: 'affecting', status: 'unapplied' }, 'ukpga/2001/16'],
+    [{ item: 'ukpga/1996', direction: 'affecting' }, 'ukpga/1996'],
+    [
+      { item: 'uksi/2001/1149', direction: 'affecting', provision: 'regulation/2' },
+      'uksi/2001/1149',
+    ],
+  ] as [AmendmentsInput, string][])(
+    'direction affecting on %j without a counterpart fails filter_refused before any request, routing in one hop, on both surfaces',
+    async (input, path) => {
+      const up = createUpstream([]);
+      const result = await runToolContract(getAmendmentsTool, input);
+      expect(up.paths()).toEqual([]);
+      expect(up.unhandled).toEqual([]);
+      const error = errorOf(result);
+      const message = `legislation.gov.uk refuses every changes feed whose affecting item is dated 2001 or earlier, so it cannot list the effects ${path} made.`;
+      const hint = `Call uklaw_get_amendments with the amended item as item and counterpart ${path}: the effects ${path} made on it are matched over that item's own feed.`;
+      expect(error.code).toBe(JsonRpcErrorCode.ValidationError);
+      expect(error.data?.reason).toBe('filter_refused');
+      expect(error.message).toBe(message);
+      expect(error.data?.recovery).toEqual({ hint });
+      const text = contentText(result);
+      expect(text).toContain(message);
+      expect(text).toContain(hint);
+    },
+  );
+
+  it('the route a direction-affecting refusal names answers', async () => {
+    const up = createUpstream(
+      routes([
+        '/changes/affected/ukpga/1968/60/data.feed?results-count=500',
+        feed('changes-affected-ukpga-1968-60.feed'),
+      ]),
+    );
+    const { output } = await amendments({ item: 'ukpga/1968/60', counterpart: 'ukpga/1996/62' });
+    expect(up.paths()).toHaveLength(1);
+    expect(output.effects.map((e) => e.affecting.item)).toEqual(['ukpga/1996/62', 'ukpga/1996/62']);
+  });
+
+  it('direction affecting on an item dated 2002 keeps its own affecting feed', async () => {
+    const path = '/changes/affecting/ukpga/2002/1/data.feed?results-count=20';
+    const up = createUpstream(routes([path, feed('changes-empty.feed')]));
+    const { output } = await amendments({ item: 'ukpga/2002/1', direction: 'affecting' });
+    expect(up.paths()).toEqual([path]);
+    expect(output.total).toBe(0);
   });
 
   it('rejects a cursor minted for a different query (status, limit or provision changed)', async () => {
@@ -1106,6 +1585,92 @@ describe('limit cap and clamp', () => {
       expect(contentText(result)).toContain(notice);
     },
   );
+
+  describe('an expired changes-feed page served when its revalidation is refused (Design Decision 38)', () => {
+    const EMPTY_2049 = '/changes/unapplied/affected/uksi/1980/2049/data.feed?results-count=500';
+    /** When a page fetched at the test clock's start with a 1 s max-age expired. */
+    const EXPIRED = '2026-09-26T12:00:01Z';
+    const disclosure = (path: string) =>
+      `This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${path} (expired ${EXPIRED}; legislation.gov.uk answered HTTP 429). Call again later for a fresh copy.`;
+    /** The four recorded provision-scan pages, `page` among them cached for 1 s. */
+    const scanExpiring = (page: number): Route[] =>
+      [1, 2, 3, 4].map((n) => ({
+        path: n === 1 ? SCAN : `${SCAN}&page=${n}`,
+        respond: feed(`changes-unapplied-scan-page-${n}.feed`, n === page ? { maxAge: 1 } : {}),
+      }));
+    const scanBase = {
+      item: 'ukpga/2018/12',
+      provision: 'section/45',
+      status: 'unapplied',
+    } as const;
+
+    it.each([
+      [
+        'a final page, alone',
+        () => routes([SCAN, feed('changes-unapplied-scan-page-4.feed', { maxAge: 1 })]),
+        { item: 'ukpga/2018/12', status: 'unapplied', limit: 500 },
+        SCAN,
+        undefined,
+        false,
+      ],
+      [
+        'a capped page, after the clamp and continuation sentences',
+        () => routes([AFFECTED_500, feed('changes-affected-ukpga-2018-12.feed', { maxAge: 1 })]),
+        { item: 'ukpga/2018/12', limit: 501 },
+        AFFECTED_500,
+        `limit 501 is above the cap; 500 applied. ${MORE}`,
+        false,
+      ],
+      [
+        'a feed with no effects, after the zero-match advice',
+        () => routes([EMPTY_2049, feed('changes-empty.feed', { maxAge: 1 })]),
+        { item: 'uksi/1980/2049', status: 'unapplied', limit: 500 },
+        EMPTY_2049,
+        'No effects matched.',
+        false,
+      ],
+      [
+        'a provision scan its request budget stopped, after the scan sentence',
+        () => scanExpiring(1),
+        { ...scanBase, limit: 500 },
+        SCAN,
+        'Scanned 24 of 309 effects this call; call again with cursor set to next_cursor to scan further.',
+        false,
+      ],
+      [
+        'a provision-scan continuation with no further matches, after the scan-complete sentence',
+        () => scanExpiring(4),
+        scanBase,
+        `${SCAN}&page=4`,
+        'No further matches: this call scanned the last 4 of 309 effects, so the scan is complete.',
+        true,
+      ],
+    ] as [string, () => Route[], AmendmentsInput, string, string | undefined, boolean][])(
+      'closes the notice of %s with the disclosure, on both surfaces',
+      async (_branch, upstream, input, refused, opening, continued) => {
+        const clock = testClock();
+        const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+        createUpstream(upstream(), { clock, cache });
+        const call = continued
+          ? { ...input, cursor: (await amendments(input)).output.next_cursor as string }
+          : input;
+        const first = await runToolContract(getAmendmentsTool, call);
+        const before = (first.structuredContent as { notice?: string }).notice;
+        if (opening === undefined) expect(before).toBeUndefined();
+        else expect(before?.startsWith(opening)).toBe(true);
+        clock.t += 2_000;
+        const up = createUpstream(routes([refused, status(429)]), { clock, cache });
+        const result = await runToolContract(getAmendmentsTool, call);
+        expect(up.paths()).toEqual([refused]);
+        const notice = before ? `${before} ${disclosure(refused)}` : disclosure(refused);
+        expect(result.structuredContent).toEqual({
+          ...(first.structuredContent as object),
+          notice,
+        });
+        expect(contentText(result)).toContain(notice);
+      },
+    );
+  });
 
   describe('strict (UK_LEGISLATION_CLAMP_LIMITS=false)', () => {
     beforeEach(() => setStrictLimits(true));

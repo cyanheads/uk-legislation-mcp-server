@@ -20,7 +20,8 @@
         "UK_LEGISLATION_CONTACT": "${user_config.UK_LEGISLATION_CONTACT}",
         "UK_LEGISLATION_MIN_REQUEST_GAP_MS": "${user_config.UK_LEGISLATION_MIN_REQUEST_GAP_MS}",
         "UK_LEGISLATION_CACHE_MAX_MB": "${user_config.UK_LEGISLATION_CACHE_MAX_MB}",
-        "UK_LEGISLATION_CLAMP_LIMITS": "${user_config.UK_LEGISLATION_CLAMP_LIMITS}"
+        "UK_LEGISLATION_CLAMP_LIMITS": "${user_config.UK_LEGISLATION_CLAMP_LIMITS}",
+        "UK_LEGISLATION_PROVISION_COMMAS": "${user_config.UK_LEGISLATION_PROVISION_COMMAS}"
       }
     }
   },
@@ -58,6 +59,13 @@
       "type": "boolean",
       "title": "Clamp over-cap limits",
       "description": "On: a limit above a tool's cap is served at the cap, with a notice. Off: a larger limit is rejected.",
+      "required": false,
+      "default": true
+    },
+    "UK_LEGISLATION_PROVISION_COMMAS": {
+      "type": "boolean",
+      "title": "Rewrite comma provision shorthand",
+      "description": "On: provision shorthand with commas (Sch. 2, para. 3) is rewritten to its path. Off: it is rejected.",
       "required": false,
       "default": true
     }

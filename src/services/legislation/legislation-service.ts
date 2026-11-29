@@ -26,13 +26,14 @@ import {
 import {
   effectCites,
   effectEncloses,
+  effectMadeBy,
   effectTouches,
   sortOutstandingFirst,
 } from './clml/effects.js';
 import { type DocumentMetadata, readMetadata } from './clml/metadata.js';
 import { fragmentOutline, type OutlineEntry, tocOutline } from './clml/outline.js';
 import { provisionHeading } from './clml/provision-heading.js';
-import { type Annotation, cutRendered, type RenderResult, renderNodes } from './clml/render.js';
+import { type Annotation, chunkRendered, type RenderResult, renderNodes } from './clml/render.js';
 import { type CursorPosition, MAX_PAGE } from './cursor.js';
 import {
   type CallBudget,
@@ -43,15 +44,18 @@ import {
 import {
   isCalendarDate,
   isEnactedKeyword,
+  OFF_YEAR_CAVEAT,
+  offYearMadeDate,
   parseItemInput,
   provisionLabel,
   versionSegment,
 } from './provision-path.js';
 import { typeByCode, typeLabel } from './reference-data.js';
-import type { EffectRecord, ItemPath } from './types.js';
+import type { EffectRecord, ItemPath, ParsedItemInput } from './types.js';
 import {
   changesUrl,
   contentsUrl,
+  type DocumentUrlInput,
   documentPath,
   documentUrl,
   idTitleUrl,
@@ -76,7 +80,7 @@ import {
 
 /** A fragment whose rendered size (`RenderResult.chars`) exceeds this returns an outline instead. */
 export const TEXT_BUDGET_CHARS = 20_000;
-/** A fragment over budget with no smaller child provisions is cut to this rendered size. */
+/** A fragment over budget with no smaller child provisions is returned whole up to this rendered size, and in chunks of at most this size past it or when read with `text_offset`. */
 export const TEXT_CEILING_CHARS = 2 * TEXT_BUDGET_CHARS;
 /** Item-level reads fetch the whole item only when its contents list at most this many leaf provisions. */
 export const WHOLE_ITEM_MAX_LEAVES = 25;
@@ -110,6 +114,8 @@ export interface SearchOutcome {
   facets?: SearchFacets;
   hasMore: boolean;
   results: SearchResult[];
+  /** The sentence naming the expired cache entries the call was served ({@link staleNotice}); absent when none. */
+  staleNotice?: string;
   total?: number;
 }
 
@@ -119,6 +125,8 @@ export interface SearchOutcome {
 export interface DocumentQuery {
   /** The date asked for when an item held only as original text is re-read at its enacted keyword. */
   asOf?: string;
+  /** Provision level: the normalized extent segment selecting one of a provision's per-extent texts (Design Decision 93). */
+  extent?: string;
   item: ItemPath;
   language: 'en' | 'cy';
   matchText?: string;
@@ -127,6 +135,10 @@ export interface DocumentQuery {
   provision?: string;
   /** The item path the caller passed, once `item` is rebound to the path legislation.gov.uk served it at (Design Decision 82). */
   requestedItem?: string;
+  /** The provision path the caller passed, once `provision` is rebound to the path the last redirect hop names (Design Decision 93). */
+  requestedProvision?: string;
+  /** Provision level: where the chunk of the provision's text to return starts; set, the text is returned in chunks, never as an outline. */
+  textOffset?: number;
   /** `current`, an enacted keyword, or a calendar date. */
   version: string;
 }
@@ -201,11 +213,23 @@ interface ItemCheck {
   unchecked?: string;
 }
 
-/** Outcome of a document read. */
-export type DocumentOutcome =
-  | { kind: 'found'; notices: string[]; output: DocumentOutput }
+/** A document read that ends in a refusal. */
+type DocumentRefusal =
   /** The path names more than one item (a document 300); the candidates its page lists. */
   | { kind: 'ambiguous'; candidates: TitleCandidate[] }
+  /**
+   * `offset` (the query's `textOffset`) is not where a chunk of the provision's
+   * text starts; `length` is the text's, and `applied` and `modified` the
+   * `version.applied` and `editorial.modified` of the text the starts belong to.
+   */
+  | {
+      kind: 'invalid_text_offset';
+      applied: string;
+      length: number;
+      modified?: string;
+      offset: number;
+      starts: number[];
+    }
   | {
       kind: 'not_found';
       /** False when the item-existence check could not run within the call's budget. */
@@ -213,11 +237,24 @@ export type DocumentOutcome =
       which: 'document' | 'provision' | 'version';
     };
 
+/**
+ * Outcome of a document read. A found read names the expired cached copies it
+ * was served last in `notices`; a refusal names them in `stale`, for its error
+ * message ({@link staleNotice}).
+ */
+export type DocumentOutcome =
+  | { kind: 'found'; notices: string[]; output: DocumentOutput }
+  | (DocumentRefusal & { stale?: string });
+
 // ─── get_amendments ───────────────────────────────────────────────────────
 
 /** Amendments request, inputs already validated. */
 export interface AmendmentsQuery {
-  counterpart?: string;
+  /**
+   * The other item; `local` when legislation.gov.uk refuses it as a feed filter, so it is
+   * matched over the affected side's own feed instead (Design Decision 90).
+   */
+  counterpart?: { item: ItemPath; local: boolean };
   direction: 'affected' | 'affecting';
   item: ItemPath;
   limit: number;
@@ -234,9 +271,11 @@ export interface AmendmentsOutcome {
   effects: EffectRecord[];
   hasMore: boolean;
   next?: CursorPosition;
-  /** Present on provision scans. */
+  /** Present on scans: a provision filter, or a counterpart matched locally. */
   scan?: { effects_scanned: number; pages_scanned: number; total_effects: number };
-  /** True when a provision scan stopped before the end of the feed without reaching `limit`. */
+  /** The sentence naming the expired cache entries the call was served ({@link staleNotice}); absent when none. */
+  staleNotice?: string;
+  /** True when a scan stopped before the end of the feed without reaching `limit`. */
   stoppedEarly: boolean;
   total: number;
 }
@@ -274,6 +313,8 @@ export interface TrackOutcome {
    * probe past the window's first page (Design Decisions 68 and 84).
    */
   readBackTo?: string;
+  /** The sentence naming the expired cache entries the call was served ({@link staleNotice}); absent when none. */
+  staleNotice?: string;
 }
 
 // ─── lookup_citation ──────────────────────────────────────────────────────
@@ -323,6 +364,76 @@ function servedAt(query: DocumentQuery, uri: string | undefined): DocumentQuery 
 }
 
 /**
+ * The query rebound to the provision the last redirect hop names, when that
+ * differs from the provision asked for: legislation.gov.uk 303s a provision
+ * addressed by another keyword (`article/14` of an Act) to the one the item
+ * holds (`section/14`). A fragment's root `IdURI` names only the item, so the
+ * hop is the record of the served provision. Element, effect and annotation
+ * matching and links then use it, and `requestedProvision` keeps the caller's
+ * (Design Decision 93).
+ */
+function servedProvisionAt(query: DocumentQuery, hop: ParsedItemInput | undefined): DocumentQuery {
+  const served = hop?.provision;
+  const asked = query.requestedProvision ?? query.provision;
+  if (!served || !asked || served === query.provision) return query;
+  return { ...query, provision: served, requestedProvision: asked };
+}
+
+/** The code each extent segment member stands for, as `RestrictExtent` writes it. */
+const EXTENT_CODES: Readonly<Record<string, string>> = {
+  england: 'E',
+  wales: 'W',
+  scotland: 'S',
+  ni: 'N.I.',
+};
+
+/** A normalized extent segment as codes (`england+wales+scotland` → `E+W+S`). */
+function extentCodes(extent: string): string {
+  return extent
+    .split('+')
+    .map((m) => EXTENT_CODES[m])
+    .join('+');
+}
+
+/**
+ * The notice for a provision held as separate per-extent texts, which a read
+ * without an extent answers with the first alone: the fragment links each text
+ * with `dct:hasPart`, and `target`'s `DocumentURI` names the one rendered. It
+ * names that text and the item URI reading each other one (Design Decision
+ * 93). Built from parsed paths and fixed codes, never upstream text, so it
+ * needs no escaping (Design Decision 74).
+ */
+function perExtentNotice(
+  query: DocumentQuery,
+  md: DocumentMetadata,
+  target: XmlElement | undefined,
+): string | undefined {
+  const { item, provision } = query;
+  const extents = md.parts.flatMap((href) => {
+    const part = parseItemInput(href);
+    return part?.extent && part.item.path === item.path && part.provision === provision
+      ? [part.extent]
+      : [];
+  });
+  if (extents.length < 2 || !provision) return;
+  const version = versionSegment(query.version, item.type);
+  const shown = extents.map(extentCodes);
+  const all = `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}`;
+  const returned = parseItemInput(attr(target, 'DocumentURI') ?? '')?.extent;
+  const reads = extents
+    .filter((extent) => extent !== returned)
+    .map(
+      (extent) =>
+        `item ${ORIGIN}${documentPath({ item: item.path, provision, extent, ...(version ? { version } : {}), welsh: md.language === 'cy' })} reads the ${extentCodes(extent)} text`,
+    );
+  const lead =
+    returned && extents.includes(returned)
+      ? `this read returns the ${extentCodes(returned)} text, and `
+      : '';
+  return `legislation.gov.uk holds separate texts of ${provision} for ${all}; ${lead}${reads.join(', and ')}.`;
+}
+
+/**
  * A dated read legislation.gov.uk answered with the original text of an item
  * that holds no revised version (its 307 to `…/made`), rebound as the re-read
  * after a 404 is (Design Decision 55): `version` the enacted keyword the served
@@ -338,6 +449,31 @@ function asOriginal(query: DocumentQuery, md: DocumentMetadata): DocumentQuery {
   if (!served || !isEnactedKeyword(served)) return query;
   if (md.versions.some((v) => v === 'current' || isCalendarDate(v))) return query;
   return { ...query, version: served, asOf: query.version };
+}
+
+/**
+ * The earliest date a dated read of an item held only as its original text
+ * answers: the recorded made date, or 1 January of the item path's year when
+ * that date falls in another year, since such a date says nothing of when in
+ * the year the item was made (`offYearMadeDate`).
+ */
+function servedFrom(path: string, madeDate: string): string {
+  const year = offYearMadeDate(path, madeDate);
+  return year ? `${year}-01-01` : madeDate;
+}
+
+/**
+ * A served document's `version.applied`: its valid date, else the enacted
+ * keyword it is served at, else the enacted keyword of a final document's type,
+ * else `current`.
+ */
+function appliedVersion(md: DocumentMetadata, type: string): string {
+  const served = legislationPath(md.identifier)?.split('/').at(-1);
+  return (
+    md.valid ??
+    (served && isEnactedKeyword(served) ? served : undefined) ??
+    (md.status === 'final' ? (typeByCode(type)?.enactedKeyword ?? 'enacted') : 'current')
+  );
 }
 
 /**
@@ -486,6 +622,56 @@ function placeWindow(
   return { notice: `${count}; entries ${offset + 1}–${next} are listed.${more}` };
 }
 
+/**
+ * Where a chunk of a provision's text sits: its span, the text_offset of the
+ * next chunk, every chunk start, what each chunk carries outside the offsets,
+ * and how long the offsets hold.
+ */
+function chunkPosition(starts: number[], index: number, length: number): string {
+  const start = starts[index] as number;
+  const next = starts[index + 1];
+  const span =
+    next === undefined
+      ? `Chunk ${index + 1} of ${starts.length}, the last, covers the text from text_offset ${start} to its end at ${length}.`
+      : `Chunk ${index + 1} of ${starts.length} covers the text from text_offset ${start} up to ${next} (the text runs to ${length}); call again with text_offset ${next} for the next chunk.`;
+  return `${span} The chunks start at text_offset ${starts.join(', ')}. A chunk that starts inside a table repeats the table's header rows, and each chunk carries the annotations and footnote definitions its text references, outside the offsets. The offsets hold while version.applied and editorial.modified are unchanged; if either differs from this read's, start again at text_offset 0.`;
+}
+
+/**
+ * The sentence naming each expired cache entry a call was served because its
+ * revalidation was refused or shed (Design Decision 38): its path, when the
+ * cached copy expired (UTC), and why the revalidation did not run. Undefined
+ * when the call was served none. `render` writes each path: a notice is
+ * authored Markdown both surfaces carry as written, and a search path can carry
+ * the caller's text, so the default escapes it (Design Decision 74); `guidance`
+ * is a plain field `format()` escapes, so lookup passes the path verbatim.
+ */
+function staleNotice(
+  budget: CallBudget,
+  render: (path: string) => string = escapeMarkdownInline,
+): string | undefined {
+  const served = budget.staleServes;
+  if (served.length === 0) return;
+  const listed = served
+    .map(({ path, expiredAt, failure }) => {
+      const why =
+        failure.kind === 'shed'
+          ? 'the shared request queue shed the revalidation'
+          : `legislation.gov.uk answered HTTP ${failure.status}`;
+      return `${render(path)} (expired ${new Date(expiredAt).toISOString().slice(0, 19)}Z; ${why})`;
+    })
+    .join('; ');
+  return served.length === 1
+    ? `This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${listed}. Call again later for a fresh copy.`
+    : `This result uses ${served.length} expired cached copies that could not be revalidated, so they may be out of date: ${listed}. Call again later for fresh copies.`;
+}
+
+/** The outcome carrying the call's {@link staleNotice}, when the call was served an expired entry. */
+function disclosing<T extends { staleNotice?: string }>(outcome: T, budget: CallBudget): T {
+  const notice = staleNotice(budget);
+  return notice ? { ...outcome, staleNotice: notice } : outcome;
+}
+
 /** Composes the tool calls into upstream requests. */
 export class LegislationService {
   private readonly client: LegislationClient;
@@ -529,6 +715,14 @@ export class LegislationService {
 
   async search(query: SearchUrlInput, ctx: Context): Promise<SearchOutcome> {
     const budget = this.client.budget(2);
+    return disclosing(await this.runSearch(query, budget, ctx), budget);
+  }
+
+  private async runSearch(
+    query: SearchUrlInput,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<SearchOutcome> {
     const result = await this.client.get(searchUrl(query), 'feed', budget, ctx);
     /** A page past the end fetched no feed, so it has no facet counts to report. */
     if (result.kind === 'past_end') {
@@ -592,8 +786,17 @@ export class LegislationService {
     };
   }
 
-  getDocument(query: DocumentQuery, ctx: Context): Promise<DocumentOutcome> {
-    return this.readDocument(query, this.client.budget(4), ctx);
+  async getDocument(query: DocumentQuery, ctx: Context): Promise<DocumentOutcome> {
+    const budget = this.client.budget(4);
+    const outcome = await this.readDocument(query, budget, ctx);
+    if (outcome.kind === 'found') {
+      const stale = staleNotice(budget);
+      if (stale) outcome.notices.push(stale);
+      return outcome;
+    }
+    /** An error message carries paths as written, as the rest of the message does. */
+    const stale = staleNotice(budget, (path) => path);
+    return stale ? { ...outcome, stale } : outcome;
   }
 
   private async readDocument(
@@ -605,23 +808,45 @@ export class LegislationService {
     const welsh = asked.language === 'cy';
 
     if (asked.provision) {
-      const result = await this.client.get(
-        documentUrl({
-          item: asked.item.path,
-          provision: asked.provision,
-          ...(version ? { version } : {}),
-          welsh,
-        }),
-        'document',
-        budget,
-        ctx,
-      );
+      const readAt = (at: DocumentUrlInput) =>
+        this.client.get(documentUrl(at), 'document', budget, ctx);
+      let result = await readAt({
+        item: asked.item.path,
+        provision: asked.provision,
+        ...(asked.extent ? { extent: asked.extent } : {}),
+        ...(version ? { version } : {}),
+        welsh,
+      });
+      /** The last redirect hop names the provision and extent served (Design Decision 93). */
+      let hop = result.kind === 'ok' ? parseItemInput(result.url) : undefined;
+      if (asked.extent && hop?.provision && !hop.extent) {
+        /** An alias redirect drops the extent (`schedule/7/article/15/ni` → `…/paragraph/15`): read the served path with it, once. */
+        result = await readAt({
+          item: hop.item.path,
+          provision: hop.provision,
+          extent: asked.extent,
+          ...(hop.version ? { version: hop.version } : {}),
+          welsh: hop.language === 'cy',
+        });
+        hop = result.kind === 'ok' ? parseItemInput(result.url) : undefined;
+        /**
+         * The first read returned the item, so a 404 here is the extent's alone and needs no
+         * `/id` check; a re-read redirected off the extent again holds no text for it either.
+         */
+        if (result.kind === 'not_found' || (hop && !hop.extent))
+          return { kind: 'not_found', which: 'provision', checkRan: true };
+      }
       if (result.kind === 'multiple')
         return { kind: 'ambiguous', candidates: extractTitleCandidates(result.body) };
       if (result.kind === 'not_found')
         return this.afterNotFound(asked, result.url, 'provision', budget, ctx);
       const root = parseXml(this.body(result, 'document'), 'a document');
-      return this.provisionDocument(servedAt(asked, attr(root, 'IdURI')), root, budget, ctx);
+      return this.provisionDocument(
+        servedProvisionAt(servedAt(asked, attr(root, 'IdURI')), hop),
+        root,
+        budget,
+        ctx,
+      );
     }
 
     const contents = await this.client.get(
@@ -646,7 +871,7 @@ export class LegislationService {
     const md = readMetadata(tocRoot);
     const query = asOriginal(servedAt(asked, attr(tocRoot, 'IdURI')), md);
     const item = query.item.path;
-    if (query.asOf && md.madeDate && query.asOf < md.madeDate)
+    if (query.asOf && md.madeDate && query.asOf < servedFrom(item, md.madeDate))
       return { kind: 'not_found', which: 'version', checkRan: true };
     const toc = child(tocRoot, 'Contents');
     const notices: string[] = [];
@@ -783,12 +1008,14 @@ export class LegislationService {
       );
     }
     const version = versionSegment(query.version, item.type);
-    const served = legislationPath(md.identifier)?.split('/').at(-1);
-    const applied =
-      md.valid ??
-      (served && isEnactedKeyword(served) ? served : undefined) ??
-      (md.status === 'final' ? (typeByCode(item.type)?.enactedKeyword ?? 'enacted') : 'current');
+    const applied = appliedVersion(md, item.type);
     const language = md.language ?? 'en';
+    /** Unshifted before the item's notice, so a read rebinding both names the item first. */
+    if (query.requestedProvision) {
+      notices.unshift(
+        `legislation.gov.uk serves ${query.requestedProvision} of ${item.path} at ${query.provision}, which provision.path reports.`,
+      );
+    }
     if (query.requestedItem) {
       notices.unshift(
         `legislation.gov.uk serves ${query.requestedItem} at ${item.path}, which item.path reports.`,
@@ -815,9 +1042,15 @@ export class LegislationService {
         `legislation.gov.uk holds no revised text of ${item.path} before ${applied}, so the ${applied} version is returned for ${query.version}; read version ${typeByCode(item.type)?.enactedKeyword ?? 'enacted'} for the original text.`,
       );
     }
+    const offYear = offYearMadeDate(item.path, md.madeDate);
+    if (offYear) {
+      notices.push(
+        `item.made_date ${md.madeDate} falls outside ${offYear}, the year in the item path. ${OFF_YEAR_CAVEAT}`,
+      );
+    }
     const outstanding = [...effects, ...check.unlisted].filter((e) => e.outstanding).length;
     const shown = listed ? effects.slice(0, EFFECTS_LISTED_MAX) : undefined;
-    const web = `${ORIGIN}${documentPath({ item: item.path, ...(query.provision ? { provision: query.provision } : {}), ...(version ? { version } : {}), welsh: language === 'cy' })}`;
+    const web = `${ORIGIN}${documentPath({ item: item.path, ...(query.provision ? { provision: query.provision } : {}), ...(query.provision && query.extent ? { extent: query.extent } : {}), ...(version ? { version } : {}), welsh: language === 'cy' })}`;
     const documentUri = query.provision
       ? md.identifier
       : md.identifier?.replace(/\/contents(?=\/|$)/, '');
@@ -941,7 +1174,7 @@ export class LegislationService {
           page: 1,
         }),
         'feed',
-        this.client.budget(1, Math.min(ITEM_CHECK_DEADLINE_MS, budget.remainingMs())),
+        budget.side(1, Math.min(ITEM_CHECK_DEADLINE_MS, budget.remainingMs())),
         ctx,
       );
       const parsed = result.kind === 'ok' ? parseChangesFeed(result.body) : undefined;
@@ -1004,7 +1237,7 @@ export class LegislationService {
     const item = query.item.path;
     const provision = query.provision as string;
     const fullPath = `${item}/${provision}`;
-    if (query.asOf && md.madeDate && query.asOf < md.madeDate)
+    if (query.asOf && md.madeDate && query.asOf < servedFrom(item, md.madeDate))
       return { kind: 'not_found', which: 'provision', checkRan: true };
     const notices: string[] = [];
     const body = bodyRoot(root);
@@ -1012,6 +1245,8 @@ export class LegislationService {
       ? findPath(body, (el) => legislationPath(attr(el, 'IdURI')) === fullPath)
       : undefined;
     const target = path?.at(-1) ?? body;
+    const parts = perExtentNotice(query, md, target);
+    if (parts) notices.push(parts);
     const ancestors = [root, ...(body ? [body] : []), ...(path?.slice(0, -1) ?? [])];
     const parent = ancestors.at(-1);
     const grouped =
@@ -1043,11 +1278,35 @@ export class LegislationService {
     }
 
     const rendered = renderAs ? renderNodes(root, [renderAs]) : undefined;
+    /** With text_offset the text is read in chunks, never an outline, so only the count of child provisions is taken. */
+    const reading = query.textOffset !== undefined;
     const outline =
       rendered && rendered.chars > TEXT_BUDGET_CHARS && target
-        ? fragmentOutline(root, target, item, { offset: query.outlineOffset, max: OUTLINE_MAX })
+        ? fragmentOutline(
+            root,
+            target,
+            item,
+            reading ? { offset: 0, max: 0 } : { offset: query.outlineOffset, max: OUTLINE_MAX },
+          )
         : undefined;
-    const outlined = outline !== undefined && outline.total > 0;
+    const outlined = !reading && outline !== undefined && outline.total > 0;
+    /** Text past the ceiling with no child provisions to list, and every read naming text_offset, is served in chunks. */
+    const chunks =
+      rendered && (reading || (outline?.total === 0 && rendered.chars > TEXT_CEILING_CHARS))
+        ? chunkRendered(rendered, TEXT_CEILING_CHARS)
+        : undefined;
+    const chunk = chunks?.starts.indexOf(query.textOffset ?? 0) ?? -1;
+    if (query.textOffset !== undefined && chunk === -1 && (chunks || query.textOffset !== 0)) {
+      /** Checked before the item check's request: a call that fails here costs one request. */
+      return {
+        kind: 'invalid_text_offset',
+        offset: query.textOffset,
+        starts: chunks?.starts ?? [0],
+        length: chunks?.length ?? 0,
+        applied: appliedVersion(md, query.item.type),
+        ...(md.modified ? { modified: md.modified } : {}),
+      };
+    }
 
     /** A fragment element's path when it lies in the served item. */
     const pathOf = (el: XmlElement) => {
@@ -1127,6 +1386,8 @@ export class LegislationService {
         const fits =
           outline.entries.find((e) => (e.chars ?? 0) <= TEXT_BUDGET_CHARS) ?? outline.entries[0];
         const over = `${provisionLabel(provision)} renders to ${rendered.chars} characters, over the ${TEXT_BUDGET_CHARS}-character budget.`;
+        /** The only read of text outside every listed provision: a preamble, a table no child provision holds. */
+        const whole = `To read its whole text instead, text outside the listed provisions included, call again with text_offset 0: it is returned in chunks of at most ${TEXT_CEILING_CHARS} characters.`;
         return {
           kind: 'found',
           notices,
@@ -1134,23 +1395,28 @@ export class LegislationService {
             ...output,
             kind: 'outline',
             outline: outline.entries,
-            outline_notice: `${over} ${window.pastEnd ?? `Re-call uklaw_get_document with a narrower provision from the outline — for example ${fits?.provision} (${fits?.chars} characters).`}`,
+            outline_notice: `${over} ${window.pastEnd ?? `Re-call uklaw_get_document with a narrower provision from the outline — for example ${fits?.provision} (${fits?.chars} characters).`} ${whole}`,
           },
         };
       }
-      const leafless = `This provision renders to ${rendered.chars} characters and has no smaller child provisions`;
-      if (rendered.chars > TEXT_CEILING_CHARS) {
-        returned = cutRendered(rendered, TEXT_CEILING_CHARS);
+      const size =
+        outline.total > 0
+          ? `${provisionLabel(provision)} renders to ${rendered.chars} characters, over the ${TEXT_BUDGET_CHARS}-character budget, and text_offset returns its text instead of the outline of its ${outline.total} child provisions`
+          : `This provision renders to ${rendered.chars} characters and has no smaller child provisions`;
+      if (chunks && chunks.starts.length > 1) {
+        returned = chunks.at(chunk);
         notices.push(
-          `${leafless}, so its text is cut to ${returned.chars} characters to fit the ${TEXT_CEILING_CHARS}-character ceiling, keeping only the annotations that text references. The full text is at ${output.links.web}, and its XML at ${output.links.xml}.`,
+          `${size}, so its text is returned in ${chunks.starts.length} chunks of at most ${TEXT_CEILING_CHARS} characters, each counting its annotations. ${chunkPosition(chunks.starts, chunk, chunks.length)}`,
         );
+      } else if (outline.total > 0) {
+        notices.push(`${size}; it fits one chunk, so the whole text is returned.`);
       } else {
         notices.push(
-          `${leafless}; that is within the ${TEXT_CEILING_CHARS}-character ceiling, so the full text is returned.`,
+          `${size}; that is within the ${TEXT_CEILING_CHARS}-character ceiling, so the full text is returned.`,
         );
       }
     }
-    if (rendered.simplifiedTable) notices.push(SIMPLIFIED_TABLE_NOTICE);
+    if (returned.simplifiedTable) notices.push(SIMPLIFIED_TABLE_NOTICE);
     return {
       kind: 'found',
       notices,
@@ -1162,11 +1428,20 @@ export class LegislationService {
 
   async getAmendments(query: AmendmentsQuery, ctx: Context): Promise<AmendmentsOutcome> {
     const budget = this.client.budget(SCAN_MAX_PAGES);
+    return disclosing(await this.readAmendments(query, budget, ctx), budget);
+  }
+
+  private async readAmendments(
+    query: AmendmentsQuery,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<AmendmentsOutcome> {
+    const counterpart = query.counterpart;
     const base = {
       item: query.item.path,
       direction: query.direction,
       status: query.status,
-      ...(query.counterpart ? { counterpart: query.counterpart } : {}),
+      ...(counterpart ? { counterpart: counterpart.item.path } : {}),
     };
     const attributionOf = (effects: EffectRecord[]) =>
       buildAttribution({
@@ -1178,7 +1453,7 @@ export class LegislationService {
         ],
       });
 
-    if (!query.provision) {
+    if (!query.provision && !counterpart?.local) {
       const result = await this.client.get(
         changesUrl({ ...base, limit: query.limit, page: query.position.page }),
         'feed',
@@ -1202,7 +1477,23 @@ export class LegislationService {
       };
     }
 
+    /**
+     * A counterpart matched locally reads the affected side's own feed and keeps the effects
+     * made by the affecting path or an item under it (Design Decision 90).
+     */
+    const local = counterpart?.local
+      ? query.direction === 'affected'
+        ? { feed: query.item.path, madeBy: counterpart.item }
+        : { feed: counterpart.item.path, madeBy: query.item }
+      : undefined;
+    const scanBase = local
+      ? { item: local.feed, direction: 'affected' as const, status: query.status }
+      : base;
     const fullPath = `${query.item.path}/${query.provision}`;
+    const keep = (effect: EffectRecord) => {
+      if (local && !effectMadeBy(effect, local.madeBy)) return false;
+      return !query.provision || effectTouches(effect, query.direction, fullPath);
+    };
     const matches: EffectRecord[] = [];
     let page = query.position.page;
     let offset = query.position.offset;
@@ -1213,7 +1504,7 @@ export class LegislationService {
     let capped = false;
     let stoppedEarly = false;
     for (let i = 0; i < SCAN_MAX_PAGES; i += 1) {
-      const url = changesUrl({ ...base, limit: SCAN_PAGE_SIZE, page });
+      const url = changesUrl({ ...scanBase, limit: SCAN_PAGE_SIZE, page });
       const run = () => this.client.get(url, 'feed', budget, ctx);
       const result = i === 0 ? await run() : await this.later(run);
       if (!result) {
@@ -1234,7 +1525,7 @@ export class LegislationService {
       for (let idx = offset; idx < feed.effects.length; idx += 1) {
         const effect = feed.effects[idx] as EffectRecord;
         scanned += 1;
-        if (effectTouches(effect, query.direction, fullPath)) matches.push(effect);
+        if (keep(effect)) matches.push(effect);
         if (matches.length >= query.limit) {
           stopAt = idx + 1;
           break;
@@ -1271,6 +1562,15 @@ export class LegislationService {
   // ─── track_changes ───────────────────────────────────────────────────
 
   async trackChanges(query: TrackQuery, ctx: Context): Promise<TrackOutcome> {
+    const budget = this.client.budget(LOG_MAX_REQUESTS);
+    return disclosing(await this.readLog(query, budget, ctx), budget);
+  }
+
+  private async readLog(
+    query: TrackQuery,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<TrackOutcome> {
     // The log holds no events dated after today's UK date, so no request reads one (Decision 65).
     const today = this.today();
     if (query.startDate > today) {
@@ -1283,7 +1583,6 @@ export class LegislationService {
         attribution: buildAttribution(),
       };
     }
-    const budget = this.client.budget(LOG_MAX_REQUESTS);
     const filters = {
       ...(query.contentType ? { contentType: query.contentType } : {}),
       ...(query.direction ? { direction: query.direction } : {}),
@@ -1575,8 +1874,83 @@ export class LegislationService {
     };
   }
 
+  /**
+   * A short title resolved to primary legislation whose number is not the
+   * citation's trailing `(c. N)`: the title and the chapter name different
+   * items, so the citation does not resolve (Design Decision 70). Candidates are
+   * the title's item, then what the chapter number lists in that type and year,
+   * read on the same budget. Undefined when the chapter is absent or agrees, the
+   * item is secondary legislation (whose `(C. N)` is a commencement number), or
+   * neither the item nor the title gives a year.
+   */
+  private async chapterConflict(
+    parsed: Extract<ParsedCitation, { kind: 'title' }>,
+    item: ItemPath,
+    outcome: LookupOutcome,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<
+    { candidates: NonNullable<LookupOutcome['candidates']>; guidance: string } | undefined
+  > {
+    const { chapter } = parsed;
+    const year = outcome.year ?? parsed.year;
+    if (!chapter || chapter === item.number || year === undefined) return;
+    if (typeByCode(item.type)?.category !== 'primary') return;
+    const titled = {
+      item: item.path,
+      id_uri: idUriFor(item.path),
+      title: outcome.title ?? parsed.title,
+    };
+    const resolves = `"${parsed.title}" resolves to ${item.path}, numbered ${item.number}, but`;
+    const cited = `${year} c. ${chapter}`;
+    let entries: SearchResult[] | undefined;
+    try {
+      entries = await this.numberEntries(item.type, year, chapter, budget, ctx, false);
+    } catch (error) {
+      /** The title already resolved, so a chapter read upstream refused or failed leaves it standing; a cancelled call still fails. */
+      if (ctx.signal.aborted || !(error instanceof McpError)) throw error;
+    }
+    if (!entries) {
+      const route = item.type === 'ukpga' ? cited : `${item.type}/${year}/${chapter}`;
+      return {
+        candidates: [titled],
+        guidance: `${resolves} the chapter, ${cited}, could not be looked up within this call. Call uklaw_lookup_citation with "${route}" to see what it names, or uklaw_get_document with item ${item.path}.`,
+      };
+    }
+    const others = entries.filter((e) => e.item !== item.path);
+    const candidates = [
+      titled,
+      ...others.slice(0, 19).map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
+    ];
+    const [only] = others;
+    if (!only) {
+      return {
+        candidates,
+        guidance: `${resolves} no ${typeLabel(item.type)} item is numbered ${cited}. Check the chapter number, or call uklaw_get_document with item ${item.path}.`,
+      };
+    }
+    return {
+      candidates,
+      guidance:
+        others.length === 1
+          ? `${resolves} ${cited} is ${only.item} (${only.title}). The citation names two items: pick the one it means and call uklaw_get_document with its item path.`
+          : `${resolves} ${others.length} items carry ${cited}, listed after it in candidates. The citation names more than one item: pick the one it means and call uklaw_get_document with its item path.`,
+    };
+  }
+
   async lookupCitation(parsed: ParsedCitation, ctx: Context): Promise<LookupOutcome> {
     const budget = this.client.budget(4);
+    const outcome = await this.resolveCitation(parsed, budget, ctx);
+    const stale = staleNotice(budget, (path) => path);
+    if (!stale) return outcome;
+    return { ...outcome, guidance: outcome.guidance ? `${outcome.guidance} ${stale}` : stale };
+  }
+
+  private async resolveCitation(
+    parsed: ParsedCitation,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<LookupOutcome> {
     const miss = (guidance: string, candidates?: LookupOutcome['candidates']): LookupOutcome => ({
       found: false,
       guidance,
@@ -1668,6 +2042,8 @@ export class LegislationService {
         const hydrated = await this.hydrate(resolved.item, resolved.title, budget, ctx);
         outcome = hydrated.outcome;
         hydrationSkipped = !hydrated.hydrated;
+        const conflict = await this.chapterConflict(parsed, resolved.item, outcome, budget, ctx);
+        if (conflict) return miss(conflict.guidance, conflict.candidates);
       } else {
         titleMiss ??= {
           guidance: `legislation.gov.uk could not resolve "${parsed.title}". Call uklaw_search_legislation with title set to its distinctive words.`,
@@ -1721,6 +2097,12 @@ export class LegislationService {
         `Title and dates were not fetched within this call's request budget; uklaw_get_document with item ${outcome.item} returns them.`,
       );
     }
+    const offYear = outcome.item && offYearMadeDate(outcome.item, outcome.made_date);
+    if (offYear) {
+      guidance.push(
+        `made_date ${outcome.made_date} falls outside ${offYear}, the year in the item path. ${OFF_YEAR_CAVEAT}`,
+      );
+    }
     const provision = parsed.provision;
     if (provision && outcome.item) {
       const itemPath = outcome.item;
@@ -1738,6 +2120,15 @@ export class LegislationService {
         if (!outcome.provision_found) {
           guidance.push(
             `${itemPath} has no provision at ${provision} in its current version. Call uklaw_get_document with item ${itemPath} and no provision to list its provision paths.`,
+          );
+        }
+        /** The last redirect hop names the provision served, as for a document read (Design Decision 93). */
+        const served = check.kind === 'ok' ? parseItemInput(check.url)?.provision : undefined;
+        if (served && served !== provision) {
+          outcome.provision_path = served;
+          outcome.provision_uri = idUriFor(`${itemPath}/${served}`);
+          guidance.push(
+            `legislation.gov.uk serves ${provision} of ${itemPath} at ${served}, which provision_path reports.`,
           );
         }
       }

@@ -7,9 +7,14 @@
 
 import { tool, z } from '@cyanheads/mcp-ts-core';
 import { JsonRpcErrorCode } from '@cyanheads/mcp-ts-core/errors';
+import { escapeMarkdownInline } from '@cyanheads/mcp-ts-core/utils';
 import { MAX_PAGE } from '@/services/legislation/cursor.js';
 import { getLegislationService } from '@/services/legislation/legislation-service.js';
-import { isCalendarDate } from '@/services/legislation/provision-path.js';
+import {
+  isCalendarDate,
+  OFF_YEAR_CAVEAT,
+  offYearMadeDate,
+} from '@/services/legislation/provision-path.js';
 import { EXTENTS, TYPE_CODES, TYPE_GROUPS } from '@/services/legislation/reference-data.js';
 import { attributionLines, blockquote, cell, inline, uri } from './_markdown.js';
 import {
@@ -19,13 +24,26 @@ import {
   DateInput,
   limitField,
   TextInput,
-  withClamp,
 } from './_schemas.js';
 
 const TYPE_VALUES = [...TYPE_GROUPS, ...TYPE_CODES] as [string, ...string[]];
 const YEAR = z.number().int().min(1267).max(2100);
 /** Results a page returns at most: a 1,000-result page stays under about 1 MB on each surface. */
 const LIMIT_CAP = 1000;
+
+/**
+ * The sentence continuing a page with more results. Page `MAX_PAGE` is the last
+ * a call reaches, so there a smaller `limit` continues at `LIMIT_CAP`, on the
+ * page that starts at the next result (`MAX_PAGE` is a multiple of `LIMIT_CAP`),
+ * and `LIMIT_CAP` itself can only narrow the search.
+ */
+function continuation(page: number, limit: number): string {
+  if (page < MAX_PAGE) return `More results exist: call again with page ${page + 1}.`;
+  const ceiling = `More results exist past the ${MAX_PAGE.toLocaleString('en-GB')}-page ceiling`;
+  return limit < LIMIT_CAP
+    ? `${ceiling}; call again with limit ${LIMIT_CAP} and page ${(MAX_PAGE / LIMIT_CAP) * limit + 1} to continue from the next result.`
+    : `${ceiling}, and limit ${LIMIT_CAP} is the largest page size; narrow the search by types or year to reach them.`;
+}
 
 export const searchLegislationTool = tool('uklaw_search_legislation', {
   title: 'Search UK legislation',
@@ -113,7 +131,9 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
             made_date: z
               .string()
               .optional()
-              .describe('Date enacted or made (YYYY-MM-DD); absent when not reported.'),
+              .describe(
+                'Date enacted or made (YYYY-MM-DD) as legislation.gov.uk records it, which can sit in the wrong year (a notice names those outside the year in the item path); absent when not reported.',
+              ),
             summary: z
               .string()
               .optional()
@@ -137,7 +157,9 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
       .describe('Matching items on this page.'),
     page: z.number().describe('Page returned.'),
     limit: z.number().describe('Page size applied.'),
-    has_more: z.boolean().describe('True when a further page exists (call again with page + 1).'),
+    has_more: z
+      .boolean()
+      .describe('True when more results exist; the notice gives the call that continues.'),
     facets: z
       .object({
         types: z
@@ -190,7 +212,7 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
       .string()
       .optional()
       .describe(
-        'Guidance when nothing matched, or how to fetch the next page, opening with a note when limit was above the cap.',
+        'Guidance when nothing matched, or how to continue past this page, opening with a note when limit was above the cap, naming the results whose made_date falls outside the year in their item path, and closing with a note naming any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
       ),
     total: z
       .number()
@@ -302,13 +324,13 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
     );
 
     if (outcome.total !== undefined) ctx.enrich({ total: outcome.total });
+    /** The call's one notice, in order: the clamp sentence, the branch's sentence, then disclosures. */
+    const parts: string[] = served.clamp ? [served.clamp] : [];
+    let capped = false;
     /** Only a query reported as matching nothing gets filter advice; any other empty later page is past the end. */
     if (outcome.results.length === 0 && input.page > 1 && outcome.total !== 0) {
-      ctx.enrich.notice(
-        withClamp(
-          served,
-          `Page ${input.page} is past the last page of results; call again with page 1 or a lower page.`,
-        ),
+      parts.push(
+        `Page ${input.page} is past the last page of results; call again with page 1 or a lower page.`,
       );
     } else if (outcome.results.length === 0) {
       const fragments: string[] = ['No legislation matched.'];
@@ -333,15 +355,29 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
         fragments.push(
           'as_of limits results to legislation as it stood on that date; drop it to search current law.',
         );
-      ctx.enrich.notice(withClamp(served, fragments.join(' ')));
+      parts.push(fragments.join(' '));
     } else if (outcome.hasMore) {
-      ctx.enrich.truncated({
-        shown: outcome.results.length,
-        cap: served.limit,
-        guidance: withClamp(served, `More results exist: call again with page ${input.page + 1}.`),
-      });
-    } else if (served.clamp) {
-      ctx.enrich.notice(served.clamp);
+      capped = true;
+      parts.push(continuation(input.page, served.limit));
+    }
+    /** Upstream paths, escaped: the framework renders a notice as authored Markdown; the date is a calendar date. */
+    const offYear = outcome.results.flatMap((r) =>
+      offYearMadeDate(r.item, r.made_date)
+        ? [`${escapeMarkdownInline(r.item)} (${r.made_date})`]
+        : [],
+    );
+    if (offYear.length > 0) {
+      const one = offYear.length === 1;
+      parts.push(
+        `${offYear.length} ${one ? 'result carries' : 'results carry'} a made_date outside the year in ${one ? 'its' : 'their'} item path: ${offYear.join(', ')}. ${OFF_YEAR_CAVEAT}`,
+      );
+    }
+    if (outcome.staleNotice) parts.push(outcome.staleNotice);
+    const notice = parts.join(' ');
+    if (capped) {
+      ctx.enrich.truncated({ shown: outcome.results.length, cap: served.limit, guidance: notice });
+    } else if (notice) {
+      ctx.enrich.notice(notice);
     }
 
     return {
