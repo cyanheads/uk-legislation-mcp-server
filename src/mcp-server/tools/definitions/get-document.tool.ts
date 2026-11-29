@@ -554,11 +554,11 @@ export const getDocumentTool = tool('uklaw_get_document', {
         outcome.offset >= outcome.length && outcome.offset > 0
           ? `is past the end of the text of ${provision}, which runs to ${outcome.length} characters`
           : `is not where a chunk of the text of ${provision} starts`;
-      /** The starts hold for one version of the text, so the message names it: a walker restarts when a chunk it holds names another. */
+      /** The starts hold for one version of the text, so the message names it; the declared recovery says to restart when a chunk already read names another. */
       const at = `version.applied ${outcome.applied}${outcome.modified ? ` and editorial.modified ${outcome.modified}` : ''}`;
       throw ctx.fail(
         'invalid_text_offset',
-        `text_offset ${outcome.offset} ${why}; the chunks start at text_offset ${outcome.starts.join(', ')} for the text at ${at}. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.${stale}`,
+        `text_offset ${outcome.offset} ${why}; the chunks start at text_offset ${outcome.starts.join(', ')} for the text at ${at}.${stale}`,
       );
     }
     if (outcome.kind === 'not_found') {

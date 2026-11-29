@@ -221,6 +221,10 @@ const CHUNK_NOTICE = new RegExp(
   `renders to (\\d+) characters(?: and has no smaller child provisions|, over the ${TEXT_BUDGET_CHARS}-character budget, and text_offset returns its text instead of the outline of its \\d+ child provisions), so its text is returned in (\\d+) chunks of at most ${TEXT_CEILING_CHARS} characters, each counting its annotations\\. Chunk (\\d+) of \\2(?:, the last, covers the text from text_offset (\\d+) to its end at (\\d+)\\.| covers the text from text_offset (\\d+) up to (\\d+) \\(the text runs to (\\d+)\\); call again with text_offset \\7 for the next chunk\\.) The chunks start at text_offset ((?:\\d+, )*\\d+)\\. A chunk that starts inside a table repeats the table's header rows, and each chunk carries the annotations and footnote definitions its text references, outside the offsets\\. The offsets hold while version\\.applied and editorial\\.modified are unchanged; if either differs from this read's, start again at text_offset 0\\.`,
 );
 
+/** The declared recovery of `invalid_text_offset`, which carries the restart rule the message leaves to it. */
+const RESTART_RECOVERY =
+  'Call again with text_offset 0, or with one of the chunk starts the error message lists; each chunk’s notice names the next. Start again at text_offset 0 when a chunk already read reports another version.applied or editorial.modified than the message names.';
+
 /** The outline_notice sentence of an oversized provision's outline naming the read of its whole text, as a regular expression source. */
 const WHOLE_TEXT_SENTENCE = `To read its whole text instead, text outside the listed provisions included, call again with text_offset 0: it is returned in chunks of at most ${TEXT_CEILING_CHARS} characters\\.`;
 
@@ -2288,13 +2292,14 @@ describe('oversized fragments', () => {
 
     const one = await runToolContract(getDocumentTool, { ...input, text_offset: 1 });
     const message =
-      'text_offset 1 is not where a chunk of the text of section/45/2/g starts; the chunks start at text_offset 0 for the text at version.applied 2026-06-19 and editorial.modified 2026-07-09. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.';
+      'text_offset 1 is not where a chunk of the text of section/45/2/g starts; the chunks start at text_offset 0 for the text at version.applied 2026-06-19 and editorial.modified 2026-07-09.';
     expect(errorOf(one)).toMatchObject({
       code: JsonRpcErrorCode.ValidationError,
       message,
-      data: { reason: 'invalid_text_offset' },
+      data: { reason: 'invalid_text_offset', recovery: { hint: RESTART_RECOVERY } },
     });
     expect(contentText(one)).toContain(message);
+    expect(contentText(one)).toContain(RESTART_RECOVERY);
   });
 
   it('serves a leafless provision with one line past the ceiling in chunks cut at a word, on both surfaces', async () => {
@@ -2539,13 +2544,14 @@ describe('oversized fragments', () => {
       async (text_offset, why) => {
         const up = wire();
         const { result } = await readAt(text_offset);
-        const message = `text_offset ${text_offset} ${why}; the chunks start at text_offset ${STARTS.join(', ')} for the text at version.applied 2026-08-15 and editorial.modified 2026-08-19. If a chunk already read reports another version.applied or editorial.modified, start again at text_offset 0.`;
+        const message = `text_offset ${text_offset} ${why}; the chunks start at text_offset ${STARTS.join(', ')} for the text at version.applied 2026-08-15 and editorial.modified 2026-08-19.`;
         expect(errorOf(result)).toMatchObject({
           code: JsonRpcErrorCode.ValidationError,
           message,
-          data: { reason: 'invalid_text_offset' },
+          data: { reason: 'invalid_text_offset', recovery: { hint: RESTART_RECOVERY } },
         });
         expect(contentText(result)).toContain(message);
+        expect(contentText(result)).toContain(RESTART_RECOVERY);
         expect(up.paths()).toEqual([ANNEX_II]);
       },
     );
