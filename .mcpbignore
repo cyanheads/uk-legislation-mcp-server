@@ -14,6 +14,8 @@
 /docs/
 /changelog/
 /coverage/
+/.vitest/
+/node_modules/.vitest-cache/
 /logs/
 /.cache/
 /.github/
@@ -34,8 +36,6 @@
 /biome.json
 /tsconfig*.json
 /vitest.config.ts
-# Repo-local paths of this server: git metadata, the TypeScript build cache,
-# and the Vitest cache.
+# Repo-local paths of this server: git metadata and the TypeScript build cache.
 /.gitignore
 /.tsbuildinfo
-/node_modules/.vitest-cache/
