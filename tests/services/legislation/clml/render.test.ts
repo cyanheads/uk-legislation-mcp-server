@@ -463,42 +463,70 @@ describe('chunkRendered', () => {
   });
 
   /**
-   * Times a whole walk (`chunkRendered`, then every chunk) at doubling sizes in thread CPU time,
-   * the least of several runs, the 5,000-character baseline re-timed beside each size, and fails
-   * on super-linear growth. The chunk size splits even the baseline, so every size times real
-   * chunking rather than the one-chunk shortcut.
+   * The work of a whole walk (`chunkRendered`, then every chunk), counted rather than timed so
+   * it is the same on every machine and runtime: the characters its regular expressions scan
+   * (each `exec`, which `matchAll` also calls, from where it starts to the end of its match, or
+   * of the string when it finds none) per character of text, and its reads of the render's lines
+   * per line and chunk.
+   */
+  function walkWork(
+    rendered: Rendered,
+    size: number,
+  ): { chunks: number; read: number; scan: number } {
+    let reads = 0;
+    const lines = new Proxy(rendered.lines, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && key !== '' && Number.isInteger(Number(key))) reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const exec = RegExp.prototype.exec;
+    let scanned = 0;
+    RegExp.prototype.exec = function (this: RegExp, value: string) {
+      const from = this.global || this.sticky ? this.lastIndex : 0;
+      const match = exec.call(this, value);
+      scanned += (match ? match.index + match[0].length : value.length) - from;
+      return match;
+    };
+    let chunks = 0;
+    try {
+      const walk = chunkRendered({ ...rendered, lines }, size);
+      chunks = walk.starts.length;
+      for (let i = 0; i < chunks; i += 1) walk.at(i);
+    } finally {
+      RegExp.prototype.exec = exec;
+    }
+    return {
+      chunks,
+      scan: scanned / rendered.text.length,
+      read: reads / (rendered.lines.length + chunks),
+    };
+  }
+
+  /**
+   * Walks at doubling sizes and fails when either rate grows with the text: linear work holds
+   * both flat, while work repeated per chunk over the text before it, or over every line,
+   * multiplies one of them. The chunk size splits even the 5,000-character baseline, so every
+   * size measures real chunking rather than the one-chunk shortcut.
    */
   function assertLinear(build: (chars: number) => Rendered): void {
     const SIZE = 1_000;
-    const cpu = (rendered: Rendered) => {
-      let best = Number.POSITIVE_INFINITY;
-      for (let run = 0; run < 7; run += 1) {
-        const before = process.threadCpuUsage();
-        const chunks = chunkRendered(rendered, SIZE);
-        for (let i = 0; i < chunks.starts.length; i += 1) chunks.at(i);
-        const spent = process.threadCpuUsage(before);
-        best = Math.min(best, spent.user + spent.system);
-      }
-      return Math.max(best, 1);
-    };
-    const base = build(5_000);
-    expect(base.text.length).toBeGreaterThanOrEqual(5_000);
-    expect(chunkRendered(base, SIZE).starts.length).toBeGreaterThan(4);
+    const base = walkWork(build(5_000), SIZE);
+    expect(base.chunks).toBeGreaterThan(4);
     for (let chars = 10_000; chars <= 320_000; chars *= 2) {
-      const rendered = build(chars);
-      const ratio = cpu(rendered) / cpu(base);
-      /** 64 times the input: linear stays far below 256, quadratic reaches about 4,096. */
-      expect(ratio).toBeLessThan(256);
+      const { scan, read } = walkWork(build(chars), SIZE);
+      expect(scan).toBeLessThan(2 * base.scan);
+      expect(read).toBeLessThan(2 * base.read);
     }
   }
 
-  it('chunks in linear time: one long line ending in a line break', () => {
+  it('chunks in linear work: one long line ending in a line break', () => {
     assertLinear((chars) =>
       render(`<P><Text>${'word '.repeat(chars / 5)}</Text><Text>end</Text></P>`),
     );
-  }, 0);
+  });
 
-  it('chunks in linear time: line breaks throughout, with annotations and footnotes', () => {
+  it('chunks in linear work: line breaks throughout, with annotations and footnotes', () => {
     assertLinear((chars) => {
       const n = Math.ceil(chars / 85);
       return render(
@@ -506,7 +534,7 @@ describe('chunkRendered', () => {
         `<Commentaries>${Array.from({ length: 50 }, (_, i) => `<Commentary id="c${i}" Type="F"><Para><Text>Note ${i}.</Text></Para></Commentary>`).join('')}</Commentaries><Footnotes>${Array.from({ length: 40 }, (_, i) => `<Footnote id="f${i}"><FootnoteText><Para><Text>Footnote ${i}.</Text></Para></FootnoteText></Footnote>`).join('')}</Footnotes>`,
       );
     });
-  }, 0);
+  });
 });
 
 describe('renderNodes — CLML constructs', () => {
