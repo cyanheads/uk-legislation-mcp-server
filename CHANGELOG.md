@@ -2,6 +2,10 @@
 
 All notable changes to this project. Each entry links to its full per-version file in [changelog/](changelog/).
 
+## [0.2.3](changelog/0.2.x/0.2.3.md) — 2026-11-29
+
+An extent segment reads a provision's per-extent text, text_offset reads oversized provisions in chunks, amending items dated 2001 or earlier are matched over the amended item's feed, comma shorthand in provision is accepted, and notices disclose off-year made dates and expired cached copies.
+
 ## [0.2.2](changelog/0.2.x/0.2.2.md) — 2026-11-25
 
 Citation shorthand reads letter-prefixed numbers and a Schedule before \"to\", a provision read lists its enclosing Parts, Chapters and headings, an item read adds made, laid and in-force dates and associated documents, and an over-cap limit is served at the cap, with higher caps on search and amendments.
