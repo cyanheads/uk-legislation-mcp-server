@@ -2,6 +2,10 @@
 
 All notable changes to this project. Each entry links to its full per-version file in [changelog/](changelog/).
 
+## [0.2.4](changelog/0.2.x/0.2.4.md) — 2026-12-09
+
+uklaw_lookup_citation reads the number printed after a title, resolves a year-less title that one Act carries, and reads W.S.I. numbers, Annex and Appendix shorthand and provisions chained with of; unapplied effects recorded at a shared calendar path reach pre-1963 Acts; usage reports are opt-in.
+
 ## [0.2.3](changelog/0.2.x/0.2.3.md) — 2026-11-29
 
 An extent segment reads a provision's per-extent text, text_offset reads oversized provisions in chunks, amending items dated 2001 or earlier are matched over the amended item's feed, comma shorthand in provision is accepted, and notices disclose off-year made dates and expired cached copies.

@@ -1,6 +1,6 @@
 # uk-legislation-mcp-server - Directory Structure
 
-Generated on: 2026-11-29 20:00:43
+Generated on: 2026-12-09 16:37:29
 
 ```text
 uk-legislation-mcp-server/
@@ -171,6 +171,7 @@ uk-legislation-mcp-server/
 │   │       ├── attribution.ts
 │   │       ├── citations.ts
 │   │       ├── cursor.ts
+│   │       ├── fragment-state.ts
 │   │       ├── legislation-client.ts
 │   │       ├── legislation-service.ts
 │   │       ├── provision-path.ts
@@ -189,9 +190,14 @@ uk-legislation-mcp-server/
 │   │   │   ├── anaw-2016-1-section-1-welsh.xml
 │   │   │   ├── anaw-2016-1-section-7-1.xml
 │   │   │   ├── apni-1954-33-section-1-2006-01-01.xml
+│   │   │   ├── eur-2006-1907-annex-XVII-appendix-3.xml
 │   │   │   ├── eur-2006-1907-introduction.xml
 │   │   │   ├── eur-2009-1223-annex-II.xml
+│   │   │   ├── eur-2011-1007-contents.xml
+│   │   │   ├── eur-2016-679-annex-1-1.xml
+│   │   │   ├── eur-2016-679-annexes.xml
 │   │   │   ├── eur-2016-679-article-28.xml
+│   │   │   ├── eur-2016-679-introduction.xml
 │   │   │   ├── ssi-2026-1-contents-made.xml
 │   │   │   ├── ukdsi-2026-9780348288018-contents.xml
 │   │   │   ├── ukla-Eliz2-4-5-1-contents-enacted.xml
@@ -213,10 +219,14 @@ uk-legislation-mcp-server/
 │   │   │   ├── ukpga-2018-12-section-45-enacted.xml
 │   │   │   ├── ukpga-2018-12-section-45.xml
 │   │   │   ├── ukpga-2018-12-section-65.xml
+│   │   │   ├── ukpga-Eliz2-3-4-19-section-61.xml
+│   │   │   ├── ukpga-Eliz2-3-4-19-section-70.xml
 │   │   │   ├── ukpga-Geo5-15-16-20-contents.xml
 │   │   │   ├── ukpga-Geo5-15-16-20-section-1-1991-02-01.xml
 │   │   │   ├── ukpga-Geo5-15-16-20-section-205.xml
 │   │   │   ├── ukpga-Geo5-15-16-20-section-84.xml
+│   │   │   ├── ukpga-Geo6-9-10-18-body.xml
+│   │   │   ├── ukpga-Geo6-9-10-18-section-3.xml
 │   │   │   ├── ukpga-Geo6and1Eliz2-15-16-52-section-37.xml
 │   │   │   ├── uksi-1984-458-contents-made.xml
 │   │   │   ├── uksi-1984-458-made.xml
@@ -238,6 +248,7 @@ uk-legislation-mcp-server/
 │   │   │   ├── wsi-2024-1337-contents-made.xml
 │   │   │   └── wsi-2024-1337-made.xml
 │   │   ├── feeds/
+│   │   │   ├── changes-affected-eur-2016-679-affecting-ukpga-2025-18.feed
 │   │   │   ├── changes-affected-ukpga-1925-20-affecting-ukpga-2023-52.feed
 │   │   │   ├── changes-affected-ukpga-1925-20.feed
 │   │   │   ├── changes-affected-ukpga-1936-6.feed
@@ -250,6 +261,7 @@ uk-legislation-mcp-server/
 │   │   │   ├── changes-affecting-uksi-2026.feed
 │   │   │   ├── changes-empty.feed
 │   │   │   ├── changes-unapplied-affected-ukpga-1925-20.feed
+│   │   │   ├── changes-unapplied-affected-ukpga-1945-18.feed
 │   │   │   ├── changes-unapplied-affected-ukpga-1952-52.feed
 │   │   │   ├── changes-unapplied-affected-ukpga-1955-19.feed
 │   │   │   ├── changes-unapplied-affected-ukpga-2006-46.feed
@@ -262,18 +274,38 @@ uk-legislation-mcp-server/
 │   │   │   ├── listing-all.feed
 │   │   │   ├── listing-ukpga-1986.feed
 │   │   │   ├── listing-uksi-page-10000.feed
+│   │   │   ├── number-apni-1954-33.feed
+│   │   │   ├── number-asp-2014-8.feed
+│   │   │   ├── number-asp-2014-9.feed
 │   │   │   ├── number-eur-2016-679.feed
 │   │   │   ├── number-nia-2016-21.feed
 │   │   │   ├── number-nia-2016-5.feed
+│   │   │   ├── number-ukla-1955-1.feed
+│   │   │   ├── number-ukla-2007-2.feed
 │   │   │   ├── number-ukpga-1955-19.feed
 │   │   │   ├── number-ukpga-1986-45.feed
+│   │   │   ├── number-ukpga-1988-33.feed
+│   │   │   ├── number-ukpga-1988-34.feed
 │   │   │   ├── number-ukpga-1998-29.feed
 │   │   │   ├── number-ukpga-1998-42.feed
 │   │   │   ├── number-ukpga-1998-999.feed
 │   │   │   ├── number-ukpga-1999-29.feed
 │   │   │   ├── number-ukpga-2018-12.feed
 │   │   │   ├── number-uksi-2002-808.feed
+│   │   │   ├── number-uksi-2018-625.feed
 │   │   │   ├── number-uksi-2020-565.feed
+│   │   │   ├── number-uksi-2026-26.feed
+│   │   │   ├── number-wsi-2017-1098.feed
+│   │   │   ├── number-wsi-2026-26.feed
+│   │   │   ├── primary-title-children-and-young-people-scotland-act.feed
+│   │   │   ├── primary-title-criminal-justice-act-number-39.feed
+│   │   │   ├── primary-title-criminal-justice-act-number-44.feed
+│   │   │   ├── primary-title-criminal-justice-act.feed
+│   │   │   ├── primary-title-data-protection-act.feed
+│   │   │   ├── primary-title-equality-act.feed
+│   │   │   ├── primary-title-finance-act-number-11.feed
+│   │   │   ├── primary-title-human-rights-act.feed
+│   │   │   ├── primary-title-well-being-of-future-generations-wales-act.feed
 │   │   │   ├── search-bilingual.feed
 │   │   │   ├── search-text-processor.feed
 │   │   │   ├── search-title-data-protection.feed
@@ -299,7 +331,12 @@ uk-legislation-mcp-server/
 │   │   │   ├── id-item-303.html.txt
 │   │   │   ├── id-title-300.html.txt
 │   │   │   ├── id-title-301.html.txt
+│   │   │   ├── id-title-children-and-young-people-scotland-act-300.html.txt
+│   │   │   ├── id-title-criminal-justice-act-300.html.txt
+│   │   │   ├── id-title-equality-act-300.html.txt
+│   │   │   ├── id-title-human-rights-act-300.html.txt
 │   │   │   ├── id-title-justice-ni-2016-300.html.txt
+│   │   │   ├── id-title-well-being-of-future-generations-wales-act-300.html.txt
 │   │   │   ├── id-ukla-Eliz2-4-5-1.headers.txt
 │   │   │   ├── id-ukpga-1955-19-300.html.txt
 │   │   │   ├── not-found.html.txt
@@ -312,6 +349,7 @@ uk-legislation-mcp-server/
 │   ├── fuzz/
 │   │   └── tools.fuzz.test.ts
 │   ├── helpers/
+│   │   ├── scan-work.ts
 │   │   └── upstream.ts
 │   ├── mcp-server/
 │   │   └── tools/
@@ -326,7 +364,8 @@ uk-legislation-mcp-server/
 │   │           ├── search-legislation.tool.test.ts
 │   │           └── track-changes.tool.test.ts
 │   ├── scripts/
-│   │   └── agent-doc-entry.test.ts
+│   │   ├── agent-doc-entry.test.ts
+│   │   └── test-suite-entry.test.ts
 │   ├── services/
 │   │   └── legislation/
 │   │       ├── clml/
