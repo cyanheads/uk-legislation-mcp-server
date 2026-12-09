@@ -369,20 +369,15 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       }
       provision = own;
     }
+    // Refused after the item checks: its recovery names calls a partial, regnal or draft item is refused.
     const held = provision ? heldElsewhere(provision, parsed.item) : undefined;
-    if (held) {
-      throw ctx.fail(
-        'invalid_provision',
-        `provision ${provision} names no path the provisions inside it sit under: ${held.where}. Effects name those paths, never ${provision}, so none can be matched to it.`,
-        {
-          recovery: {
-            hint: `Call uklaw_get_amendments without provision to list every effect on ${parsed.item.path}, or pass one provision inside ${provision}: ${held.listedBy}. When that read returns text rather than an outline, it lists no paths: call without provision.`,
-          },
-        },
-      );
-    }
     if (parsed.item.regnal) {
-      const { message, hint } = regnalRefusal('item', parsed.item, input.direction, provision);
+      const { message, hint } = regnalRefusal(
+        'item',
+        parsed.item,
+        input.direction,
+        held ? undefined : provision,
+      );
       throw ctx.fail('regnal_item', message, { recovery: { hint } });
     }
     if (DRAFT_TYPES.includes(parsed.item.type)) {
@@ -410,6 +405,17 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       throw ctx.fail(
         'provision_needs_full_item',
         `provision needs a full item path; "${parsed.item.path}" is partial.`,
+      );
+    }
+    if (held) {
+      throw ctx.fail(
+        'invalid_provision',
+        `provision ${provision} names no path the provisions inside it sit under: ${held.where}. Effects name those paths, never ${provision}, so none can be matched to it.`,
+        {
+          recovery: {
+            hint: `Call uklaw_get_amendments without provision to list every effect on ${parsed.item.path}, or pass one provision inside ${provision}: ${held.listedBy}. When that read returns text rather than an outline, it lists no paths: call without provision.`,
+          },
+        },
       );
     }
     // legislation.gov.uk 404s every changes feed whose affecting segment is dated 2001 or earlier (Design Decision 90).

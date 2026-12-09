@@ -1250,6 +1250,8 @@ describe('errors', () => {
     [{ item: 'ukpga/1986/45', provision: 's. a6' }, 'invalid_provision'],
     [{ item: 'eur/2006/1013', provision: 'Annex Ia' }, 'invalid_provision'],
     [{ item: 'ukpga/2018', provision: 's. 45' }, 'provision_needs_full_item'],
+    // Its invalid_provision recovery names a uklaw_get_document read of the item, which takes a full path.
+    [{ item: 'ukpga/2018', provision: 'body' }, 'provision_needs_full_item'],
     [{ item: 'ukpga/2018/12', cursor: 'bm90LWpzb24' }, 'invalid_cursor'],
   ] as [AmendmentsInput, string][])('%j fails %s before any request', async (input, reason) => {
     const up = createUpstream([]);
@@ -1608,6 +1610,8 @@ describe('errors', () => {
       LPA_MESSAGE,
       `Call uklaw_get_amendments with item ukpga/YYYY/20 and provision section/1, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}. ${onAct(LPA)}`,
     ],
+    // The route leaves out a provision no effect names, which the calendar-year call would refuse.
+    ['item with provision body', { item: LPA, provision: 'body' }, LPA_MESSAGE, LPA_CALENDAR],
     [
       'partial item with provision',
       { item: 'aep/Ann/6', provision: 'section/1' },
@@ -1694,6 +1698,11 @@ describe('errors', () => {
       DRAFT_ITEM_HINT,
     ],
     [{ item: 'sdsi/2026' }, 'item "sdsi/2026"', DRAFT_ITEM_HINT],
+    [
+      { item: 'ukdsi/2026/9780348287233', provision: 'body' },
+      'item "ukdsi/2026/9780348287233"',
+      DRAFT_ITEM_HINT,
+    ],
     [{ item: 'nidsr' }, 'item "nidsr"', DRAFT_ITEM_HINT],
     [
       { item: 'ukpga/2018/12', counterpart: 'ukdsi/2026/9780348287233' },
