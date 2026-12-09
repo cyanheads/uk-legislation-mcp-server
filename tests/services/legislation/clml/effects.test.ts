@@ -23,6 +23,7 @@ import { readMetadata } from '@/services/legislation/clml/metadata.js';
 import { parseItemInput } from '@/services/legislation/provision-path.js';
 import type { EffectRecord } from '@/services/legislation/types.js';
 import { findDescendant, legislationPath, parseXml } from '@/services/legislation/xml.js';
+import { leastCpuMs } from '../../../helpers/thread-cpu.js';
 import { fixture } from '../../../helpers/upstream.js';
 
 function effectsOf(name: string): EffectRecord[] {
@@ -1295,18 +1296,6 @@ describe('CitedPaths', () => {
     const large = execCalls(() => many.some((p) => effectCites(absent, 'affected', p)));
     expect(large).toBeGreaterThan(32 * small);
   });
-
-  /** Least thread CPU milliseconds per call of `run`, over `rounds` batches of `calls` calls. */
-  function leastCpuMs(run: () => unknown, calls: number, rounds: number): number {
-    let best = Number.POSITIVE_INFINITY;
-    for (let round = 0; round < rounds; round += 1) {
-      const started = process.threadCpuUsage();
-      for (let call = 0; call < calls; call += 1) run();
-      const elapsed = process.threadCpuUsage(started);
-      best = Math.min(best, (elapsed.user + elapsed.system) / 1_000 / calls);
-    }
-    return best;
-  }
 
   /**
    * The count above sees segment comparisons only; work over the paths done without a regular

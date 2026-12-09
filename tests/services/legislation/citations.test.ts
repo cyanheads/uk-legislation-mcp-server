@@ -16,19 +16,8 @@ import {
 } from '@/services/legislation/citations.js';
 import { normalizeProvision } from '@/services/legislation/provision-path.js';
 import { countScans } from '../../helpers/scan-work.js';
+import { leastCpuMs } from '../../helpers/thread-cpu.js';
 import { fixture } from '../../helpers/upstream.js';
-
-/** Least thread CPU milliseconds per call of `run`, over `rounds` batches of `calls` calls. */
-function leastCpuMs(run: () => unknown, calls = 1, rounds = 3): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (let round = 0; round < rounds; round += 1) {
-    const started = process.threadCpuUsage();
-    for (let call = 0; call < calls; call += 1) run();
-    const elapsed = process.threadCpuUsage(started);
-    best = Math.min(best, (elapsed.user + elapsed.system) / 1_000 / calls);
-  }
-  return best;
-}
 
 /** Calls that bring one batch of `run` to about 2 ms of CPU, above the timer's resolution. */
 function batchSize(run: () => unknown): number {
