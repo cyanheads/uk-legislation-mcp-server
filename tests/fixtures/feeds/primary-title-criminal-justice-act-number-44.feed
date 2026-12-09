@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=44&amp;title=Criminal%20Justice%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			<updated>2026-11-06T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:number="44" leg:title="Criminal Justice Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/search/data.feed?number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="1"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2003" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2003&amp;number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Criminal</leg:term><leg:term>Justice</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>1</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=44&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2003/44</id>
+			<title>Criminal Justice Act 2003</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2003/44"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2003/44/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-06T19:52:05Z</updated>
+			<published>2012-05-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2003"/><ukm:Number Value="44"/><ukm:ISBN Value="0105444030"/><ukm:CreationDate Date="2003-11-20"/>
+			
+			
+			<category term="Crown courts"/>
+			<summary>An Act to make provision about criminal justice (including the powers and duties of the police) and about dealing with offenders; to amend the law relating to jury service; to amend Chapter 1 of Part 1 of the Crime and Disorder Act 1998 and Part 5 of the Police Act 1997; to make provision about civil proceedings brought by offenders; and for connected purposes.</summary>
+		</entry>
+		</feed>

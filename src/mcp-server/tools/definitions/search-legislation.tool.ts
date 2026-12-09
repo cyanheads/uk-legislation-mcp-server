@@ -127,7 +127,9 @@ export const searchLegislationTool = tool('uklaw_search_legislation', {
                   })
                   .describe('An alternative number.'),
               )
-              .describe('Alternative series numbers, e.g. W. 89 for a Welsh SI; empty when none.'),
+              .describe(
+                'Alternative series numbers, e.g. W. 89 for a Welsh SI of 2025 or earlier; empty when none.',
+              ),
             made_date: z
               .string()
               .optional()

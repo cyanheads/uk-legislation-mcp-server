@@ -100,7 +100,7 @@ describe('ProvisionInput', () => {
     ],
     [
       getAmendmentsTool,
-      'Keep only effects touching this provision of item (path or shorthand, e.g. section/45 or s. 45), including effects on the whole item. Needs a full item path. legislation.gov.uk cannot filter by provision, so each call scans up to 1,500 effects; continue with next_cursor.',
+      "Keep only effects touching this provision of item (path or shorthand, e.g. section/45 or s. 45), including effects on the whole item; schedules keeps those inside any Schedule, annexes inside any Annex. body, attachments and an EU instrument's introduction are refused: pass a provision inside them. A provision item carries must be this one. Needs a full item path. legislation.gov.uk cannot filter by provision, so each call scans up to 1,500 effects; continue with next_cursor.",
     ],
   ])('advertises %s provision with the comma-free pattern, unchanged', (tool, description) => {
     expect(advertisedProvision(tool)).toEqual({

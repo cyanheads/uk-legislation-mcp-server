@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act&amp;results-count=100"/>
+			<updated>2024-08-19T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:title="Well-being of Future Generations (Wales) Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/title/well-being%20of%20future%20generations%20%28wales%29%20act/data.feed?results-count=100"><leg:facetType type="WelshNationalAssemblyAct" href="http://www.legislation.gov.uk/search/data.feed?type=anaw&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act&amp;results-count=100" value="1"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2015" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2015&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Well-being</leg:term><leg:term ignored="true">of</leg:term><leg:term>Future</leg:term><leg:term>Generations</leg:term><leg:term>Wales</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>1</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Well-being%20of%20Future%20Generations%20%28Wales%29%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/anaw/2015/2</id>
+			<title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">
+						<span xml:lang="en">Well-being of Future Generations (Wales) Act 2015</span> / <span xml:lang="cy">Deddf Llesiant Cenedlaethau’r Dyfodol (Cymru) 2015</span>
+					</div></title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/anaw/2015/2"/>
+			<link href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.xml" title="XML"/><link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.xml" hreflang="cy" title="XML - Cymru"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.rdf" hreflang="cy" title="RDF/XML - Cymru"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.akn" title="AKN"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.akn" hreflang="cy" title="AKN - Cymru"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.xht" hreflang="cy" title="HTML snippet - Cymru"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.html" title="HTML5"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.html" hreflang="cy" title="HTML5 - Cymru"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.htm" hreflang="cy" title="Website (XHTML) Default View - Cymru"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.csv" title="CSV"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.csv" hreflang="cy" title="CSV - Cymru"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/data.pdf" title="PDF"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/anaw/2015/2/2024-08-01/welsh/data.pdf" hreflang="cy" title="PDF - Cymru"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/anaw/2015/2/contents" title="Table of Contents"/><link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/anaw/2015/2/contents/welsh" hreflang="cy" title="Table of Contents - Cymru"/>
+			<author><name/></author>
+			<updated>2024-08-19T12:05:15Z</updated>
+			<published>2015-04-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="WelshNationalAssemblyAct"/><ukm:Year Value="2015"/><ukm:Number Value="2"/><ukm:ISBN Value="9780348110814"/><ukm:CreationDate Date="2015-04-29"/>
+			
+			
+			
+			<summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">
+						<p xml:lang="en">An Act of the National Assembly for Wales to make provision requiring public bodies to do things in pursuit of the economic, social, environmental and cultural well-being of Wales in a way that accords with the sustainable development principle; to require public bodies to report on such action; to establish a Commissioner for Future Generations to advise and assist public bodies in doing things in accordance with this Act; to establish public services boards in local authority areas; to make provision requiring those boards to plan and take action in pursuit of economic, social, environmental and cultural well-being in their area; and for connected purposes.</p>
+						<p xml:lang="cy">Deddf gan Gynulliad Cenedlaethol Cymru i wneud darpariaeth sy’n ei gwneud yn ofynnol i gyrff cyhoeddus wneud pethau er mwyn ymgyrraedd at lesiant economaidd, cymdeithasol, amgylcheddol a diwylliannol Cymru mewn modd sy’n gydnaws â’r egwyddor datblygu cynaliadwy; i’w gwneud yn ofynnol i gyrff cyhoeddus adrodd ar weithredoedd o’r fath; i sefydlu Comisiynydd Cenedlaethau’r Dyfodol i gynghori a chynorthwyo cyrff cyhoeddus wrth iddynt wneud pethau yn unol â’r Ddeddf hon; i sefydlu byrddau gwasanaethau cyhoeddus mewn ardaloedd awdurdodau lleol; i wneud darpariaeth sy’n ei gwneud yn ofynnol i’r byrddau hynny gynllunio a gweithredu i ymgyrraedd at lesiant economaidd, cymdeithasol, amgylcheddol a diwylliannol yn eu hardaloedd; ac at ddibenion cysylltiedig.</p>
+					</div></summary>
+		</entry>
+		</feed>

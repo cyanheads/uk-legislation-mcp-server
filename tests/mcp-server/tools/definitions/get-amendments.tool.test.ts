@@ -3,8 +3,12 @@
  * the path-segment filters (status, direction, counterpart, partial item),
  * cursor paging to the final page, the bounded provision scan (segment-boundary
  * matching, in-page offset cursors resumed from the cache, three-page stop,
- * degraded answers when a later page cannot start), every declared error
- * reason, blank inputs, and both result surfaces through the enrichment parse.
+ * degraded answers when a later page cannot start), standalone provisions
+ * (schedules and annexes matched as their members; body, attachments and an EU
+ * introduction refused, each refusal's named read followed to a path it
+ * lists and back), a provision
+ * given in both item and provision, every declared error reason, blank inputs,
+ * and both result surfaces through the enrichment parse.
  * @module tests/mcp-server/tools/definitions/get-amendments.tool.test
  */
 
@@ -15,9 +19,11 @@ import MarkdownIt from 'markdown-it';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setStrictLimits } from '@/mcp-server/tools/definitions/_schemas.js';
 import { getAmendmentsTool } from '@/mcp-server/tools/definitions/get-amendments.tool.js';
+import { getDocumentTool } from '@/mcp-server/tools/definitions/get-document.tool.js';
 import { ATTRIBUTION_LINES } from '@/services/legislation/reference-data.js';
 import { ResponseCache } from '@/services/legislation/response-cache.js';
 import {
+  clml,
   contentText,
   createUpstream,
   errorOf,
@@ -624,6 +630,40 @@ describe('provision scan', () => {
     expect(up.paths()[0]).toBe(SCAN);
   });
 
+  it.each([
+    ['https://www.legislation.gov.uk/ukpga/2018/12/section/45', 's. 45'],
+    ['ukpga/2018/12/section/45', 'section/45/ni'],
+    ['ukpga/2018/12/section/45/wales', 'section/45'],
+  ])(
+    'item %s beside provision %j, one provision once normalized, scans for it',
+    async (item, provision) => {
+      const up = createUpstream(scanRoutes());
+      const { output } = await amendments({ item, provision, status: 'unapplied' });
+      expect(up.paths()).toEqual([SCAN, `${SCAN}&page=2`, `${SCAN}&page=3`]);
+      expect(output.query).toMatchObject({ item: 'ukpga/2018/12', provision: 'section/45' });
+      expect(output.effects.map((e) => e.affected.provisions_label)).toEqual([
+        's. 45(2)(f)',
+        's. 45(5)(c)(d)',
+        's. 45(7)(b)',
+      ]);
+    },
+  );
+
+  it('reads an item URI ending in an extent beside the same provision without one as that provision', async () => {
+    const scan = '/changes/unapplied/affected/uksi/2013/2033/data.feed?results-count=500';
+    const up = createUpstream(routes([scan, feed('changes-empty.feed')]));
+    const { output } = await amendments({
+      item: 'uksi/2013/2033/schedule/7/paragraph/15/ni',
+      provision: 'schedule/7/paragraph/15',
+      status: 'unapplied',
+    });
+    expect(up.paths()).toEqual([scan]);
+    expect(output.query).toMatchObject({
+      item: 'uksi/2013/2033',
+      provision: 'schedule/7/paragraph/15',
+    });
+  });
+
   it('scans for comma-separated shorthand as its provision path, on both surfaces', async () => {
     const up = createUpstream(scanRoutes());
     const result = await runToolContract(getAmendmentsTool, {
@@ -639,8 +679,41 @@ describe('provision scan', () => {
     expect(contentText(result)).toContain('provision `schedule/2/paragraph/3`');
   });
 
+  it.each([
+    ['eur/2009/1223', 'Annex II', 'annex/II'],
+    ['eur/2006/1907', 'Annex XVII, Appendix 3', 'annex/XVII/appendix/3'],
+    ['eur/2016/679', 'Annex 1, para. 1', 'annex/1/1'],
+  ])('%s: scans for provision %j as %s, on both surfaces', async (item, provision, path) => {
+    const scan = `/changes/unapplied/affected/${item}/data.feed?results-count=500`;
+    const up = createUpstream(routes([scan, feed('changes-empty.feed')]));
+    const result = await runToolContract(getAmendmentsTool, {
+      item,
+      provision,
+      status: 'unapplied',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(up.paths()).toEqual([scan]);
+    expect(result.structuredContent).toMatchObject({ query: { item, provision: path } });
+    expect(contentText(result)).toContain(`provision \`${path}\``);
+  });
+
   describe('a pre-1963 Act passed by its calendar-year path, its effects naming the regnal path', () => {
     const LPA = 'ukpga/Geo5/15-16/20';
+
+    it('advertises item and the regnal_item recovery saying an effect naming only the calendar-year path may be on another Act', () => {
+      const advertised = JSON.parse(
+        JSON.stringify(
+          getAmendmentsTool.input['~standard'].jsonSchema.input({ target: 'draft-2020-12' }),
+        ),
+      ).properties.item.description as string;
+      expect(advertised).toContain(
+        'A pre-1963 Act takes its calendar year (ukpga/1925/20, not ukpga/Geo5/15-16/20); its effects name the regnal path or that calendar-year path, which two sessions in one year can share, so an effect naming only the calendar-year path may be on another Act.',
+      );
+      expect(advertised).not.toContain('its effects name the regnal path,');
+      expect(getAmendmentsTool.errors?.find((e) => e.reason === 'regnal_item')?.recovery).toBe(
+        'Query the Act by its calendar-year path (ukpga/1925/20 for ukpga/Geo5/15-16/20; uklaw_get_document reports item.year): an effect naming the regnal path is on the Act, and one naming only the calendar-year path may be on another Act sharing it.',
+      );
+    });
 
     it('matches the provision of the counterpart pair’s one effect, with no zero-match notice, on both surfaces', async () => {
       const pair =
@@ -690,31 +763,40 @@ describe('provision scan', () => {
     });
   });
 
-  describe('a citation recorded under its prefix (Companies Act 2006 unapplied feed)', () => {
-    const CA_SCAN = '/changes/unapplied/affected/ukpga/2006/46/data.feed?results-count=500';
-    const scan = async (provision: string) => {
-      createUpstream(routes([CA_SCAN, feed('changes-unapplied-affected-ukpga-2006-46.feed')]));
-      const result = await runToolContract(getAmendmentsTool, {
-        item: 'ukpga/2006/46',
-        provision,
-        status: 'unapplied',
-      });
-      const structured = result.structuredContent as {
-        effects: { effect_id: string; affected: { provisions_label?: string } }[];
-      };
-      const text = contentText(result);
-      // The effect ids the text surface lists, one per top-level effect item, from a CommonMark parse.
-      const textIds = new MarkdownIt('commonmark')
-        .parse(text, {})
-        .filter((t) => t.type === 'inline')
-        .flatMap((t) => /\(effect ([^)]+)\)$/.exec(t.content)?.slice(1) ?? []);
-      expect(textIds).toEqual(structured.effects.map((e) => e.effect_id));
-      expect(summaryLines(text)).toContainEqual({
-        label: 'Matched this call:',
-        line: expect.stringMatching(`^Matched this call: ${structured.effects.length} · `),
-      });
-      return structured.effects.map((e) => e.affected.provisions_label);
+  const CA_SCAN = '/changes/unapplied/affected/ukpga/2006/46/data.feed?results-count=500';
+  /**
+   * The affected labels a scan of the Companies Act 2006 unapplied feed returns, once the text
+   * surface is checked to list the same effects and count them on its Matched line.
+   */
+  const caScan = async (input: Partial<AmendmentsInput>) => {
+    const up = createUpstream(
+      routes([CA_SCAN, feed('changes-unapplied-affected-ukpga-2006-46.feed')]),
+    );
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukpga/2006/46',
+      status: 'unapplied',
+      ...input,
+    });
+    expect(up.paths()).toEqual([CA_SCAN]);
+    const structured = result.structuredContent as {
+      effects: { effect_id: string; affected: { provisions_label?: string } }[];
     };
+    const text = contentText(result);
+    // The effect ids the text surface lists, one per top-level effect item, from a CommonMark parse.
+    const textIds = new MarkdownIt('commonmark')
+      .parse(text, {})
+      .filter((t) => t.type === 'inline')
+      .flatMap((t) => /\(effect ([^)]+)\)$/.exec(t.content)?.slice(1) ?? []);
+    expect(textIds).toEqual(structured.effects.map((e) => e.effect_id));
+    expect(summaryLines(text)).toContainEqual({
+      label: 'Matched this call:',
+      line: expect.stringMatching(`^Matched this call: ${structured.effects.length} · `),
+    });
+    return structured.effects.map((e) => e.affected.provisions_label);
+  };
+
+  describe('a citation recorded under its prefix (Companies Act 2006 unapplied feed)', () => {
+    const scan = (provision: string) => caScan({ provision });
 
     it('does not return effects on other paragraphs of the Schedule the prefix names', async () => {
       expect(await scan('schedule/10/paragraph/1')).toEqual(['Act', 'Act']);
@@ -742,6 +824,98 @@ describe('provision scan', () => {
       expect(await scan('part/3')).toEqual(['Act', 'Act', 'Pt. 3 Ch. 3']);
       expect(await scan('part/3/chapter/2')).toEqual(['Act', 'Act']);
     });
+  });
+
+  describe('a standalone provision', () => {
+    /** The feed's effects inside a Schedule (schedule/7, 11A, 1, 10) and its two on the whole Act, in feed order. */
+    const SCHEDULE_EFFECTS = [
+      'Sch. 7 para. 5-11',
+      'Sch. 11A para. 17E-17G',
+      'Act',
+      'Act',
+      'Sch. 1 para. 6(4)',
+      'Sch. 10 para. 6(1)(c)',
+      'Sch. 10 para. 6(2D)',
+      'Sch. 10 para. 7(2)(a)(ii)',
+      'Sch. 10 para. 7(2)(b)(ii)',
+      'Sch. 10 para. 7(2A)',
+    ];
+
+    it.each([
+      ['provision schedules', { provision: 'schedules' }],
+      ['provision Schedules', { provision: 'Schedules' }],
+      [
+        'an item URI ending schedules',
+        { item: 'https://www.legislation.gov.uk/ukpga/2006/46/schedules' },
+      ],
+      [
+        'an item URI ending schedules beside provision schedules',
+        { item: 'ukpga/2006/46/schedules', provision: 'schedules' },
+      ],
+    ] as [string, Partial<AmendmentsInput>][])(
+      '%s matches every effect inside a Schedule and those on the whole item, on both surfaces',
+      async (_case, input) => {
+        expect(await caScan(input)).toEqual(SCHEDULE_EFFECTS);
+      },
+    );
+
+    it('echoes schedules as the provision filtered on, on both surfaces', async () => {
+      createUpstream(routes([CA_SCAN, feed('changes-unapplied-affected-ukpga-2006-46.feed')]));
+      const result = await runToolContract(getAmendmentsTool, {
+        item: 'ukpga/2006/46',
+        provision: 'schedules',
+        status: 'unapplied',
+      });
+      expect(result.structuredContent).toMatchObject({
+        query: { item: 'ukpga/2006/46', provision: 'schedules' },
+        has_more: false,
+        scan: { effects_scanned: 45, pages_scanned: 1, total_effects: 45 },
+      });
+      expect(result.structuredContent).not.toHaveProperty('notice');
+      expect(contentText(result)).toContain('provision `schedules`');
+    });
+
+    it('annexes matches every effect inside an Annex, on both surfaces', async () => {
+      const pair =
+        '/changes/affected/eur/2016/679/affecting/ukpga/2025/18/data.feed?results-count=500';
+      const up = createUpstream(
+        routes([pair, feed('changes-affected-eur-2016-679-affecting-ukpga-2025-18.feed')]),
+      );
+      const result = await runToolContract(getAmendmentsTool, {
+        item: 'eur/2016/679',
+        counterpart: 'ukpga/2025/18',
+        provision: 'annexes',
+      });
+      expect(up.paths()).toEqual([pair]);
+      const structured = result.structuredContent as z.output<typeof getAmendmentsTool.output> & {
+        notice?: string;
+      };
+      expect(structured.effects.map((e) => [e.effect_id, e.affected.provisions_label])).toEqual([
+        ['effect-01', 'Annex 1'],
+        ['effect-02', 'Annex 2'],
+      ]);
+      expect(structured).toMatchObject({
+        query: { item: 'eur/2016/679', counterpart: 'ukpga/2025/18', provision: 'annexes' },
+        has_more: false,
+        scan: { effects_scanned: 6, pages_scanned: 1, total_effects: 6 },
+      });
+      expect(structured).not.toHaveProperty('notice');
+      const text = contentText(result);
+      expect(text).toContain('(effect effect-01)');
+      expect(text).toContain('(effect effect-02)');
+      expect(text).not.toContain('(effect effect-03)');
+      expect(summaryLines(text)).toContainEqual({
+        label: 'Matched this call:',
+        line: expect.stringMatching(/^Matched this call: 2 · /),
+      });
+    });
+
+    it.each(['introduction', 'signature', 'note', 'earlier-orders'])(
+      '%s, which holds no provision at a path of its own, matches as any provision does',
+      async (provision) => {
+        expect(await caScan({ provision })).toEqual(['Act', 'Act']);
+      },
+    );
   });
 });
 
@@ -1074,6 +1248,7 @@ describe('errors', () => {
     [{ item: 'ukpga/2018/12', counterpart: 'foo/bar' }, 'invalid_item'],
     [{ item: 'ukpga/2018/12', provision: 'foo 3' }, 'invalid_provision'],
     [{ item: 'ukpga/1986/45', provision: 's. a6' }, 'invalid_provision'],
+    [{ item: 'eur/2006/1013', provision: 'Annex Ia' }, 'invalid_provision'],
     [{ item: 'ukpga/2018', provision: 's. 45' }, 'provision_needs_full_item'],
     [{ item: 'ukpga/2018/12', cursor: 'bm90LWpzb24' }, 'invalid_cursor'],
   ] as [AmendmentsInput, string][])('%j fails %s before any request', async (input, reason) => {
@@ -1085,6 +1260,289 @@ describe('errors', () => {
     expect(up.paths()).toEqual([]);
     expect(up.unhandled).toEqual([]);
   });
+
+  it.each([
+    [
+      'https://www.legislation.gov.uk/ukpga/2018/12/section/1',
+      'section/26',
+      'section/1',
+      'section/26',
+    ],
+    ['ukpga/2018/12/section/1', 'Sch. 2, para. 3', 'section/1', 'schedule/2/paragraph/3'],
+    [
+      'uksi/2013/2033/schedule/7/paragraph/15/ni',
+      'schedule/7/paragraph/16/ni',
+      'schedule/7/paragraph/15',
+      'schedule/7/paragraph/16',
+    ],
+    ['ukpga/2006/46/schedules', 'body', 'schedules', 'body'],
+  ])(
+    'item %s beside provision %j naming another provision fails invalid_provision before any request, on both surfaces',
+    async (item, provision, carried, given) => {
+      const up = createUpstream([]);
+      const result = await runToolContract(getAmendmentsTool, { item, provision });
+      expect(up.paths()).toEqual([]);
+      expect(up.unhandled).toEqual([]);
+      const error = errorOf(result);
+      const message = `item carries provision ${carried} but provision is ${given}; pass one of them.`;
+      expect(error.code).toBe(JsonRpcErrorCode.ValidationError);
+      expect(error.data?.reason).toBe('invalid_provision');
+      expect(error.message).toBe(message);
+      expect(error.data?.recovery).toEqual({
+        hint: getAmendmentsTool.errors?.find((e) => e.reason === 'invalid_provision')?.recovery,
+      });
+      expect(contentText(result)).toContain(message);
+    },
+  );
+
+  it('declares a provision conflicting with item under invalid_provision, as uklaw_get_document does', () => {
+    const when = (errors: typeof getAmendmentsTool.errors | typeof getDocumentTool.errors) =>
+      errors?.find((e) => e.reason === 'invalid_provision')?.when;
+    const conflict = 'conflicts with a provision embedded in item';
+    expect(when(getDocumentTool.errors)).toContain(conflict);
+    expect(when(getAmendmentsTool.errors)).toContain(conflict);
+  });
+
+  const BODY_WHERE =
+    "the body's Parts, sections, articles and regulations sit at their own paths (part/2, section/45, article/5)";
+  const RECITALS_WHERE =
+    "an EU instrument's recitals sit at their own paths (division/1, division/2, …) or have none";
+  const ATTACHMENTS_WHERE =
+    'each attachment sits at a path of its own (attachment/1, attachment/2, …)';
+  /** The read each refusal names, whose outline lists the paths inside the refused provision. */
+  const itemOutline = (item: string) =>
+    `uklaw_get_document with item ${item} and no provision lists their paths in the item's outline`;
+  const introductionOutline = (item: string) =>
+    `uklaw_get_document with item ${item} and provision introduction lists their paths in its outline`;
+  const attachmentsOutline = (item: string) =>
+    `uklaw_get_document with item ${item} and no provision lists their paths at the end of the item's outline`;
+  const refusalHint = (item: string, provision: string, listedBy: string) =>
+    `Call uklaw_get_amendments without provision to list every effect on ${item}, or pass one provision inside ${provision}: ${listedBy}. When that read returns text rather than an outline, it lists no paths: call without provision.`;
+
+  it.each([
+    [
+      'body',
+      { item: 'ukpga/2006/46', provision: 'body' },
+      'ukpga/2006/46',
+      'body',
+      BODY_WHERE,
+      itemOutline('ukpga/2006/46'),
+    ],
+    [
+      'Body, as shorthand',
+      { item: 'ukpga/2006/46', provision: 'Body' },
+      'ukpga/2006/46',
+      'body',
+      BODY_WHERE,
+      itemOutline('ukpga/2006/46'),
+    ],
+    [
+      'body in an item URI',
+      { item: 'https://www.legislation.gov.uk/ukpga/2006/46/body', status: 'unapplied' },
+      'ukpga/2006/46',
+      'body',
+      BODY_WHERE,
+      itemOutline('ukpga/2006/46'),
+    ],
+    [
+      'body of an EU instrument',
+      { item: 'eur/2016/679', provision: 'body' },
+      'eur/2016/679',
+      'body',
+      BODY_WHERE,
+      itemOutline('eur/2016/679'),
+    ],
+    [
+      'introduction of an EU instrument',
+      { item: 'eur/2016/679', provision: 'introduction' },
+      'eur/2016/679',
+      'introduction',
+      RECITALS_WHERE,
+      introductionOutline('eur/2016/679'),
+    ],
+    [
+      'attachments',
+      { item: 'eur/2011/1007', provision: 'attachments' },
+      'eur/2011/1007',
+      'attachments',
+      ATTACHMENTS_WHERE,
+      attachmentsOutline('eur/2011/1007'),
+    ],
+  ] as [string, AmendmentsInput, string, string, string, string][])(
+    '%s fails invalid_provision before any request, naming the calls that answer, on both surfaces',
+    async (_case, input, item, provision, where, listedBy) => {
+      const up = createUpstream([]);
+      const result = await runToolContract(getAmendmentsTool, input);
+      expect(up.paths()).toEqual([]);
+      expect(up.unhandled).toEqual([]);
+      const error = errorOf(result);
+      const message = `provision ${provision} names no path the provisions inside it sit under: ${where}. Effects name those paths, never ${provision}, so none can be matched to it.`;
+      const hint = refusalHint(item, provision, listedBy);
+      expect(error.code).toBe(JsonRpcErrorCode.ValidationError);
+      expect(error.data?.reason).toBe('invalid_provision');
+      expect(error.message).toBe(message);
+      expect(error.data?.recovery).toEqual({ hint });
+      const text = contentText(result);
+      expect(text).toContain(message);
+      expect(text).toContain(hint);
+    },
+  );
+
+  it('the calls a refused body names answer: the whole list, and a provision inside the body', async () => {
+    const scan = '/changes/unapplied/affected/ukpga/2006/46/data.feed?results-count=500';
+    createUpstream(routes([scan, feed('changes-unapplied-affected-ukpga-2006-46.feed')]));
+    const whole = await amendments({ item: 'ukpga/2006/46', status: 'unapplied', limit: 500 });
+    expect(whole.output.effects).toHaveLength(45);
+    const inside = await amendments({
+      item: 'ukpga/2006/46',
+      provision: 'section/155',
+      status: 'unapplied',
+    });
+    expect(inside.output.effects.map((e) => e.affected.provisions_label)).toEqual([
+      'Act',
+      'Act',
+      's. 155',
+    ]);
+  });
+
+  /** Each refusal's hint followed as written: the uklaw_get_document read it names, then a listed path passed back as provision. */
+  describe('the read a refusal names, followed past its first hop', () => {
+    /** The uklaw_get_document input a hint names; fails when it names none. */
+    function namedRead(hint: string): { item: string; provision?: string } {
+      const m = /uklaw_get_document with item (\S+) and (?:no provision|provision (\S+))/.exec(
+        hint,
+      );
+      if (!m) throw new Error(`the hint names no uklaw_get_document read: ${hint}`);
+      return { item: m[1] as string, ...(m[2] ? { provision: m[2] } : {}) };
+    }
+
+    async function refusalOf(input: AmendmentsInput): Promise<string> {
+      const result = await runToolContract(getAmendmentsTool, input);
+      const recovery = errorOf(result).data?.recovery as { hint: string };
+      expect(contentText(result)).toContain(recovery.hint);
+      return recovery.hint;
+    }
+
+    /** Every entry of the read's outline, window by window, with the content[] text of each window. */
+    async function outlineOf(read: { item: string; provision?: string }) {
+      const paths: string[] = [];
+      const texts: string[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const page = await runToolContract(getDocumentTool, { ...read, outline_offset: offset });
+        const s = page.structuredContent as { kind: string; outline?: { provision: string }[] };
+        expect(s.kind).toBe('outline');
+        paths.push(...(s.outline ?? []).map((o) => o.provision));
+        texts.push(contentText(page));
+        if ((s.outline ?? []).length < 100) return { paths, texts };
+      }
+    }
+
+    it("body: the item's outline lists the Parts inside it, and one passed back matches its effects, on both surfaces", async () => {
+      const CONTENTS = '/ukpga/2018/12/contents/data.xml';
+      /** The recorded feed is a three-entry page linking a next one; an empty page ends the scan. */
+      const up = createUpstream(
+        routes(
+          [CONTENTS, clml('ukpga-2018-12-contents.xml')],
+          [SCAN, feed('changes-unapplied-affected-ukpga-2018-12.feed')],
+          [`${SCAN}&page=2`, feed('changes-empty.feed')],
+        ),
+      );
+      const read = namedRead(await refusalOf({ item: 'ukpga/2018/12', provision: 'body' }));
+      expect(read).toEqual({ item: 'ukpga/2018/12' });
+      const { paths, texts } = await outlineOf(read);
+      expect(paths).toContain('part/5');
+      expect(texts.join('\n')).toContain('- `part/5` Part 5');
+      const { output } = await amendments({
+        item: 'ukpga/2018/12',
+        provision: 'part/5',
+        status: 'unapplied',
+      });
+      expect(output.query.provision).toBe('part/5');
+      expect(output.effects.map((e) => e.affected.provisions_label)).toContain('Pt. 5 heading');
+      expect(up.paths()).toEqual([CONTENTS, SCAN, `${SCAN}&page=2`]);
+    });
+
+    it("an EU instrument's introduction: a read of it outlines its recitals, and one passed back is accepted, on both surfaces", async () => {
+      const INTRODUCTION = '/eur/2016/679/introduction/data.xml';
+      const GDPR_SCAN = '/changes/unapplied/affected/eur/2016/679/data.feed?results-count=500';
+      const up = createUpstream(
+        routes(
+          [INTRODUCTION, clml('eur-2016-679-introduction.xml')],
+          [GDPR_SCAN, feed('changes-empty.feed')],
+        ),
+      );
+      const read = namedRead(await refusalOf({ item: 'eur/2016/679', provision: 'introduction' }));
+      expect(read).toEqual({ item: 'eur/2016/679', provision: 'introduction' });
+      const { paths, texts } = await outlineOf(read);
+      expect(paths).toEqual(Array.from({ length: 173 }, (_, i) => `division/${i + 1}`));
+      expect(texts[0]).toContain('- `division/1` ');
+      const { output } = await amendments({
+        item: 'eur/2016/679',
+        provision: 'division/1',
+        status: 'unapplied',
+      });
+      expect(output.query.provision).toBe('division/1');
+      expect(up.paths()).toEqual([INTRODUCTION, GDPR_SCAN]);
+    });
+
+    it('an introduction whose recitals have no paths is read as text, and the call without provision answers', async () => {
+      const INTRODUCTION = '/eur/2006/1907/introduction/data.xml';
+      const REACH_FEED = '/changes/unapplied/affected/eur/2006/1907/data.feed';
+      createUpstream(
+        routes(
+          [INTRODUCTION, clml('eur-2006-1907-introduction.xml')],
+          [`${REACH_FEED}?results-count=500`, feed('changes-empty.feed')],
+          [`${REACH_FEED}?results-count=20`, feed('changes-empty.feed')],
+        ),
+      );
+      const hint = await refusalOf({ item: 'eur/2006/1907', provision: 'introduction' });
+      const result = await runToolContract(getDocumentTool, namedRead(hint));
+      const s = result.structuredContent as { kind: string; outline?: unknown[]; text?: string };
+      expect(s.kind).toBe('full');
+      expect(s).not.toHaveProperty('outline');
+      expect(s.text).toContain('(1)');
+      expect(hint).toContain('When that read returns text rather than an outline');
+      const { output } = await amendments({ item: 'eur/2006/1907', status: 'unapplied' });
+      expect(output.query).not.toHaveProperty('provision');
+      expect(output.total).toBe(0);
+    });
+
+    it("attachments: the end of the item's outline lists them, and one passed back is accepted, on both surfaces", async () => {
+      const CONTENTS = '/eur/2011/1007/contents/data.xml';
+      const TEXTILE_SCAN = '/changes/unapplied/affected/eur/2011/1007/data.feed?results-count=500';
+      const up = createUpstream(
+        routes(
+          [CONTENTS, clml('eur-2011-1007-contents.xml')],
+          [TEXTILE_SCAN, feed('changes-empty.feed')],
+        ),
+      );
+      const read = namedRead(await refusalOf({ item: 'eur/2011/1007', provision: 'attachments' }));
+      expect(read).toEqual({ item: 'eur/2011/1007' });
+      const { paths, texts } = await outlineOf(read);
+      expect(paths).toHaveLength(460);
+      expect(paths.filter((p) => p.startsWith('attachment'))).toEqual(['attachment/1']);
+      expect(paths.at(-1)).toBe('attachment/1');
+      expect(texts.at(-1)).toContain('- `attachment/1` ');
+      const { output } = await amendments({
+        item: 'eur/2011/1007',
+        provision: 'attachment/1',
+        status: 'unapplied',
+      });
+      expect(output.query.provision).toBe('attachment/1');
+      expect(up.paths()).toEqual([CONTENTS, TEXTILE_SCAN]);
+    });
+  });
+
+  it.each(['ukpga/2006/46', 'uksi/2019/419'])(
+    'keeps introduction on %s, UK legislation holding no provision under it, as a provision',
+    async (item) => {
+      const scan = `/changes/unapplied/affected/${item}/data.feed?results-count=500`;
+      const up = createUpstream(routes([scan, feed('changes-empty.feed')]));
+      const { output } = await amendments({ item, provision: 'introduction', status: 'unapplied' });
+      expect(up.paths()).toEqual([scan]);
+      expect(output.query.provision).toBe('introduction');
+    },
+  );
 
   it.each([
     ['affected', 'ukpga/2025/18/section/103', 'section/103', 'affecting'],
@@ -1127,7 +1585,12 @@ describe('errors', () => {
   const PRE_1994 =
     'Effects are normally recorded only from amending legislation of 1994 onwards (uklaw_list_reference topic coverage), so the changes feeds hold few or none made by a pre-1963 Act.';
   const LPA_MESSAGE = `item "${LPA}" addresses a pre-1963 Act by regnal year; ${BY_CALENDAR_YEAR}`;
-  const LPA_CALENDAR = `Call uklaw_get_amendments with item ukpga/YYYY/20, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}, and keep the effects whose affected.item is ${LPA}: two sessions sitting in one calendar year can share a chapter number.`;
+  /** Which effects at the calendar-year path are the Act's: upstream records some of them there, and another Act can share it. */
+  const onAct = (regnal: string) =>
+    `An effect is on ${regnal} when its affected.item is ${regnal} or its provision URIs sit under it; one naming only the calendar-year path may be on another Act, as two sessions sitting in one calendar year can share a chapter number.`;
+  const ON_SESSION =
+    'An effect is on an Act of the session when its affected.item or its provision URIs sit under aep/Ann/6/; one naming only a calendar-year path may be on an Act of another session.';
+  const LPA_CALENDAR = `Call uklaw_get_amendments with item ukpga/YYYY/20, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}. ${onAct(LPA)}`;
   const VICT_MESSAGE = `counterpart "ukpga/Vict/24-25/100" addresses a pre-1963 Act by regnal year; ${BY_CALENDAR_YEAR}`;
   const ELIZ_MESSAGE = `counterpart "ukpga/Eliz2/3-4" addresses the Acts of a pre-1963 session by regnal year; ${BY_CALENDAR_YEAR}`;
 
@@ -1143,19 +1606,19 @@ describe('errors', () => {
       'item with provision',
       { item: LPA, provision: 'section/1' },
       LPA_MESSAGE,
-      `Call uklaw_get_amendments with item ukpga/YYYY/20 and provision section/1, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}, and keep the effects whose affected.item is ${LPA}: two sessions sitting in one calendar year can share a chapter number.`,
+      `Call uklaw_get_amendments with item ukpga/YYYY/20 and provision section/1, where YYYY is the calendar year uklaw_get_document reports as item.year for ${LPA}. ${onAct(LPA)}`,
     ],
     [
       'partial item with provision',
       { item: 'aep/Ann/6', provision: 'section/1' },
       `item "aep/Ann/6" addresses the Acts of a pre-1963 session by regnal year; ${BY_CALENDAR_YEAR}`,
-      "Call uklaw_get_amendments with item aep/YYYY for each calendar year the session aep/Ann/6 sat in (uklaw_get_document reports item.year for any Act of it), and keep the effects whose affected.item starts with aep/Ann/6/. provision filters one Act: pass it with that Act's calendar-year path, aep/YYYY/{number}.",
+      `Call uklaw_get_amendments with item aep/YYYY for each calendar year the session aep/Ann/6 sat in (uklaw_get_document reports item.year for any Act of it). ${ON_SESSION} provision filters one Act: pass it with that Act's calendar-year path, aep/YYYY/{number}.`,
     ],
     [
       'item in a session two monarchs shared',
       { item: 'ukpga/Edw8and1Geo6/1/6' },
       `item "ukpga/Edw8and1Geo6/1/6" addresses a pre-1963 Act by regnal year; ${BY_CALENDAR_YEAR}`,
-      'Call uklaw_get_amendments with item ukpga/YYYY/6, where YYYY is the calendar year uklaw_get_document reports as item.year for ukpga/Edw8and1Geo6/1/6, and keep the effects whose affected.item is ukpga/Edw8and1Geo6/1/6: two sessions sitting in one calendar year can share a chapter number.',
+      `Call uklaw_get_amendments with item ukpga/YYYY/6, where YYYY is the calendar year uklaw_get_document reports as item.year for ukpga/Edw8and1Geo6/1/6. ${onAct('ukpga/Edw8and1Geo6/1/6')}`,
     ],
     [
       'item, direction affecting',
@@ -1167,7 +1630,7 @@ describe('errors', () => {
       'partial item',
       { item: 'aep/Ann/6' },
       `item "aep/Ann/6" addresses the Acts of a pre-1963 session by regnal year; ${BY_CALENDAR_YEAR}`,
-      'Call uklaw_get_amendments with item aep/YYYY for each calendar year the session aep/Ann/6 sat in (uklaw_get_document reports item.year for any Act of it), and keep the effects whose affected.item starts with aep/Ann/6/.',
+      `Call uklaw_get_amendments with item aep/YYYY for each calendar year the session aep/Ann/6 sat in (uklaw_get_document reports item.year for any Act of it). ${ON_SESSION}`,
     ],
     [
       'counterpart, direction affected',
@@ -1179,7 +1642,7 @@ describe('errors', () => {
       'counterpart, direction affecting',
       { item: 'ukpga/2018/12', direction: 'affecting', counterpart: 'ukpga/Vict/24-25/100' },
       VICT_MESSAGE,
-      'Call again without counterpart and keep the effects whose affected.item is ukpga/Vict/24-25/100.',
+      'Call again without counterpart. An effect is on ukpga/Vict/24-25/100 when its affected.item is ukpga/Vict/24-25/100 or its provision URIs sit under it; one naming only its calendar-year path (uklaw_get_document reports item.year) may be on another Act, as two sessions sitting in one calendar year can share a chapter number.',
     ],
     [
       'partial counterpart, direction affected',
@@ -1191,7 +1654,7 @@ describe('errors', () => {
       'partial counterpart, direction affecting',
       { item: 'ukpga/2018/12', direction: 'affecting', counterpart: 'ukpga/Eliz2/3-4' },
       ELIZ_MESSAGE,
-      'Call again without counterpart and keep the effects whose affected.item starts with ukpga/Eliz2/3-4/.',
+      'Call again without counterpart. An effect is on an Act of the session when its affected.item or its provision URIs sit under ukpga/Eliz2/3-4/; one naming only a calendar-year path of a year the session sat in may be on an Act of another session.',
     ],
   ] as [string, AmendmentsInput, string, string][])(
     '%s: a regnal path fails regnal_item before any request, on both surfaces',

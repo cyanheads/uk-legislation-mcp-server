@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			
+			<id>http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1945/18/data.feed?results-count=500&amp;sort=modified</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1945/18/data.feed?results-count=500&amp;sort=modified"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1945/18/data.csv?results-count=500&amp;sort=modified"/>
+			<updated>2026-12-09T11:52:23.237186Z</updated>
+			<title>Changes to Legislation</title>
+			<openSearch:itemsPerPage>500</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<openSearch:Query role="request" ukm:affected-type="ukpga" ukm:affected-year="1945" ukm:affected-number="18" ukm:applied="unapplied"> </openSearch:Query>
+		<leg:page>1</leg:page><leg:morePages>0</leg:morePages><leg:totalPages>1</leg:totalPages><openSearch:totalResults>1</openSearch:totalResults><link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1945/18/data.feed?results-count=500&amp;sort=modified"/><entry>
+							<id>http://www.legislation.gov.uk/changes/affected/ukpga/1945/18/affecting/ukpga/2025/34/effect-01/modified/2026-11-20T10:09:21Z</id>
+							<content type="text/xml">
+								<ukm:Effect AffectingClass="UnitedKingdomPublicGeneralAct" Applied="false" AffectingProvisions="s. 37(2)(a)" AffectingNumber="34" URI="http://www.legislation.gov.uk/id/effect/effect-01" AffectedURI="http://www.legislation.gov.uk/id/ukpga/1945/18" AffectedProvisions="s. 3(4A)" Row="179" AffectingEffectsExtent="S+A+M+E+A+S+A+F+F+E+C+T+E+D" Type="omitted" AffectedYear="1945" RequiresApplied="true" EffectId="effect-01" AffectingURI="http://www.legislation.gov.uk/id/ukpga/2025/34" AffectingYear="2025" AffectedClass="UnitedKingdomPublicGeneralAct" AffectedNumber="18" Modified="2026-11-20T10:09:21Z"><ukm:AffectedTitle>Local Authorities Loans Act 1945</ukm:AffectedTitle><ukm:AffectedTitle>Statutory Orders (Special Procedure) Act 1945</ukm:AffectedTitle><ukm:AffectedProvisions><ukm:Section Ref="section-3-4A" URI="http://www.legislation.gov.uk/id/ukpga/1945/18/section/3/4A">s. 3(4A)</ukm:Section></ukm:AffectedProvisions><ukm:AffectingTitle>Planning and Infrastructure Act 2025</ukm:AffectingTitle><ukm:AffectingProvisions><ukm:Section Ref="section-37-2-a" URI="http://www.legislation.gov.uk/id/ukpga/2025/34/section/37/2/a">s. 37(2)(a)</ukm:Section></ukm:AffectingProvisions><ukm:Savings><ukm:Section Ref="section-37-3" URI="http://www.legislation.gov.uk/id/ukpga/2025/34/section/37/3">s. 37(3)</ukm:Section> <ukm:Section Ref="section-116" URI="http://www.legislation.gov.uk/id/ukpga/2025/34/section/116">116</ukm:Section></ukm:Savings><ukm:CommencementAuthority><ukm:Section Ref="section-118-1-v" URI="http://www.legislation.gov.uk/id/ukpga/2025/34/section/118/1/v">s. 118(1)(v)</ukm:Section></ukm:CommencementAuthority><ukm:InForceDates><ukm:InForce Applied="false" Date="2026-02-18" Qualification="wholly in force"/></ukm:InForceDates></ukm:Effect>
+							</content>
+							<title>Planning and Infrastructure Act 2025 effect on Local Authorities Loans Act 1945</title>
+							<updated>2026-11-20T10:09:21Z</updated>
+							<author><name>editorial.legislation.gov.uk</name></author>
+						</entry>
+		</feed>

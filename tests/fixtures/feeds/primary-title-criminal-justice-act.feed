@@ -1,0 +1,848 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Criminal%20Justice%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			<updated>2026-12-08T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:title="Criminal Justice Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/title/criminal%20justice%20act/data.feed?results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="39"/><leg:facetType type="NorthernIrelandParliamentAct" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="7"/><leg:facetType type="ScottishAct" href="http://www.legislation.gov.uk/search/data.feed?type=asp&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="6"/><leg:facetType type="NorthernIrelandAct" href="http://www.legislation.gov.uk/search/data.feed?type=nia&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="3"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2025" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2025&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2022" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2022&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2016" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2016&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2015" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2015&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="2013" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2013&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="2010" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2010&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2008" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2008&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2006" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2006&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2003" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2003&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="2001" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2001&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2000" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2000&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1999" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1999&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1998" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1998&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="1995" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1995&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1994" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1994&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1993" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1993&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1991" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1991&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1990" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1990&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1988" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1988&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1987" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1987&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="1982" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1982&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1981" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1981&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1980" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1980&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1972" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1972&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1968" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1968&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1967" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1967&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1966" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1966&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1965" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1965&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1963" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1963&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1962" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1962&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1961" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1961&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1959" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1959&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1958" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1958&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1956" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1956&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1953" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1953&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1949" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1949&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1948" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1948&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1945" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1945&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1935" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1935&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1933" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1933&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1926" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1926&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1925" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1925&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1914" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1914&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="2"/><leg:facetYear year="1864" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1864&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1856" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1856&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1855" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1855&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1851" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1851&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1835" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1835&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1802" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1802&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Criminal</leg:term><leg:term>Justice</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>55</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2025/14</id>
+			<title>Criminal Justice Modernisation and Abusive Domestic Behaviour Reviews (Scotland) Act 2025</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2025/14"/>
+			<link href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2025/14/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2025/14/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-04-07T12:08:37Z</updated>
+			<published>2025-11-19T13:34:27.149189Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2025"/><ukm:Number Value="14"/><ukm:ISBN Value="9780105904434"/><ukm:CreationDate Date="2025-11-19"/>
+			
+			
+			
+			<summary>An Act of the Scottish Parliament to modify the law in relation to procedures in the criminal courts; and to make provision for the holding of reviews to enable lessons to be learned following abusive domestic behaviour.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/nia/2022/4</id>
+			<title>Criminal Justice (Committal Reform) Act (Northern Ireland) 2022</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/nia/2022/4"/>
+			<link href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/nia/2022/4/2022-10-17/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/nia/2022/4/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2022-11-24T11:31:04Z</updated>
+			<published>2022-06-06T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandAct"/><ukm:Year Value="2022"/><ukm:Number Value="4"/><ukm:ISBN Value="9780105962533"/><ukm:CreationDate Date="2022-03-07"/>
+			
+			
+			
+			<summary>Amend the law relating to committal for trial.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2016/1</id>
+			<title>Criminal Justice (Scotland) Act 2016</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2016/1"/>
+			<link href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2016/1/2026-03-30/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2016/1/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-04-26T20:32:32Z</updated>
+			<published>2016-01-15T11:30:25.974Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2016"/><ukm:Number Value="1"/><ukm:ISBN Value="9780105902645"/><ukm:CreationDate Date="2016-01-13"/>
+			
+			
+			
+			<summary>An Act of the Scottish Parliament to make provision about criminal justice including as to police powers and rights of suspects and as to criminal evidence, procedure and sentencing; to establish the Police Negotiating Board for Scotland; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2015/2</id>
+			<title>Criminal Justice and Courts Act 2015</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2015/2"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2015/2/2026-09-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2015/2/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-10-14T09:21:48Z</updated>
+			<published>2015-09-23T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2015"/><ukm:Number Value="2"/><ukm:ISBN Value="9780105402152"/><ukm:CreationDate Date="2015-02-12"/>
+			
+			
+			
+			<summary>An Act to make provision about how offenders are dealt with before and after conviction; to create offences involving ill-treatment or wilful neglect by a person providing health care or social care; to create an offence of the corrupt or other improper exercise of police powers and privileges; to make provision about offences committed by disqualified drivers; to create an offence of disclosing private sexual photographs or films with intent to cause distress; to amend the offence of meeting a child following sexual grooming; to amend the offence of possession of extreme pornographic images; to make provision about the proceedings and powers of courts and tribunals; to make provision about judicial review; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/nia/2015/2</id>
+			<title>Human Trafficking and Exploitation (Criminal Justice and Support for Victims) Act (Northern Ireland) 2015</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/nia/2015/2"/>
+			<link href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/nia/2015/2/2026-04-07/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/nia/2015/2/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-05-07T07:20:53Z</updated>
+			<published>2015-01-14T13:54:14.662Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandAct"/><ukm:Year Value="2015"/><ukm:Number Value="2"/><ukm:ISBN Value="9780105951551"/><ukm:CreationDate Date="2015-01-13"/>
+			
+			
+			
+			<summary>An Act to make provision about human trafficking, slavery and other forms of exploitation, including measures to prevent and combat such exploitation and to provide support for victims of such exploitation; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/nia/2013/7</id>
+			<title>Criminal Justice Act (Northern Ireland) 2013</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/nia/2013/7"/>
+			<link href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/nia/2013/7/2015-07-25/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/nia/2013/7/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T10:24:51Z</updated>
+			<published>2013-04-26T11:22:07.139Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandAct"/><ukm:Year Value="2013"/><ukm:Number Value="7"/><ukm:ISBN Value="9780105951391"/><ukm:CreationDate Date="2013-04-25"/>
+			
+			
+			
+			<summary>An Act to amend the law relating to sex offender notification, sexual offences prevention orders and human trafficking; to provide for the destruction, retention, use and other regulation of certain fingerprints and DNA samples and profiles; to provide for the release on licence of persons detained under Article 45(2) of the Criminal Justice (Children) (Northern Ireland) Order 1998; to amend Article 21BA of the Criminal Evidence (Northern Ireland) Order 1999; to abolish the common law offence of scandalising the judiciary; and to permit criminal proceedings on Sunday at certain times.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2013/3</id>
+			<title>Scottish Civil Justice Council and Criminal Legal Assistance Act 2013</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2013/3"/>
+			<link href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2013/3/2016-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2013/3/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T04:11:33Z</updated>
+			<published>2013-03-07T10:08:48.165Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2013"/><ukm:Number Value="3"/><ukm:ISBN Value="9780105901945"/><ukm:CreationDate Date="2013-03-05"/>
+			
+			
+			
+			<summary>An Act of the Scottish Parliament to establish the Scottish Civil Justice Council; to make provision about contributions in respect of criminal legal assistance; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2010/13</id>
+			<title>Criminal Justice and Licensing (Scotland) Act 2010</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2010/13"/>
+			<link href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2010/13/2023-03-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2010/13/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-06-19T15:12:59Z</updated>
+			<published>2010-08-10T08:05:46.763Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2010"/><ukm:Number Value="13"/><ukm:ISBN Value="9780105901594"/><ukm:CreationDate Date="2010-08-06"/>
+			
+			
+			<category term="Council policies and plans"/><category term="Hearings"/><category term="War crimes"/><category term="Business awards and grants"/><category term="Offender support"/>
+			<summary>An Act of the Scottish Parliament to make provision about sentencing, offenders and defaulters; to make provision about criminal law, procedure and evidence; to make provision about criminal justice and the investigation of crime (including police functions); to amend the law relating to the licensing of certain activities by local authorities; to amend the law relating to the sale of alcohol; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2008/4</id>
+			<title>Criminal Justice and Immigration Act 2008</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2008/4"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2008/4/2026-11-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2008/4/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-09T13:20:40Z</updated>
+			<published>2011-08-16T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2008"/><ukm:Number Value="4"/><ukm:ISBN Value="9780105404088"/><ukm:CreationDate Date="2008-05-08"/>
+			
+			
+			<category term="Young offending"/><category term="Offender support"/><category term="Offenders"/><category term="Prisons"/><category term="Parole"/>
+			<summary>An Act to make further provision about criminal justice (including provision about the police) and dealing with offenders and defaulters; to make further provision about the management of offenders; to amend the criminal law; to make further provision for combatting crime and disorder; to make provision about the mutual recognition of financial penalties; to amend the Repatriation of Prisoners Act 1984; to make provision for a new immigration status in certain cases involving criminality; to make provision about the automatic deportation of criminals under the UK Borders Act 2007; to amend section 127 of the Criminal Justice and Public Order Act 1994 and to confer power to suspend the operation of that section; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2006/10</id>
+			<title>Police, Public Order and Criminal Justice (Scotland) Act 2006</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2006/10"/>
+			<link href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2006/10/2025-06-25/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2006/10/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-07-01T09:20:48Z</updated>
+			<published>2006-07-04T00:00:00Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2006"/><ukm:Number Value="10"/><ukm:ISBN Value="0105901008"/><ukm:CreationDate Date="2006-07-04"/>
+			
+			
+			<category term="Police"/>
+			<summary>An Act of the Scottish Parliament to make further provision about the police; to make further provision about public order and safety; to make further provision about criminal justice; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2003/44</id>
+			<title>Criminal Justice Act 2003</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2003/44"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2003/44/2026-11-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2003/44/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-06T19:52:05Z</updated>
+			<published>2012-05-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2003"/><ukm:Number Value="44"/><ukm:ISBN Value="0105444030"/><ukm:CreationDate Date="2003-11-20"/>
+			
+			
+			<category term="Crown courts"/>
+			<summary>An Act to make provision about criminal justice (including the powers and duties of the police) and about dealing with offenders; to amend the law relating to jury service; to amend Chapter 1 of Part 1 of the Crime and Disorder Act 1998 and Part 5 of the Police Act 1997; to make provision about civil proceedings brought by offenders; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2003/7</id>
+			<title>Criminal Justice (Scotland) Act 2003</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2003/7"/>
+			<link href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2003/7/2026-12-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2003/7/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-12-03T19:19:02Z</updated>
+			<published>2009-02-10T00:00:00Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2003"/><ukm:Number Value="7"/><ukm:ISBN Value="0105900494"/><ukm:CreationDate Date="2003-03-26"/>
+			
+			
+			<category term="Hearings"/><category term="Implementation"/><category term="Risk assessment"/>
+			<summary>An Act of the Scottish Parliament to make provision in relation to criminal justice, criminal procedure and evidence in criminal proceedings; to make provision as to the arrest, sentencing, custody and release of offenders and the obtaining of reports in relation to offenders; to make provision for the provision of assistance by local authorities to persons who are arrested and are in police custody or who are subject to a deferred sentence and for the making of grants to local authorities exercising jointly certain functions in relation to offenders and other persons; to make provision for the protection of the public at large from persons with a propensity to commit certain offences and for the establishment of the Risk Management Authority; to make provision for the granting of certain rights to the victims of crime; to make provision as to the jurisdiction of courts and the designation of certain courts as drugs courts; to make provision in relation to the physical punishment of children; to create offences in connection with traffic in prostitution or for purposes connected with pornography; to make provision as to the criminal law as it relates to bribery and the acceptance of bribes; to make provision in relation to criminal legal assistance; to require the aggravation of an offence by religious prejudice to be taken into account in sentencing; to make provision as respects police ranks and the powers and duties of certain civilians employed by police authorities; to make provision for the disqualification of convicted persons from jury service in both criminal and civil proceedings and for the separation of juries after retiral; to make provision for the use of live television links between prisons and courts; to make provision in relation to warrants to search; to amend Part V of the Police Act 1997 in its application to Scotland; to make provision in relation to the prohibition of certain matters in respect of cases referred to the Principal Reporter; to amend the law relating to penalties for wildlife offences; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2001/16</id>
+			<title>Criminal Justice and Police Act 2001</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2001/16"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2001/16/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2001/16/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-10T12:01:03Z</updated>
+			<published>2001-05-11T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2001"/><ukm:Number Value="16"/><ukm:ISBN Value="0105416010"/><ukm:CreationDate Date="2001-05-11"/>
+			
+			
+			<category term="Offenders"/>
+			<summary>An Act to make provision for combatting crime and disorder; to make provision about the disclosure of information relating to criminal matters and about powers of search and seizure; to amend the Police and Criminal Evidence Act 1984, the Police and Criminal Evidence (Northern Ireland) Order 1989 and the Terrorism Act 2000; to make provision about the police, the National Criminal Intelligence Service and the National Crime Squad; to make provision about the powers of the courts in relation to criminal matters; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2000/43</id>
+			<title>Criminal Justice and Court Services Act 2000</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2000/43"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2000/43/2026-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2000/43/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-10-02T11:06:04Z</updated>
+			<published>2000-11-30T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2000"/><ukm:Number Value="43"/><ukm:ISBN Value="010544300X"/><ukm:CreationDate Date="2000-11-30"/>
+			
+			
+			<category term="Probation"/><category term="Employment rights"/><category term="Offender support"/>
+			<summary>An Act to establish a National Probation Service for England and Wales and a Children and Family Court Advisory and Support Service; to make further provision for the protection of children; to make further provision about dealing with persons suspected of, charged with or convicted of offences; to amend the law relating to access to information held under Part III of the Road Traffic Act 1988; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1999/23</id>
+			<title>Youth Justice and Criminal Evidence Act 1999</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1999/23"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1999/23/2026-11-25/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1999/23/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-12-08T14:03:03Z</updated>
+			<published>1999-07-27T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1999"/><ukm:Number Value="23"/><ukm:ISBN Value="0105423998"/><ukm:CreationDate Date="1999-07-27"/>
+			
+			
+			<category term="Young offending"/><category term="Offenders"/><category term="Legal proceedings"/>
+			<summary>An Act to provide for the referral of offenders under 18 to youth offender panels; to make provision in connection with the giving of evidence or information for the purposes of criminal proceedings; to amend section 51 of the Criminal Justice and Public Order Act 1994; to make pre-consolidation amendments relating to youth justice; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1998/40</id>
+			<title>Criminal Justice (Terrorism and Conspiracy) Act 1998</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1998/40"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1998/40/2010-12-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/40/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T12:45:31Z</updated>
+			<published>1998-09-04T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1998"/><ukm:Number Value="40"/><ukm:ISBN Value="0105440981"/><ukm:CreationDate Date="1998-09-04"/>
+			
+			
+			<category term="Job descriptions"/>
+			<summary>An Act to make provision about procedure and forfeiture in relation to offences concerning proscribed organisations, and about conspiracy to commit offences outside the United Kingdom.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1998/27</id>
+			<title>Criminal Justice (International Co-operation) (Amendment) Act 1998</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1998/27"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1998/27/1998-09-09/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/27/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T18:28:20Z</updated>
+			<published>1998-07-09T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1998"/><ukm:Number Value="27"/><ukm:ISBN Value="0105427985"/><ukm:CreationDate Date="1998-07-09"/>
+			
+			
+			<category term="Local Government"/>
+			<summary>An Act to amend section 12 of the Criminal Justice (International Co-operation) Act 1990.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1995/20</id>
+			<title>Criminal Justice (Scotland) Act 1995</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1995/20"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1995/20/1997-08-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1995/20/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-05T04:14:35Z</updated>
+			<published>1995-07-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1995"/><ukm:Number Value="20"/><ukm:ISBN Value="0105420956"/><ukm:CreationDate Date="1995-07-19"/>
+			
+			
+			<category term="Mental disorders and illness"/>
+			<summary>An Act to amend the criminal justice system of Scotland as respects criminal proceedings, the investigation of offences, the sentences and other disposals applicable in respect of certain offences, legal aid in relation to certain appeals, and the treatment of offenders; to amend the law of Scotland in relation to confiscation of the proceeds of, and forfeiture of property used in, crime; to make further provision as respects Scotland in relation to the preparation of jury lists for the purposes of criminal and civil trials; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1994/33</id>
+			<title>Criminal Justice and Public Order Act 1994</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1994/33"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1994/33/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1994/33/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-10T12:45:05Z</updated>
+			<published>1994-11-03T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1994"/><ukm:Number Value="33"/><ukm:ISBN Value="0105433942"/><ukm:CreationDate Date="1994-11-03"/>
+			
+			
+			<category term="Adult and community education centres"/><category term="Jury service"/><category term="Disabled people"/>
+			<summary>An Act to make further provision in relation to criminal justice (including employment in the prison service); to amend or extend the criminal law and powers for preventing crime and enforcing that law; to amend the Video Recordings Act 1984; and for purposes connected with those purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1993/36</id>
+			<title>Criminal Justice Act 1993</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1993/36"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1993/36/2024-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1993/36/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-01-09T15:23:16Z</updated>
+			<published>1993-07-27T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1993"/><ukm:Number Value="36"/><ukm:ISBN Value="0105436933"/><ukm:CreationDate Date="1993-07-27"/>
+			
+			
+			<category term="Drugs use and abuse"/>
+			<summary>An Act to make provision about the jurisdiction of courts in England and Wales in relation to certain offences of dishonesty and blackmail; to amend the law about drug trafficking offences and to implement provisions of the Community Council Directive No. 91/308/EEC; to amend Part VI of the Criminal Justice Act 1988; to make provision with respect to the financing of terrorism, the proceeds of terrorist-related activities and the investigation of terrorist activities; to amend Part I of the Criminal Justice Act 1991; to implement provisions of the Community Council Directive No. 89/592/EEC and to amend and restate the law about insider dealing in securities; to provide for certain offences created by the Banking Coordination (Second Council Directive) Regulations 1992 to be punishable in the same way as offences under sections 39, 40 and 41 of the Banking Act 1987 and to enable regulations implementing Article 15 of the Community Council Directive No. 89/646/EEC and Articles 3, 6 and 7 of the Community Council Directive No. 92/30/EEC to create offences punishable in that way; to make provision with respect to the penalty for causing death by dangerous driving or causing death by careless driving while under the influence of drink or drugs; to make it an offence to assist in or induce certain conduct which for the purposes of, or in connection with, the provisions of Community law is unlawful in another member State; to provide for the introduction of safeguards in connection with the return of persons under backing of warrants arrangements; to amend the Criminal Procedure (Scotland) Act 1975 and Part I of the Prisoners and Criminal Proceedings (Scotland) Act 1993; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1991/53</id>
+			<title>Criminal Justice Act 1991</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1991/53"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1991/53/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1991/53/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-17T07:26:02Z</updated>
+			<published>1991-07-25T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1991"/><ukm:Number Value="53"/><ukm:ISBN Value="0105453919"/><ukm:CreationDate Date="1991-07-25"/>
+			
+			
+			<category term="Offenders"/>
+			<summary>An Act to make further provision with respect to the treatment of offenders and the position of children and young persons and persons having responsibility for them; to make provision with respect to certain services provided or proposed to be provided for purposes connected with the administration of justice or the treatment of offenders; to make financial and other provision with respect to that administration; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1990/5</id>
+			<title>Criminal Justice (International Co-operation) Act 1990</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1990/5"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1990/5/2026-07-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1990/5/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-15T09:51:49Z</updated>
+			<published>1990-04-05T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1990"/><ukm:Number Value="5"/><ukm:ISBN Value="0105405906"/><ukm:CreationDate Date="1990-04-05"/>
+			
+			
+			<category term="Drugs use and abuse"/>
+			<summary>An Act to enable the United Kingdom to co-operate with other countries in criminal proceedings and investigations; to enable the United Kingdom to join with other countries in implementing the Vienna Convention against Illicit Traffic in Narcotic Drugs and Psychotropic Substances; and to provide for the seizure, detention and forfeiture of drug trafficking money imported or exported in cash.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1988/33</id>
+			<title>Criminal Justice Act 1988</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1988/33"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1988/33/2026-07-08/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1988/33/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-31T14:34:01Z</updated>
+			<published>1988-07-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1988"/><ukm:Number Value="33"/><ukm:ISBN Value="0105433888"/><ukm:CreationDate Date="1964-07-29"/>
+			
+			
+			<category term="Courts of law"/><category term="Crown courts"/>
+			<summary>An Act to make fresh provision for extradition; to amend the rules of evidence in criminal proceedings; to provide for the reference by the Attorney General of certain questions relating to sentencing to the Court of Appeal; to amend the law with regard to the jurisdiction and powers of criminal courts, the collection, enforcement and remission of fines imposed by coroners, juries, supervision orders, the detention of children and young persons, probation and the probation service, criminal appeals, anonymity in cases of rape and similar cases, orders under sections 4 and 11 of the Contempt of Court Act 1981 relating to trials on indictment, orders restricting the access of the public to the whole or any part of a trial on indictment or to any proceedings ancillary to such a trial and orders restricting the publication of any report of the whole or any part of a trial on indictment or any such ancillary proceedings, the alteration of names of petty sessions areas, officers of inner London magistrates' courts and the costs and expenses of prosecution witnesses and certain other persons; to make fresh provision for the payment of compensation by the Criminal Injuries Compensation Board; to make provision for the payment of compensation for a miscarriage of justice which has resulted in a wrongful conviction; to create an offence of torture and an offence of having an article with a blade or point in a public place; to create further offences relating to weapons; to create a summary offence of possession of an indecent photograph of a child; to amend the Police and Criminal Evidence Act 1984 in relation to searches, computer data about fingerprints and bail for persons in customs detention; to make provision in relation to the taking of body samples by the police in Northern Ireland; to amend the Bail Act 1976; to give a justice of the peace power to authorise entry and search of premises for offensive weapons; to provide for the enforcement of the Video Recordings Act 1984 by officers of a weights and measures authority and in Northern Ireland by officers of the Department of Economic Development; to extend to the purchase of easements and other rights over land the power to purchase land conferred on the Secretary of State by section 36 of the Prison Act 1952; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1987/41</id>
+			<title>Criminal Justice (Scotland) Act 1987</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1987/41"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1987/41/2013-01-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1987/41/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:56:34Z</updated>
+			<published>1987-05-15T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1987"/><ukm:Number Value="41"/><ukm:ISBN Value="9780105441878"/><ukm:CreationDate Date="1987-05-15"/>
+			
+			
+			<category term="Compensation"/><category term="Courts of law"/>
+			<summary>An Act to make provision for Scotland as regards the recovery of the proceeds of drug trafficking; to make further provision as regards criminal justice in Scotland; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1987/38</id>
+			<title>Criminal Justice Act 1987</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1987/38"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1987/38/2024-10-14/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1987/38/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:56:30Z</updated>
+			<published>1987-05-15T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1987"/><ukm:Number Value="38"/><ukm:ISBN Value="9780105438878"/><ukm:CreationDate Date="1987-05-15"/>
+			
+			
+			<category term="Fraud"/><category term="Crown courts"/><category term="Disclosure"/><category term="Courts of law"/>
+			<summary>An Act to make further provision for the investigation of and trials for fraud; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1982/48</id>
+			<title>Criminal Justice Act 1982</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1982/48"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1982/48/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1982/48/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-06-30T16:42:01Z</updated>
+			<published>1982-10-28T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1982"/><ukm:Number Value="48"/><ukm:ISBN Value="9780105448822"/><ukm:CreationDate Date="1982-10-28"/>
+			
+			
+			<category term="Court orders"/><category term="Care"/><category term="Legislation"/><category term="Crown courts"/><category term="Prisons"/>
+			<summary>An Act to make further provision as to the sentencing and treatment of offenders (including provision as to the enforcement of fines and the standardisation of fines and of certain other sums specified in enactments relating to the powers of criminal courts); to make provision for the prescribing of criteria for the placing and keeping of children in different descriptions of accommodation in community homes; to amend the law of Scotland relating to the mode of trial of certain offences and the recall of witnesses; to amend the law of England and Wales relating to the remand in custody of accused persons and to the grant of bail to persons convicted or sentenced in the Crown Court; to abolish (subject to savings) the right of a person accused in criminal proceedings under the law of England and Wales to make an unsworn statement; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1981/27</id>
+			<title>Criminal Justice (Amendment) Act 1981</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1981/27"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1981/27/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1981/27/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:49:05Z</updated>
+			<published>1981-07-02T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1981"/><ukm:Number Value="27"/><ukm:ISBN Value="9780105427810"/><ukm:CreationDate Date="1981-07-02"/>
+			
+			
+			<category term="Courts of law"/>
+			<summary>An Act to amend the law relating to the restriction of reports of committal proceedings in magistrates' courts in cases where there is more than one accused.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1980/62</id>
+			<title>Criminal Justice (Scotland) Act 1980</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1980/62"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1980/62/2013-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1980/62/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-23T08:45:41Z</updated>
+			<published>1980-11-13T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1980"/><ukm:Number Value="62"/><ukm:ISBN Value="9780105462804"/><ukm:CreationDate Date="1980-11-13"/>
+			
+			
+			<category term="Police"/><category term="Sports ground licences"/><category term="Offenders"/><category term="Legal proceedings"/>
+			<summary>An Act to make further provision as regards criminal justice in Scotland; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1972/71</id>
+			<title>Criminal Justice Act 1972</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1972/71"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1972/71/2020-04-06/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1972/71/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:38:24Z</updated>
+			<published>1972-10-26T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1972"/><ukm:Number Value="71"/><ukm:ISBN Value="9780105471721"/><ukm:CreationDate Date="1972-10-26"/>
+			
+			
+			<category term="Jury service"/><category term="Court orders"/><category term="Courts of law"/><category term="Probation"/><category term="Vehicles"/>
+			<summary>An Act to make further provision with respect to the administration of criminal justice, the criminal courts and the penal system, and to the methods of dealing with offenders (including the provision of new methods); to amend the law about qualification for jury service, the summoning of jurors and the payment of allowances in respect of jury service; to increase the penalties for certain offences and amend section 21 of the Firearms Act 1968 and section 9 of the Public Order Act 1936; and for purposes connected with those matters.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1968/28</id>
+			<title>Criminal Justice (Miscellaneous Provisions) Act (Northern Ireland) 1968</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1968/28"/>
+			<link href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1968/28/2022-10-17/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1968/28/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T11:35:13Z</updated>
+			<published>1968-12-12T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1968"/><ukm:Number Value="28"/><ukm:CreationDate Date="1968-12-12"/>
+			
+			
+			
+			<summary>An Act to amend the law and practice relating to certain proceedings in criminal courts, including the law relating to evidence in such proceedings; to amend the criminal law in certain respects; to alter the penalties which may be imposed for certain offences; to do away with certain offences together with the torts of maintenance and champerty; to repeal certain obsolete or unnecessary enactments; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1967/80</id>
+			<title>Criminal Justice Act 1967</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1967/80"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1967/80/2026-06-29/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1967/80/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-16T14:46:28Z</updated>
+			<published>1967-07-27T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1967"/><ukm:Number Value="80"/><ukm:CreationDate Date="1967-07-27"/>
+			
+			
+			<category term="Legal aid and advice"/><category term="Legal proceedings"/><category term="Courts of law"/><category term="Probation"/><category term="Offenders"/>
+			<summary>An Act to amend the law relating to the proceedings of criminal courts, including the law relating to evidence, and to the qualification of jurors, in such proceedings and to appeals in criminal cases; to reform existing methods and provide new methods of dealing with offenders; to make further provision for the treatment of offenders, the management of prisons and other institutions and the arrest of offenders unlawfully at large; to make further provision with respect to legal aid and advice in criminal proceedings; to amend the law relating to firearms and ammunition; to alter the penalties which may be imposed for certain offences; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1966/20</id>
+			<title>Criminal Justice Act (Northern Ireland) 1966</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1966/20"/>
+			<link href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1966/20/2011-06-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1966/20/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T10:07:21Z</updated>
+			<published>1966-07-07T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1966"/><ukm:Number Value="20"/><ukm:CreationDate Date="1966-07-07"/>
+			
+			
+			
+			<summary>An Act to make certain provision with respect to responsibility for offences and with respect to homicide and suicide; to provide for an appeal to the Court of Criminal Appeal against a verdict of not guilty on the ground of insanity and to empower that Court to order a new trial; and for purposes connected with the matters aforesaid or any of them.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1965/26</id>
+			<title>Criminal Justice Act 1965</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1965/26"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1965/26/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1965/26/pdfs/ukpga_19650026_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1965/26/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:29:45Z</updated>
+			<published>1965-08-05T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1965"/><ukm:Number Value="26"/><ukm:CreationDate Date="1965-08-05"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1963/39</id>
+			<title>Criminal Justice (Scotland) Act 1963</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1963/39"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1963/39/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:27:12Z</updated>
+			<published>1963-07-31T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1963"/><ukm:Number Value="39"/><ukm:CreationDate Date="1963-07-31"/>
+			
+			
+			<category term="Legal aid and advice"/><category term="Prisons"/><category term="Offenders"/><category term="Legislation"/>
+			<summary>An Act to amend the law of Scotland relating to the imprisonment and detention of offenders and other persons; to make further provision as to the treatment of prisoners and other persons committed to custody, including provision for their supervision within the British Islands after discharge, for the management of approved schools and for the treatment of persons detained therein; to amend the law relating to the payment of fines and detention in default of payment thereof within Great Britain; to alter the law relating to the proceedings of criminal courts in Scotland and to legal aid in such proceedings; to alter the law relating to the enforcement of warrants of arrest and the service of process in Great Britain; to provide for the execution in Scotland of warrants issued by courts in the Isle of Man; to provide for the appointment of additional judges of the Court of Session; to make certain consequential amendments to the First Offenders Act 1958 and the Criminal Justice Act 1961; and for purposes connected with the aforesaid matters.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Eliz2/10-11/15</id>
+			<title>Criminal Justice Administration Act 1962</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Eliz2/10-11/15"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Eliz2/10-11/15/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Eliz2/10-11/15/pdfs/ukpga_19620015_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/10-11/15/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:59:15Z</updated>
+			<published>1962-03-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1962"/><ukm:Number Value="15"/><ukm:AlternativeNumber Category="Regnal" Value="10_and_11_Eliz_2"/><ukm:CreationDate Date="1962-03-29"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Eliz2/9-10/39</id>
+			<title>Criminal Justice Act 1961</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Eliz2/9-10/39"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:14:48Z</updated>
+			<published>1961-07-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1961"/><ukm:Number Value="39"/><ukm:AlternativeNumber Category="Regnal" Value="9_and_10_Eliz_2"/><ukm:CreationDate Date="1961-07-19"/>
+			
+			
+			<category term="School welfare, behaviour and attendance"/><category term="Legal aid and advice"/><category term="Courts of law"/><category term="Offenders"/><category term="Legislation"/>
+			<summary>An Act to amend the law with respect to the powers of courts in respect of young offenders; to make further provision as to the treatment of prisoners and other persons committed to custody, including provision for their supervision after discharge, and the management of prisons, approved schools and other institutions; to re-enact with modifications and additions certain statutory provisions relating to the removal, return and supervision of prisoners within the British Islands; and for purposes connected with the matters aforesaid.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Eliz2/7-8/41</id>
+			<title>Criminal Justice Administration (Amendment) Act 1959</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Eliz2/7-8/41"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Eliz2/7-8/41/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Eliz2/7-8/41/pdfs/ukpga_19590041_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/7-8/41/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:12:25Z</updated>
+			<published>1959-07-09T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1959"/><ukm:Number Value="41"/><ukm:AlternativeNumber Category="Regnal" Value="7_and_8_Eliz_2"/><ukm:CreationDate Date="1959-07-09"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1958/9</id>
+			<title>Summary Jurisdiction and Criminal Justice Act (Northern Ireland) 1958</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1958/9"/>
+			<link href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1958/9/2016-10-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1958/9/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T14:04:03Z</updated>
+			<published>1958-07-01T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1958"/><ukm:Number Value="9"/><ukm:CreationDate Date="1958-07-01"/>
+			
+			
+			
+			<summary>An Act to make further provision with respect to courts of summary jurisdiction and in relation to the administration of criminal justice.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Eliz2/4-5/34</id>
+			<title>Criminal Justice Administration Act 1956</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Eliz2/4-5/34"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Eliz2/4-5/34/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Eliz2/4-5/34/pdfs/ukpga_19560034_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/4-5/34/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:09:47Z</updated>
+			<published>2024-03-28T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1956"/><ukm:Number Value="34"/><ukm:AlternativeNumber Category="Regnal" Value="4_and_5_Eliz_2"/><ukm:CreationDate Date="2024-03-28"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1953/14</id>
+			<title>Criminal Justice Act (Northern Ireland) 1953</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1953/14"/>
+			<link href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1953/14/2007-03-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1953/14/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T02:15:06Z</updated>
+			<published>1953-05-05T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1953"/><ukm:Number Value="14"/><ukm:CreationDate Date="1953-05-05"/>
+			
+			
+			
+			<summary>An Act to abolish penal servitude, hard labour and prison divisions and to make further provision for dealing with offenders and for the administration of criminal justice; to amend the law relating to certain criminal offences; to confer powers on courts of quarter sessions with respect to the adjournment of criminal and other appeals pending in such courts; and for purposes connected with the aforesaid matters or any of them.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo6/12-13-14/94</id>
+			<title>Criminal Justice (Scotland) Act 1949 (Repealed 1.4.1996)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo6/12-13-14/94"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/1996-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo6/12-13-14/94/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:50:53Z</updated>
+			<published>1949-12-16T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1949"/><ukm:Number Value="94"/><ukm:AlternativeNumber Category="Regnal" Value="12_13_and_14_Geo_6"/><ukm:CreationDate Date="1949-12-16"/>
+			
+			
+			<category term="Probation"/><category term="Bail hostels"/><category term="Sentencing"/>
+			<summary>An Act to amend the law of Scotland relating to the probation of offenders, and the powers of courts under the Children and Young Persons (Scotland) Act, 1937; to abolish certain punishments and obsolete sanctions, and otherwise to reform existing methods and provide new methods of dealing with offenders; to alter the law relating to the proceedings of criminal courts in Scotland; to amend the False Oaths (Scotland) Act, 1933 to regulate the management of prisons and other institutions in Scotland and the treatment of offenders and other persons committed to custody; to make certain consequential amendments to the Criminal Justice Act, 1948; and for purposes connected with the aforesaid matters.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo6/11-12/58</id>
+			<title>Criminal Justice Act 1948</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo6/11-12/58"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/2013-05-28/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo6/11-12/58/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-16T14:24:50Z</updated>
+			<published>1948-07-30T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1948"/><ukm:Number Value="58"/><ukm:AlternativeNumber Category="Regnal" Value="11_and_12_Geo_6"/><ukm:CreationDate Date="1948-07-30"/>
+			
+			
+			<category term="Probation"/><category term="Bail hostels"/><category term="Sentencing"/><category term="Offenders"/><category term="Probate"/>
+			<summary>An Act to abolish penal servitude, hard labour, prison divisions and sentence of whipping ; to amend the law-relating to the probation of offenders, and otherwise to reform existing methods and provide new methods of dealing with offenders and persons liable to imprisonment; to amend the law relating to the proceedings of criminal courts, including the law relating to evidence before such courts; to abolish privilege of peerage in criminal proceedings; to regulate the management of prisons and other institutions and the treatment of offenders and other persons committed to custody; to re-enact certain enactments relating to the matters aforesaid; and for purposes connected therewith.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1945/15</id>
+			<title>Criminal Justice Act (Northern Ireland) 1945</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1945/15"/>
+			<link href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1945/15/2026-10-15/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1945/15/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-04T10:05:02Z</updated>
+			<published>1945-12-13T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1945"/><ukm:Number Value="15"/><ukm:CreationDate Date="1945-12-13"/>
+			
+			
+			
+			<summary>An Act to amend the law with respect to the administration of criminal justice and for certain purposes connected therewith.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1935/13</id>
+			<title>Summary Jurisdiction and Criminal Justice Act (Northern Ireland) 1935</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1935/13"/>
+			<link href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1935/13/2016-10-31/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1935/13/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T22:58:14Z</updated>
+			<published>1935-07-16T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1935"/><ukm:Number Value="13"/><ukm:CreationDate Date="1935-07-16"/>
+			
+			
+			
+			<summary>An Act to amend the law relating to the powers and duties of justices of the peace in general or quarter sessions and petty sessions and out of sessions; to assign the exercise and performance of certain of those powers and duties to resident magistrates exclusively; to make further provision with respect to petty sessions districts and the appointment of clerks of petty sessions; to amend the law relating to the powers and procedure of courts of summary jurisdiction in criminal and civil matters, and appeals from such courts; and to provide for purposes connected with the matters aforesaid.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1933/31</id>
+			<title>Criminal Justice Act (Northern Ireland) 1933</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1933/31"/>
+			<link href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1933/31/2006-01-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1933/31/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T21:59:04Z</updated>
+			<published>1933-11-09T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1933"/><ukm:Number Value="31"/><ukm:CreationDate Date="1933-11-09"/>
+			
+			
+			
+			<summary>An Act to amend section ten of the Criminal Justice Administration Act, 1914, and sub-section (4) of section nineteen of the Criminal Appeal (Northern Ireland) Act, 1930, and otherwise to amend the criminal law in Northern Ireland.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo5/16-17/13</id>
+			<title>Criminal Justice (Amendment) Act 1926</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo5/16-17/13"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo5/16-17/13/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo5/16-17/13/pdfs/ukpga_19260013_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/16-17/13/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:24:38Z</updated>
+			<published>1926-06-30T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1926"/><ukm:Number Value="13"/><ukm:AlternativeNumber Category="Regnal" Value="16_and_17_Geo_5"/><ukm:CreationDate Date="1926-06-30"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo5/15-16/86</id>
+			<title>Criminal Justice Act 1925</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo5/15-16/86"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/2026-10-15/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/15-16/86/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-06T17:04:03Z</updated>
+			<published>1925-12-22T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1925"/><ukm:Number Value="86"/><ukm:AlternativeNumber Category="Regnal" Value="15_and_16_Geo_5"/><ukm:CreationDate Date="1925-12-22"/>
+			
+			
+			<category term="Probation"/><category term="Justice system"/><category term="Legislation"/><category term="Witnesses"/>
+			<summary>An Act to amend the law with respect to the administration of criminal justice in England, and otherwise to amend the criminal law.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo5/4-5/58</id>
+			<title>Criminal Justice Administration Act 1914</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo5/4-5/58"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/1996-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/4-5/58/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:37:44Z</updated>
+			<published>1914-08-10T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1914"/><ukm:Number Value="58"/><ukm:ISBN Value="9780105136835"/><ukm:AlternativeNumber Category="Regnal" Value="4_and_5_Geo_5"/><ukm:CreationDate Date="1914-08-10"/>
+			
+			
+			<category term="Legislation"/><category term="Offenders"/><category term="Courts of law"/>
+			<summary>An Act to diminish the number of cases committed to prison, to amend the Law with respect to the treatment and punishment of young offenders, and otherwise to improve the Administration of Criminal Justice.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo5/5-6/9</id>
+			<title>Criminal Justice Administration (Postponement) Act 1914</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo5/5-6/9"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo5/5-6/9/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo5/5-6/9/pdfs/ukpga_19140009_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo5/5-6/9/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:40:12Z</updated>
+			<published>1914-11-27T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1914"/><ukm:Number Value="9"/><ukm:AlternativeNumber Category="Regnal" Value="5_and_6_Geo_5"/><ukm:CreationDate Date="1914-11-27"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Vict/27-28/80</id>
+			<title>An Act to extend the Provisions of "The Criminal Justice Act, 1855," to the Liberties of the Cinque Ports and to the District of Romney Marsh in the County of Kent.</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Vict/27-28/80"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Vict/27-28/80/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Vict/27-28/80/pdfs/ukpga_18640080_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Vict/27-28/80/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T18:06:09Z</updated>
+			<published>1864-07-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1864"/><ukm:Number Value="80"/><ukm:AlternativeNumber Category="Regnal" Value="27_and_28_Vict"/><ukm:CreationDate Date="1864-07-29"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Vict/19-20/118</id>
+			<title>An Act to amend the Act of the last Session of Parliament for diminishing Expense and Delay in the Administration of Criminal Justice in certain Cases</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Vict/19-20/118"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Vict/19-20/118/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Vict/19-20/118/pdfs/ukpga_18560118_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Vict/19-20/118/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T17:43:05Z</updated>
+			<published>1856-07-29T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1856"/><ukm:Number Value="118"/><ukm:AlternativeNumber Category="Regnal" Value="19_and_20_Vict"/><ukm:CreationDate Date="1856-07-29"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Vict/18-19/126</id>
+			<title>The Criminal Justice Act 1855</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Vict/18-19/126"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Vict/18-19/126/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Vict/18-19/126/pdfs/ukpga_18550126_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Vict/18-19/126/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T17:40:50Z</updated>
+			<published>1855-08-14T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1855"/><ukm:Number Value="126"/><ukm:AlternativeNumber Category="Regnal" Value="18_and_19_Vict"/><ukm:CreationDate Date="1855-08-14"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Vict/14-15/55</id>
+			<title>Criminal Justice Administration Act 1851</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Vict/14-15/55"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/1991-02-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Vict/14-15/55/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T17:32:51Z</updated>
+			<published>1851-08-01T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1851"/><ukm:Number Value="55"/><ukm:AlternativeNumber Category="Regnal" Value="14_and_15_Vict"/><ukm:CreationDate Date="1851-08-01"/>
+			
+			
+			<category term="Witnesses"/>
+			<summary>An Act to amend the Law relating to the Expenses of Prosecutions, and to make further Provision for the Apprehension and Trial of Offenders, in certain Cases.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Will4/5-6/1</id>
+			<title>An Act to explain an Act of the First Year of His present Majesty, for the more effectual Administration of Justice in England and Wales, so far as relates to the Execution of Criminals in the County of Chester.</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Will4/5-6/1"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Will4/5-6/1/enacted"/>
+			<link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Will4/5-6/1/pdfs/ukpga_18350001_en.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Will4/5-6/1/contents/enacted" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-10T20:16:28Z</updated>
+			<published>1835-03-20T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1835"/><ukm:Number Value="1"/><ukm:AlternativeNumber Category="Regnal" Value="5_and_6_Will_4"/><ukm:CreationDate Date="1835-03-20"/>
+			
+			
+			
+			<summary/>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Geo3/42/85</id>
+			<title>Criminal Jurisdiction Act 1802</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Geo3/42/85"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/1995-11-08/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Geo3/42/85/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-07-10T18:18:49Z</updated>
+			<published>1802-06-22T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1802"/><ukm:Number Value="85"/><ukm:AlternativeNumber Category="Regnal" Value="42_Geo_3"/><ukm:CreationDate Date="1802-06-22"/>
+			
+			
+			
+			<summary>An Act for the trying and punishing in Great Britain Persons holding publick Employments, for Offences committed abroad; and for extending the Provisions of an Act passed in the Twenty-first Year of the Reign of King James made for the Ease of Justices and others in pleading in Suits brought against them, to all Persons, either in or out of this Kingdom, authorized to commit to safe Custody.</summary>
+		</entry>
+		</feed>

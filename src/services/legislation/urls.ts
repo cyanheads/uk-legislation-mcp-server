@@ -23,6 +23,8 @@ export interface SearchUrlInput {
   extent?: readonly string[];
   extentMatch: 'applicable' | 'exact';
   limit: number;
+  /** The item number every result carries (`ukm:Number`), in any year and type searched. */
+  number?: string;
   page: number;
   text?: string;
   title?: string;
@@ -33,7 +35,7 @@ export interface SearchUrlInput {
   yearTo?: number;
 }
 
-/** `/{types}[/{year}|/{from}-{to}][/{extent}|/{date}]/data.feed?title=&text=&results-count=&page=` */
+/** `/{types}[/{year}|/{from}-{to}][/{extent}|/{date}]/data.feed?title=&text=&number=&results-count=&page=` */
 export function searchUrl(input: SearchUrlInput): string {
   const segments: string[] = [input.types.join('+')];
   if (input.year !== undefined) segments.push(String(input.year));
@@ -48,6 +50,7 @@ export function searchUrl(input: SearchUrlInput): string {
   return `/${segments.join('/')}/data.feed${query({
     title: input.title,
     text: input.text,
+    number: input.number,
     'results-count': input.limit,
     page: input.page > 1 ? input.page : undefined,
   })}`;

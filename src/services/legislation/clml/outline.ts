@@ -8,7 +8,7 @@
  */
 
 import { provisionFromUri, provisionLabel } from '../provision-path.js';
-import { attr, child, elements, textOf, type XmlElement } from '../xml.js';
+import { attr, child, elements, textOf, WHITESPACE_RUN, type XmlElement } from '../xml.js';
 import { provisionHeading } from './provision-heading.js';
 import { renderNodes } from './render.js';
 
@@ -153,6 +153,77 @@ function childProvisions(target: XmlElement): ChildProvision[] {
   return out;
 }
 
+/** The child provisions of `target` a fragment outline lists: those whose URI names a provision of `item`. */
+function listedChildren(target: XmlElement, item: string) {
+  return childProvisions(target).flatMap((c) => {
+    const provision = provisionFromUri(attr(c.node, 'DocumentURI'), item);
+    return provision ? [{ ...c, provision }] : [];
+  });
+}
+
+/**
+ * How much of a fragment's text its outline's child provisions hold: `all` of
+ * it, or all of it `but its heading` (the Number, Title, Subtitle, TitleBlock
+ * and Reference of the element rendered and of the provision read, and the
+ * provision's Pnumber). Undefined when any other text
+ * renders outside them, or could: a text run, an element that renders on its
+ * own (an image, a table, a commentary or footnote reference, an amendment's
+ * brackets), or one whose status the render marks.
+ */
+export type OutlineCoverage = 'all' | 'all but its heading';
+
+const HEADING_PARTS = new Set(['Number', 'Title', 'Subtitle', 'TitleBlock', 'Reference']);
+/** Elements that put text in a render with no text of their own. */
+const SELF_RENDERING = new Set([
+  'Addition',
+  'Substitution',
+  'Repeal',
+  'CommentaryRef',
+  'FootnoteRef',
+  'InlineAmendment',
+  'Character',
+  'Image',
+  'Figure',
+  'Formula',
+  'Tabular',
+]);
+
+/**
+ * The {@link OutlineCoverage} of `renderAs`, the element a read of `target`
+ * renders (`target` itself, or its P1group), by `target`'s listed child
+ * provisions.
+ */
+export function outlineCoverage(
+  target: XmlElement,
+  renderAs: XmlElement,
+  item: string,
+): OutlineCoverage | undefined {
+  const listed = new Set(listedChildren(target, item).map((c) => c.renderAs));
+  const heading = new Set([
+    ...elements(renderAs).filter((c) => HEADING_PARTS.has(c.name)),
+    ...elements(target).filter((c) => HEADING_PARTS.has(c.name) || c.name === 'Pnumber'),
+  ]);
+  const blank = (text: string) => text.replace(WHITESPACE_RUN, '') === '';
+  let headed = false;
+  const outside = (node: XmlElement): boolean =>
+    node.children.some((c) => {
+      if (typeof c === 'string') return !blank(c);
+      if (listed.has(c)) return false;
+      if (heading.has(c)) {
+        headed ||= c.children.some((h) => typeof h !== 'string' || !blank(h));
+        return false;
+      }
+      return (
+        SELF_RENDERING.has(c.name) ||
+        attr(c, 'Status') !== undefined ||
+        attr(c, 'Match') !== undefined ||
+        outside(c)
+      );
+    });
+  if (outside(renderAs)) return;
+  return headed ? 'all but its heading' : 'all';
+}
+
 /**
  * Outline of an oversized fragment's child provisions. Children whose URI
  * names no provision of `item` are dropped before the window is cut, and only
@@ -164,10 +235,7 @@ export function fragmentOutline(
   item: string,
   window: OutlineWindow,
 ): OutlinePage {
-  const listed = childProvisions(target).flatMap((c) => {
-    const provision = provisionFromUri(attr(c.node, 'DocumentURI'), item);
-    return provision ? [{ ...c, provision }] : [];
-  });
+  const listed = listedChildren(target, item);
   const entries = listed
     .slice(window.offset, window.offset + window.max)
     .map(({ container, node, renderAs, provision }) => {

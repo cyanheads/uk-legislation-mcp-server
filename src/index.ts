@@ -34,6 +34,8 @@ await createApp({
   skills: 'skills',
   instructions: INSTRUCTIONS,
   sessionMode: 'stateless',
+  // Sends nothing unless the user sets MCP_USAGE_REPORTING=true; DO_NOT_TRACK keeps it off.
+  usageReporting: { endpoint: 'https://telemetry.cyanheads.com/v1/reports' },
 
   async setup(core) {
     const config = getServerConfig();
@@ -83,6 +85,12 @@ await createApp({
       maxQueueDepth: 50,
       cooldown: { baseMs: 60_000, maxMs: 300_000 },
     });
+    /**
+     * The robots.txt read is a request too, made before the gap is known; a
+     * start recorded now holds the first paced request a full gap after it.
+     * createPacer takes no initial start.
+     */
+    await pacer.run(() => Promise.resolve());
     cache = new ResponseCache({ maxBytes: config.cacheMaxMb * 1024 * 1024 });
     initLegislationService(
       new LegislationService({ client: new LegislationClient({ pacer, cache, userAgent }) }),

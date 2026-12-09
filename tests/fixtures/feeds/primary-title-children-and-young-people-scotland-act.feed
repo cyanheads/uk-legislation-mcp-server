@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100"/>
+			<updated>2026-10-02T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:title="Children and Young People (Scotland) Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/title/children%20and%20young%20people%20%28scotland%29%20act/data.feed?results-count=100"><leg:facetType type="ScottishAct" href="http://www.legislation.gov.uk/search/data.feed?type=asp&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100" value="2"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2014" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2014&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2003" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2003&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Children</leg:term><leg:term ignored="true">and</leg:term><leg:term>Young</leg:term><leg:term>People</leg:term><leg:term>Scotland</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>2</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Children%20and%20Young%20People%20%28Scotland%29%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2014/8</id>
+			<title>Children and Young People (Scotland) Act 2014</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2014/8"/>
+			<link href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2014/8/2026-09-30/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2014/8/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-10-02T09:29:12Z</updated>
+			<published>2014-03-31T10:26:33.581Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2014"/><ukm:Number Value="8"/><ukm:ISBN Value="9780105902157"/><ukm:CreationDate Date="2014-03-27"/>
+			
+			
+			
+			<summary>An Act of the Scottish Parliament to make provision about the rights of children and young people; to make provision about investigations by the Commissioner for Children and Young People in Scotland; to make provision for and about the provision of services and support for or in relation to children and young people; to make provision for an adoption register; to make provision about children’s hearings, detention in secure accommodation and consultation on certain proposals in relation to schools; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2003/17</id>
+			<title>Commissioner for Children and Young People (Scotland) Act 2003</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2003/17"/>
+			<link href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2003/17/2024-07-16/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2003/17/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-08-30T15:04:40Z</updated>
+			<published>2003-05-01T00:00:00Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2003"/><ukm:Number Value="17"/><ukm:ISBN Value="0105900591"/><ukm:CreationDate Date="2003-05-01"/>
+			
+			
+			<category term="Young people"/><category term="Legislation"/><category term="United Nations"/><category term="Unemployed people"/>
+			<summary>An Act of the Scottish Parliament to provide for the establishment and functions of a Commissioner for Children and Young People in Scotland; and for connected purposes.</summary>
+		</entry>
+		</feed>

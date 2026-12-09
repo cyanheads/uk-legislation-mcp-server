@@ -22,19 +22,30 @@ import {
   normalizeTitle,
   type ParsedCitation,
   type TitleCandidate,
+  type TitleSuffix,
+  titleYear,
 } from './citations.js';
 import {
-  effectCites,
+  type CitedPaths,
   effectEncloses,
   effectMadeBy,
   effectTouches,
+  inUkSiSeries,
   sortOutstandingFirst,
 } from './clml/effects.js';
 import { type DocumentMetadata, readMetadata } from './clml/metadata.js';
-import { fragmentOutline, type OutlineEntry, tocOutline } from './clml/outline.js';
-import { provisionHeading } from './clml/provision-heading.js';
+import { type OutlineCoverage, type OutlineEntry, tocOutline } from './clml/outline.js';
 import { type Annotation, chunkRendered, type RenderResult, renderNodes } from './clml/render.js';
 import { type CursorPosition, MAX_PAGE } from './cursor.js';
+import {
+  bodyRoot,
+  FragmentState,
+  type ProvisionState,
+  provisionOutline,
+  provisionState,
+  TEXT_BUDGET_CHARS,
+  TEXT_CEILING_CHARS,
+} from './fragment-state.js';
 import {
   type CallBudget,
   isCannotStart,
@@ -66,22 +77,8 @@ import {
   searchUrl,
   updateUrl,
 } from './urls.js';
-import {
-  attr,
-  child,
-  elements,
-  findDescendants,
-  findPath,
-  legislationPath,
-  parseXml,
-  toHttps,
-  type XmlElement,
-} from './xml.js';
+import { attr, child, legislationPath, parseXml, toHttps, type XmlElement } from './xml.js';
 
-/** A fragment whose rendered size (`RenderResult.chars`) exceeds this returns an outline instead. */
-export const TEXT_BUDGET_CHARS = 20_000;
-/** A fragment over budget with no smaller child provisions is returned whole up to this rendered size, and in chunks of at most this size past it or when read with `text_offset`. */
-export const TEXT_CEILING_CHARS = 2 * TEXT_BUDGET_CHARS;
 /** Item-level reads fetch the whole item only when its contents list at most this many leaf provisions. */
 export const WHOLE_ITEM_MAX_LEAVES = 25;
 const OUTLINE_MAX = 100;
@@ -212,6 +209,19 @@ interface ItemCheck {
   /** Set when the check could not run: the provisions it left unchecked, for the caveat. */
   unchecked?: string;
 }
+
+/** An upstream answer holding a body. */
+type Served = Extract<UpstreamResult, { kind: 'ok' }>;
+
+/**
+ * A fetched provision fragment: the answer it was served as, its root `IdURI`
+ * and metadata, and either the state kept on its cache entry or the tree this
+ * call parsed it into.
+ */
+type Fragment = { idUri: string | undefined; md: DocumentMetadata; served: Served } & (
+  | { kept: FragmentState; root?: undefined }
+  | { kept?: undefined; root: XmlElement }
+);
 
 /** A document read that ends in a refusal. */
 type DocumentRefusal =
@@ -353,8 +363,8 @@ function idUriFor(path: string): string {
 /**
  * The query rebound to the item a served document or a redirect target names,
  * when that differs from the item asked for: legislation.gov.uk serves a
- * pre-1963 Act's calendar-year path at its regnal path and a Welsh SI asked for
- * as `uksi` at `wsi`. Provision matching, outlines, effects and links then use
+ * pre-1963 Act's calendar-year path at its regnal path and a Welsh SI of 2025 or
+ * earlier asked for as `uksi` at `wsi`. Provision matching, outlines, effects and links then use
  * the served path, and `requestedItem` keeps the caller's (Design Decision 82).
  */
 function servedAt(query: DocumentQuery, uri: string | undefined): DocumentQuery {
@@ -398,15 +408,15 @@ function extentCodes(extent: string): string {
 /**
  * The notice for a provision held as separate per-extent texts, which a read
  * without an extent answers with the first alone: the fragment links each text
- * with `dct:hasPart`, and `target`'s `DocumentURI` names the one rendered. It
- * names that text and the item URI reading each other one (Design Decision
- * 93). Built from parsed paths and fixed codes, never upstream text, so it
- * needs no escaping (Design Decision 74).
+ * with `dct:hasPart`, and `documentUri` (the rendered element's `DocumentURI`)
+ * names the one rendered. It names that text and the item URI reading each
+ * other one (Design Decision 93). Built from parsed paths and fixed codes,
+ * never upstream text, so it needs no escaping (Design Decision 74).
  */
 function perExtentNotice(
   query: DocumentQuery,
   md: DocumentMetadata,
-  target: XmlElement | undefined,
+  documentUri: string | undefined,
 ): string | undefined {
   const { item, provision } = query;
   const extents = md.parts.flatMap((href) => {
@@ -419,7 +429,7 @@ function perExtentNotice(
   const version = versionSegment(query.version, item.type);
   const shown = extents.map(extentCodes);
   const all = `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}`;
-  const returned = parseItemInput(attr(target, 'DocumentURI') ?? '')?.extent;
+  const returned = parseItemInput(documentUri ?? '')?.extent;
   const reads = extents
     .filter((extent) => extent !== returned)
     .map(
@@ -514,14 +524,6 @@ function newerThan(page: PublicationLogPage, endDate: string): boolean {
   return dates.length > 0 && dates.every((date) => date > endDate);
 }
 
-/** The document body container (`Primary`, `Secondary`, `EURetained`, …). */
-function bodyRoot(root: XmlElement): XmlElement | undefined {
-  return elements(root).find(
-    (el) =>
-      !['ukm:Metadata', 'Contents', 'Commentaries', 'Resources', 'Footnotes'].includes(el.name),
-  );
-}
-
 /**
  * Builds the fixed caveat sentence for a document's editorial status.
  * `listedOutstanding` is how many of the `outstanding` effects `unapplied_effects`
@@ -576,9 +578,10 @@ function caveatFor(
  * must not carry its provision. uklaw_get_amendments refuses a regnal path and
  * the changes feeds index a pre-1963 Act by calendar year (Design Decision
  * 64), so a regnal `path` is asked for at the calendar-year path `year` (its
- * `ukm:Year`) gives, keeping the effects on the regnal path. The item-scope
- * regnal form closes that clause with a comma, so the caller's " for …"
- * follows either form. `code` renders each path (format() sets code spans).
+ * `ukm:Year`) gives, with a parenthesis on which of that path's effects are
+ * the Act's: upstream records some at the calendar-year path, which another
+ * Act can share. The caller's ", to …" or " for …" follows either form. `code`
+ * renders each path (format() sets code spans).
  */
 export function unappliedArgs(
   path: string,
@@ -589,11 +592,44 @@ export function unappliedArgs(
   const without = scope === 'provision' ? ', without provision' : '';
   const item = parseItemInput(path)?.item;
   if (!item?.regnal) return `item ${code(path)} and status "unapplied"${without}`;
-  const calendar =
+  const calendar = code(`${item.type}/${year ?? 'YYYY'}/${item.number}`);
+  const asked =
     year !== undefined
-      ? `item ${code(`${item.type}/${year}/${item.number}`)}`
-      : `item ${code(`${item.type}/YYYY/${item.number}`)}, where YYYY is the Act's calendar year,`;
-  return `${calendar} and status "unapplied"${without}, keeping the effects whose affected.item is ${code(path)}${scope === 'item' ? ',' : ''}`;
+      ? `item ${calendar}`
+      : `item ${calendar}, where YYYY is the Act's calendar year,`;
+  return `${asked} and status "unapplied"${without} (an effect is on this Act when its affected.item is ${code(path)} or its provision URIs sit under it; one naming only ${calendar} may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
+}
+
+/** The `effect_id`s of `effects`; an effect recorded without one matches nothing. */
+function effectIds(effects: EffectRecord[]): Set<string> {
+  return new Set(effects.flatMap((e) => (e.effect_id ? [e.effect_id] : [])));
+}
+
+/**
+ * True when a record of the unapplied changes feed at `feedItem` is the
+ * served `item`'s: its `affected.item` is `item`. A pre-1963 Act read at its
+ * regnal path is checked against its calendar-year path, which the Acts of two
+ * sessions can share, and upstream records some of its effects there (Design
+ * Decision 64): such a record is the Act's when the fragment carries its
+ * `effect_id`, or when every provision URI it names sits under `item`. That
+ * prefix compares exactly, since a URI under the calendar path cites either
+ * Act. A record naming another item is left out, and so is one at the
+ * calendar path that neither test attributes.
+ */
+function servedItemEffect(
+  effect: EffectRecord,
+  item: string,
+  feedItem: string,
+  carried: ReadonlySet<string>,
+): boolean {
+  const affected = effect.affected.item;
+  if (affected === item) return true;
+  if (affected !== feedItem) return false;
+  if (carried.has(effect.effect_id)) return true;
+  const refs = effect.affected.provisions.flatMap((p) =>
+    [p.uri, p.up_to].flatMap((uri) => legislationPath(uri) ?? []),
+  );
+  return refs.length > 0 && refs.every((p) => p.startsWith(`${item}/`));
 }
 
 /**
@@ -635,6 +671,30 @@ function chunkPosition(starts: number[], index: number, length: number): string 
       ? `Chunk ${index + 1} of ${starts.length}, the last, covers the text from text_offset ${start} to its end at ${length}.`
       : `Chunk ${index + 1} of ${starts.length} covers the text from text_offset ${start} up to ${next} (the text runs to ${length}); call again with text_offset ${next} for the next chunk.`;
   return `${span} The chunks start at text_offset ${starts.join(', ')}. A chunk that starts inside a table repeats the table's header rows, and each chunk carries the annotations and footnote definitions its text references, outside the offsets. The offsets hold while version.applied and editorial.modified are unchanged; if either differs from this read's, start again at text_offset 0.`;
+}
+
+/**
+ * The outline_notice sentence naming the read of an outlined provision's whole
+ * text: the number of chunks text_offset 0 starts (the outline read holds the
+ * render they are cut from), and whether the `listed` child provisions hold
+ * all of its text, all of it but its own heading, or not. Text outside every
+ * listed provision (a preamble, a table no child provision holds) is read only
+ * this way.
+ */
+function wholeTextSentence(
+  listed: number,
+  count: number,
+  coverage: OutlineCoverage | undefined,
+): string {
+  const read = `call again with text_offset 0: it is returned in ${count} chunk${count === 1 ? '' : 's'} of at most ${TEXT_CEILING_CHARS} characters.`;
+  const held =
+    listed === 1
+      ? 'The 1 provision in the outline holds'
+      : `The ${listed} provisions in the outline hold`;
+  if (coverage === 'all') return `${held} all of its text. To read it whole instead, ${read}`;
+  if (coverage === 'all but its heading')
+    return `${held} all of its text but its own heading. To read it whole instead, heading included, ${read}`;
+  return `To read its whole text instead, text outside the listed provisions included, ${read}`;
 }
 
 /**
@@ -704,11 +764,11 @@ export class LegislationService {
     }
   }
 
-  private body(result: UpstreamResult, what: string): string {
+  private served(result: UpstreamResult, what: string): Served {
     if (result.kind !== 'ok') {
       throw serviceUnavailable(`legislation.gov.uk returned no ${what} (${result.kind}).`);
     }
-    return result.body;
+    return result;
   }
 
   // ─── search ──────────────────────────────────────────────────────────
@@ -728,7 +788,7 @@ export class LegislationService {
     if (result.kind === 'past_end') {
       return { results: [], hasMore: false, attribution: buildAttribution() };
     }
-    const feed = parseSearchFeed(this.body(result, 'search feed'));
+    const feed = parseSearchFeed(this.served(result, 'search feed').body);
     ctx.log.debug('Search feed parsed', { results: feed.results.length, hasMore: feed.hasMore });
     return {
       results: feed.results,
@@ -840,10 +900,19 @@ export class LegislationService {
         return { kind: 'ambiguous', candidates: extractTitleCandidates(result.body) };
       if (result.kind === 'not_found')
         return this.afterNotFound(asked, result.url, 'provision', budget, ctx);
-      const root = parseXml(this.body(result, 'document'), 'a document');
+      const served = this.served(result, 'document');
+      /** State an earlier read kept on the fragment's cache entry; otherwise the body is parsed here. */
+      const kept = this.client.derived(served);
+      let fragment: Fragment;
+      if (kept instanceof FragmentState) {
+        fragment = { served, kept, idUri: kept.idUri, md: kept.md };
+      } else {
+        const root = parseXml(served.body, 'a document');
+        fragment = { served, root, idUri: attr(root, 'IdURI'), md: readMetadata(root) };
+      }
       return this.provisionDocument(
-        servedProvisionAt(servedAt(asked, attr(root, 'IdURI')), hop),
-        root,
+        servedProvisionAt(servedAt(asked, fragment.idUri), hop),
+        fragment,
         budget,
         ctx,
       );
@@ -867,7 +936,10 @@ export class LegislationService {
         return { kind: 'not_found', which: 'document', checkRan: true };
       return this.afterNotFound(asked, contents.url, 'version', budget, ctx);
     }
-    const tocRoot = parseXml(this.body(contents, 'table of contents'), 'a table of contents');
+    const tocRoot = parseXml(
+      this.served(contents, 'table of contents').body,
+      'a table of contents',
+    );
     const md = readMetadata(tocRoot);
     const query = asOriginal(servedAt(asked, attr(tocRoot, 'IdURI')), md);
     const item = query.item.path;
@@ -1113,41 +1185,45 @@ export class LegislationService {
   }
 
   /**
-   * Checks the item's unapplied changes feed for the effects a fragment does
-   * not carry (Design Decision 85): those on the elements enclosing the
-   * provision (one-way) and those on the provisions inside it (two-way), each
-   * beyond the effects touching the provision itself, which the fragment
-   * holds. Runs on its own one-request budget, bounded by the read's
-   * remaining deadline, and never fails the read: when the feed cannot be read
-   * the check reports what it left unchecked. A draft (the feeds index none)
-   * and a fragment with nothing to check skip it silently. A regnal path is
-   * checked against the feed of the calendar-year path its `ukm:Year` gives,
-   * since the feeds index Acts by calendar year (Design Decision 64), and
-   * skips the check before any request when that year is not recorded.
+   * Checks the item's unapplied changes feed for the effects a read does not
+   * list from its fragment (Design Decision 85): those on the provision itself
+   * and on the elements enclosing it (one-way), and those on the provisions
+   * inside it (two-way). A feed record counts when it is the served item's
+   * ({@link servedItemEffect}) and the read does not already list its
+   * `effect_id` from the fragment (`own`). The check runs on every read, since
+   * the feed is its own cache entry; the paths inside the provision come
+   * indexed from the fragment's state. Runs on its own one-request budget,
+   * bounded by the read's remaining deadline, and never fails the read: when
+   * the feed cannot be read the check reports what it left unchecked. A draft
+   * (the feeds index none) and a fragment with nothing to check skip it
+   * silently. A regnal path is checked against the feed of the calendar-year
+   * path its `ukm:Year` gives, since the feeds index Acts by calendar year
+   * (Design Decision 64), and skips the check before any request when that
+   * year is not recorded.
    */
   private async checkItemEffects(
     query: DocumentQuery,
     md: DocumentMetadata,
     own: EffectRecord[],
     enclosing: string[],
-    inside: string[],
+    inside: CitedPaths,
     budget: CallBudget,
     ctx: Context,
   ): Promise<ItemCheck> {
     const item = query.item;
     const none: ItemCheck = { added: [], inside: [] };
-    if (enclosing.length === 0 && inside.length === 0) return none;
+    if (enclosing.length === 0 && inside.size === 0) return none;
     if (typeByCode(item.type)?.category === 'draft') return none;
     /** Upstream element paths, escaped: the framework renders a notice as authored Markdown. */
     const shown = enclosing.map((p) => escapeMarkdownInline(p.slice(item.path.length + 1)));
     const scope =
       enclosing.length === 0
         ? 'the provisions inside this one'
-        : `the provisions enclosing this one (${shown.join(', ')})${inside.length > 0 ? ' and those inside it' : ''}`;
+        : `the provisions enclosing this one (${shown.join(', ')})${inside.size > 0 ? ' and those inside it' : ''}`;
     const unchecked =
       enclosing.length === 0
         ? 'the provisions inside it'
-        : `the provisions enclosing it${inside.length > 0 ? ' or inside it' : ''}`;
+        : `the provisions enclosing it${inside.size > 0 ? ' or inside it' : ''}`;
     const route = `Call uklaw_get_amendments with ${unappliedArgs(item.path, md.year, 'provision')}`;
     /** The feeds index a regnal path's Act by the calendar year its fragment records (Design Decision 64). */
     const feedItem = !item.regnal
@@ -1192,32 +1268,21 @@ export class LegislationService {
     }
 
     const fullPath = `${item.path}/${query.provision}`;
-    /**
-     * The fragment is the source of every effect upstream attaches to it, those nesting under
-     * the read path and whole-item ones (Design Decision 49), so the feed's copy of one is never
-     * added, whatever field its copy differs in (a `Modified` stamp, cache skew); `effect_id`
-     * alone is not unique upstream. A copy JSON-identical to another the fragment carries is
-     * skipped too.
-     */
-    const carried = new Set(own.map((e) => JSON.stringify(e)));
-    const fragmentCarries = (effect: EffectRecord) => {
-      const refs = effect.affected.provisions.flatMap((p) =>
-        [p.uri, p.up_to].flatMap((uri) => legislationPath(uri) ?? []),
-      );
-      return (
-        refs.length === 0 ||
-        refs.some((p) => p === fullPath || p.startsWith(`${fullPath}/`)) ||
-        carried.has(JSON.stringify(effect))
-      );
-    };
+    /** What the fragment carries and what the read lists from it, matched by effect_id: they hold no feed state. */
+    const carried = effectIds(md.unappliedEffects);
+    const listed = effectIds(own);
     const check: ItemCheck = { added: [], inside: [] };
     for (const effect of feed.effects) {
-      /** A calendar path two sessions' Acts share indexes both (Design Decision 64): keep the served item's. */
-      if (effect.affected.item !== item.path || fragmentCarries(effect)) continue;
-      // A range covering the provision may be missing from the fragment too.
-      if ([fullPath, ...enclosing].some((p) => effectEncloses(effect, 'affected', p)))
+      /** The read lists the fragment's copy, whatever field the feed's differs in (a `Modified` stamp, cache skew). */
+      if (!servedItemEffect(effect, item.path, feedItem, carried) || listed.has(effect.effect_id))
+        continue;
+      // One on the provision itself can be missing from the fragment: a repealed Act's carry none.
+      if (
+        effectTouches(effect, 'affected', fullPath) ||
+        enclosing.some((p) => effectEncloses(effect, 'affected', p))
+      )
         check.added.push(effect);
-      else if (inside.some((p) => effectCites(effect, 'affected', p))) check.inside.push(effect);
+      else if (inside.cites(effect, 'affected')) check.inside.push(effect);
     }
     if (feed.hasMore) {
       check.notice = `The item's unapplied changes feed holds ${feed.total} effects; the first ${feed.effects.length} were checked against ${scope}. ${route}, for the rest.`;
@@ -1225,44 +1290,50 @@ export class LegislationService {
     return check;
   }
 
+  /**
+   * The state of a read of the provision at `fullPath`: the state kept on the
+   * fragment's cache entry when it was derived for that path, else derived
+   * from the fragment's tree (parsed now when the call holds only kept state
+   * for another path). An oversized provision's state is kept on the entry
+   * when none is, so the next chunk of a `text_offset` walk reuses it.
+   */
+  private provisionStateOf(
+    fragment: Fragment,
+    item: string,
+    provision: string,
+  ): { root?: XmlElement; state: ProvisionState } {
+    const fullPath = `${item}/${provision}`;
+    if (fragment.kept?.fullPath === fullPath) return { state: fragment.kept.provision };
+    const root = fragment.root ?? parseXml(fragment.served.body, 'a document');
+    const state = provisionState(root, fragment.md, item, provision);
+    if (!fragment.kept && state.oversized) {
+      this.client.keep(
+        fragment.served,
+        new FragmentState(fragment.idUri, fragment.md, fullPath, state),
+      );
+    }
+    return { root, state };
+  }
+
   /** Builds the provision-level output from a fetched fragment. */
   private async provisionDocument(
     served: DocumentQuery,
-    root: XmlElement,
+    fragment: Fragment,
     budget: CallBudget,
     ctx: Context,
   ): Promise<DocumentOutcome> {
-    const md = readMetadata(root);
+    const md = fragment.md;
     const query = asOriginal(served, md);
     const item = query.item.path;
     const provision = query.provision as string;
     const fullPath = `${item}/${provision}`;
     if (query.asOf && md.madeDate && query.asOf < servedFrom(item, md.madeDate))
       return { kind: 'not_found', which: 'provision', checkRan: true };
+    const { root, state } = this.provisionStateOf(fragment, item, provision);
     const notices: string[] = [];
-    const body = bodyRoot(root);
-    const path = body
-      ? findPath(body, (el) => legislationPath(attr(el, 'IdURI')) === fullPath)
-      : undefined;
-    const target = path?.at(-1) ?? body;
-    const parts = perExtentNotice(query, md, target);
+    const parts = perExtentNotice(query, md, state.documentUri);
     if (parts) notices.push(parts);
-    const ancestors = [root, ...(body ? [body] : []), ...(path?.slice(0, -1) ?? [])];
-    const parent = ancestors.at(-1);
-    const grouped =
-      target?.name === 'P1' &&
-      parent?.name === 'P1group' &&
-      elements(parent).filter((c) => attr(c, 'DocumentURI')).length === 1;
-    const renderAs = grouped ? (parent as XmlElement) : target;
-    const nearest = [target, ...ancestors.toReversed()];
-    const inherited = (name: string): string | undefined =>
-      nearest.map((el) => attr(el, name)).find((v) => v !== undefined);
-    /** Both window ends come from one element: mixing elements yields a window no element records. */
-    const windowed = nearest.find(
-      (el) => attr(el, 'RestrictStartDate') ?? attr(el, 'RestrictEndDate'),
-    );
-    let validFrom = attr(windowed, 'RestrictStartDate');
-    let validTo = attr(windowed, 'RestrictEndDate');
+    let { validFrom, validTo } = state;
     /** The notice quotes both ends, so it is raised only over calendar dates (Design Decision 74). */
     if (
       validFrom &&
@@ -1277,23 +1348,15 @@ export class LegislationService {
       validFrom = validTo = undefined;
     }
 
-    const rendered = renderAs ? renderNodes(root, [renderAs]) : undefined;
-    /** With text_offset the text is read in chunks, never an outline, so only the count of child provisions is taken. */
+    const { rendered, oversized } = state;
+    /** With text_offset the text is read in chunks, never an outline. */
     const reading = query.textOffset !== undefined;
-    const outline =
-      rendered && rendered.chars > TEXT_BUDGET_CHARS && target
-        ? fragmentOutline(
-            root,
-            target,
-            item,
-            reading ? { offset: 0, max: 0 } : { offset: query.outlineOffset, max: OUTLINE_MAX },
-          )
-        : undefined;
-    const outlined = !reading && outline !== undefined && outline.total > 0;
+    const outlined = !reading && oversized !== undefined && oversized.listed > 0;
     /** Text past the ceiling with no child provisions to list, and every read naming text_offset, is served in chunks. */
-    const chunks =
-      rendered && (reading || (outline?.total === 0 && rendered.chars > TEXT_CEILING_CHARS))
-        ? chunkRendered(rendered, TEXT_CEILING_CHARS)
+    const chunks = reading
+      ? (oversized?.chunks ?? (rendered ? chunkRendered(rendered, TEXT_CEILING_CHARS) : undefined))
+      : oversized?.listed === 0 && (rendered?.chars ?? 0) > TEXT_CEILING_CHARS
+        ? oversized.chunks
         : undefined;
     const chunk = chunks?.starts.indexOf(query.textOffset ?? 0) ?? -1;
     if (query.textOffset !== undefined && chunk === -1 && (chunks || query.textOffset !== 0)) {
@@ -1308,33 +1371,9 @@ export class LegislationService {
       };
     }
 
-    /** A fragment element's path when it lies in the served item. */
-    const pathOf = (el: XmlElement) => {
-      const p = legislationPath(attr(el, 'IdURI'));
-      return p?.startsWith(`${item}/`) ? p : undefined;
-    };
-    /** The elements enclosing the provision the fragment names with an `IdURI`, body excluded (Design Decision 85). */
-    const chain = path?.slice(0, -1) ?? [];
-    const enclosed = chain.flatMap((el, i) => {
-      const p = pathOf(el);
-      if (!p || p === `${item}/body`) return [];
-      const rel = p.slice(item.length + 1);
-      const heading = provisionHeading(el, i === 0 ? body : chain[i - 1]);
-      return [{ path: rel, label: provisionLabel(rel), ...(heading ? { heading } : {}) }];
-    });
+    const { enclosed, own } = state;
     const enclosing = enclosed.map((e) => `${item}/${e.path}`);
-    const inside = renderAs
-      ? [
-          ...new Set(
-            findDescendants(renderAs, (el) => attr(el, 'IdURI') !== undefined).flatMap((el) => {
-              const p = pathOf(el);
-              return p && p !== fullPath && !p.startsWith(`${fullPath}/`) ? [p] : [];
-            }),
-          ),
-        ]
-      : [];
-    const own = md.unappliedEffects.filter((e) => effectTouches(e, 'affected', fullPath));
-    const check = await this.checkItemEffects(query, md, own, enclosing, inside, budget, ctx);
+    const check = await this.checkItemEffects(query, md, own, enclosing, state.inside, budget, ctx);
     /** An outline lists the effects inside the provision only as a count (Design Decision 58). */
     const unlisted = outlined ? check.inside : [];
     const touching = sortOutstandingFirst([
@@ -1353,9 +1392,7 @@ export class LegislationService {
         `${n} more unapplied effect${n === 1 ? '' : 's'} (${unlisted.filter((e) => e.outstanding).length} outstanding) touch${n === 1 ? 'es' : ''} provisions inside ${provisionLabel(provision)}; the outline does not list them, and editorial.outstanding_effects counts the outstanding ones. Read a provision from the outline to list those on it, or call uklaw_get_amendments with ${unappliedArgs(query.item.path, md.year, 'provision')}, for the item's full list.`,
       );
     }
-    const heading = target ? provisionHeading(target, parent) : undefined;
-    const status = attr(target, 'Status') ?? (grouped ? attr(parent, 'Status') : undefined);
-    const extent = inherited('RestrictExtent');
+    const { heading, status, extent } = state;
     const output: DocumentOutput = {
       ...base,
       provision: {
@@ -1374,8 +1411,15 @@ export class LegislationService {
       return { kind: 'found', notices, output: { ...output, text: '', annotations: [] } };
 
     let returned: RenderResult = rendered;
-    if (outline) {
+    if (oversized) {
       if (outlined) {
+        /** Outline entries are measured by rendering each child, so a call holding only kept state parses the body for them. */
+        const outline = provisionOutline(
+          root ?? parseXml(fragment.served.body, 'a document'),
+          item,
+          fullPath,
+          { offset: query.outlineOffset, max: OUTLINE_MAX },
+        );
         const window = placeWindow(
           query.outlineOffset,
           outline.entries.length,
@@ -1386,8 +1430,6 @@ export class LegislationService {
         const fits =
           outline.entries.find((e) => (e.chars ?? 0) <= TEXT_BUDGET_CHARS) ?? outline.entries[0];
         const over = `${provisionLabel(provision)} renders to ${rendered.chars} characters, over the ${TEXT_BUDGET_CHARS}-character budget.`;
-        /** The only read of text outside every listed provision: a preamble, a table no child provision holds. */
-        const whole = `To read its whole text instead, text outside the listed provisions included, call again with text_offset 0: it is returned in chunks of at most ${TEXT_CEILING_CHARS} characters.`;
         return {
           kind: 'found',
           notices,
@@ -1395,20 +1437,20 @@ export class LegislationService {
             ...output,
             kind: 'outline',
             outline: outline.entries,
-            outline_notice: `${over} ${window.pastEnd ?? `Re-call uklaw_get_document with a narrower provision from the outline — for example ${fits?.provision} (${fits?.chars} characters).`} ${whole}`,
+            outline_notice: `${over} ${window.pastEnd ?? `Re-call uklaw_get_document with a narrower provision from the outline — for example ${fits?.provision} (${fits?.chars} characters).`} ${wholeTextSentence(oversized.listed, oversized.chunks.starts.length, oversized.coverage)}`,
           },
         };
       }
       const size =
-        outline.total > 0
-          ? `${provisionLabel(provision)} renders to ${rendered.chars} characters, over the ${TEXT_BUDGET_CHARS}-character budget, and text_offset returns its text instead of the outline of its ${outline.total} child provisions`
+        oversized.listed > 0
+          ? `${provisionLabel(provision)} renders to ${rendered.chars} characters, over the ${TEXT_BUDGET_CHARS}-character budget, and text_offset returns its text instead of the outline of its ${oversized.listed} child provisions`
           : `This provision renders to ${rendered.chars} characters and has no smaller child provisions`;
       if (chunks && chunks.starts.length > 1) {
         returned = chunks.at(chunk);
         notices.push(
           `${size}, so its text is returned in ${chunks.starts.length} chunks of at most ${TEXT_CEILING_CHARS} characters, each counting its annotations. ${chunkPosition(chunks.starts, chunk, chunks.length)}`,
         );
-      } else if (outline.total > 0) {
+      } else if (oversized.listed > 0) {
         notices.push(`${size}; it fits one chunk, so the whole text is returned.`);
       } else {
         notices.push(
@@ -1797,11 +1839,31 @@ export class LegislationService {
   // ─── lookup_citation ─────────────────────────────────────────────────
 
   /**
+   * Runs a lookup request after the call's first: undefined when it cannot
+   * start, or when upstream refuses or fails it (403, 429, 5xx, a timeout, an
+   * unreadable body), so the lookup answers with what it already holds (Design
+   * Decision 32). A cancelled call still fails, and a throw that is no upstream
+   * answer propagates.
+   */
+  private async readLater<T>(run: () => Promise<T>, ctx: Context): Promise<T | undefined> {
+    try {
+      return await this.later(run);
+    } catch (error) {
+      if (ctx.signal.aborted || !(error instanceof McpError)) throw error;
+      ctx.log.debug('Lookup request refused or failed upstream; answering without it', {
+        code: error.code,
+      });
+      return;
+    }
+  }
+
+  /**
    * Resolves a numbered item through the listing feed: its entries for that
    * number. A feed the listing path refuses (a five-digit year, say) is a miss,
-   * since a lookup reports misses as results.
+   * since a lookup reports misses as results. A read after the call's first is
+   * undefined when it cannot start or upstream refuses or fails it.
    */
-  private async numberEntries(
+  private numberEntries(
     type: string,
     year: string | number,
     number: string,
@@ -1809,17 +1871,17 @@ export class LegislationService {
     ctx: Context,
     first: boolean,
   ): Promise<SearchResult[] | undefined> {
-    const run = () => this.client.get(numberLookupUrl(type, year, number), 'feed', budget, ctx);
-    let result: UpstreamResult | undefined;
-    try {
-      result = first ? await run() : await this.later(run);
-    } catch (error) {
-      if (error instanceof McpError && error.data?.reason === 'filter_refused') return [];
-      throw error;
-    }
-    if (!result) return;
-    if (result.kind !== 'ok') return [];
-    return parseSearchFeed(result.body).results;
+    const read = async () => {
+      let result: UpstreamResult;
+      try {
+        result = await this.client.get(numberLookupUrl(type, year, number), 'feed', budget, ctx);
+      } catch (error) {
+        if (error instanceof McpError && error.data?.reason === 'filter_refused') return [];
+        throw error;
+      }
+      return result.kind === 'ok' ? parseSearchFeed(result.body).results : [];
+    };
+    return first ? read() : this.readLater(read, ctx);
   }
 
   private foundFields(entry: SearchResult): LookupOutcome {
@@ -1855,7 +1917,7 @@ export class LegislationService {
     };
   }
 
-  /** Hydrates a resolved item with its listing entry; path-only fields when hydration cannot run. */
+  /** Hydrates a resolved item with its listing entry; path-only fields when hydration cannot start or upstream refuses or fails it. */
   private async hydrate(
     item: ItemPath,
     title: string | undefined,
@@ -1875,15 +1937,88 @@ export class LegislationService {
   }
 
   /**
-   * A short title resolved to primary legislation whose number is not the
-   * citation's trailing `(c. N)`: the title and the chapter name different
-   * items, so the citation does not resolve (Design Decision 70). Candidates are
-   * the title's item, then what the chapter number lists in that type and year,
-   * read on the same budget. Undefined when the chapter is absent or agrees, the
-   * item is secondary legislation (whose `(C. N)` is a commencement number), or
-   * neither the item nor the title gives a year.
+   * The item named by the number written after a short title that resolved to
+   * `item`, when that number names another item; undefined when there is no
+   * number, it agrees with `item`, or no year is known for it. A `(c. N)`
+   * chapter is compared only on primary legislation (an instrument's `(C. N)`
+   * is its commencement number), in the item's own type and its year, else the
+   * title's. A series number is compared on every item, with its own year, else
+   * the title's, else the item's; a UK SI number agrees with the NI Order in
+   * Council, and the Welsh SI up to 2025, of that year and number, and with a
+   * regnal-year item of that type and number, whose calendar year is not known.
+   * The phrases are how guidance cites the number: as the subject of "is", as
+   * what items "carry", and in a read that could not run.
    */
-  private async chapterConflict(
+  private static numberNamingAnother(
+    parsed: Extract<ParsedCitation, { kind: 'title' }>,
+    item: ItemPath,
+    outcome: LookupOutcome,
+  ):
+    | {
+        carried: string;
+        none: string;
+        number: string;
+        resolves: string;
+        route: string;
+        subject: string;
+        type: string;
+        unread: string;
+        year: number;
+      }
+    | undefined {
+    const { suffix } = parsed;
+    if (!suffix) return;
+    if (suffix.kind === 'chapter') {
+      const year = outcome.year ?? parsed.year;
+      if (suffix.number === item.number || year === undefined) return;
+      if (typeByCode(item.type)?.category !== 'primary') return;
+      const cited = `${year} c. ${suffix.number}`;
+      return {
+        type: item.type,
+        year,
+        number: suffix.number,
+        resolves: `"${parsed.title}" resolves to ${item.path}, numbered ${item.number}, but`,
+        subject: cited,
+        carried: cited,
+        unread: `the chapter, ${cited}`,
+        route: item.type === 'ukpga' ? cited : `${item.type}/${year}/${suffix.number}`,
+        none: `no ${typeLabel(item.type)} item is numbered ${cited}. Check the chapter number`,
+      };
+    }
+    const { type, number } = suffix;
+    const year = titleYear(parsed) ?? outcome.year;
+    if (year === undefined) return;
+    const series =
+      type === item.type ||
+      inUkSiSeries(type, item.type, year) ||
+      inUkSiSeries(item.type, type, year);
+    if (series && number === item.number && (item.regnal || String(year) === item.year)) return;
+    const path = `${type}/${year}/${number}`;
+    const cited = `the number written after it, ${path}`;
+    return {
+      type,
+      year,
+      number,
+      resolves: `"${parsed.title}" resolves to ${item.path}, but`,
+      subject: `${cited},`,
+      carried: cited,
+      unread: cited,
+      route: path,
+      none: `no ${typeLabel(type)} item is numbered ${year}/${number}, the number written after it. Check that number`,
+    };
+  }
+
+  /**
+   * A short title resolved to an item that the number written after it does not
+   * name: the title and the number name different items, so the citation does
+   * not resolve (Design Decision 70). Candidates are the title's item, then what
+   * the number lists in its type and year, read on the same budget; a number
+   * read that cannot start, or that upstream refuses or fails, leaves the
+   * title's item standing. Undefined when the number agrees (see
+   * {@link numberNamingAnother}). Runs on whatever item the title branch
+   * resolved; `parsed.title` is the title as looked up.
+   */
+  private async suffixConflict(
     parsed: Extract<ParsedCitation, { kind: 'title' }>,
     item: ItemPath,
     outcome: LookupOutcome,
@@ -1892,29 +2027,26 @@ export class LegislationService {
   ): Promise<
     { candidates: NonNullable<LookupOutcome['candidates']>; guidance: string } | undefined
   > {
-    const { chapter } = parsed;
-    const year = outcome.year ?? parsed.year;
-    if (!chapter || chapter === item.number || year === undefined) return;
-    if (typeByCode(item.type)?.category !== 'primary') return;
+    const named = LegislationService.numberNamingAnother(parsed, item, outcome);
+    if (!named) return;
+    const { resolves } = named;
     const titled = {
       item: item.path,
       id_uri: idUriFor(item.path),
       title: outcome.title ?? parsed.title,
     };
-    const resolves = `"${parsed.title}" resolves to ${item.path}, numbered ${item.number}, but`;
-    const cited = `${year} c. ${chapter}`;
-    let entries: SearchResult[] | undefined;
-    try {
-      entries = await this.numberEntries(item.type, year, chapter, budget, ctx, false);
-    } catch (error) {
-      /** The title already resolved, so a chapter read upstream refused or failed leaves it standing; a cancelled call still fails. */
-      if (ctx.signal.aborted || !(error instanceof McpError)) throw error;
-    }
+    const entries = await this.numberEntries(
+      named.type,
+      named.year,
+      named.number,
+      budget,
+      ctx,
+      false,
+    );
     if (!entries) {
-      const route = item.type === 'ukpga' ? cited : `${item.type}/${year}/${chapter}`;
       return {
         candidates: [titled],
-        guidance: `${resolves} the chapter, ${cited}, could not be looked up within this call. Call uklaw_lookup_citation with "${route}" to see what it names, or uklaw_get_document with item ${item.path}.`,
+        guidance: `${resolves} ${named.unread}, could not be looked up within this call. Call uklaw_lookup_citation with "${named.route}" to see what it names, or uklaw_get_document with item ${item.path}.`,
       };
     }
     const others = entries.filter((e) => e.item !== item.path);
@@ -1926,15 +2058,201 @@ export class LegislationService {
     if (!only) {
       return {
         candidates,
-        guidance: `${resolves} no ${typeLabel(item.type)} item is numbered ${cited}. Check the chapter number, or call uklaw_get_document with item ${item.path}.`,
+        guidance: `${resolves} ${named.none}, or call uklaw_get_document with item ${item.path}.`,
       };
     }
     return {
       candidates,
       guidance:
         others.length === 1
-          ? `${resolves} ${cited} is ${only.item} (${only.title}). The citation names two items: pick the one it means and call uklaw_get_document with its item path.`
-          : `${resolves} ${others.length} items carry ${cited}, listed after it in candidates. The citation names more than one item: pick the one it means and call uklaw_get_document with its item path.`,
+          ? `${resolves} ${named.subject} is ${only.item} (${only.title}). The citation names two items: pick the one it means and call uklaw_get_document with its item path.`
+          : `${resolves} ${others.length} items carry ${named.carried}, listed after it in candidates. The citation names more than one item: pick the one it means and call uklaw_get_document with its item path.`,
+    };
+  }
+
+  /**
+   * The short title a citation is looked up by. legislation.gov.uk closes every
+   * item's title on its year, so a title closing on no year of its own,
+   * followed by a number carrying one, is that title with the number's year:
+   * `Children and Young People (Scotland) Act (2014 asp 9)` is looked up as
+   * `… Act 2014`, and the number is then compared with the item that title
+   * names (Design Decision 70). A year closes a title bare or in brackets
+   * (`Magna Carta (1297)`, `Bill of Rights [1688]`); one inside it is another
+   * Act's (`Data Protection Act 2018 (Commencement No. 1 …) Regulations`).
+   */
+  private static lookupTitle(parsed: Extract<ParsedCitation, { kind: 'title' }>): string {
+    const { suffix, title } = parsed;
+    const year = suffix?.kind === 'series' ? suffix.year : undefined;
+    if (year === undefined) return title;
+    const normalized = normalizeTitle(title);
+    const last = normalized.at(-1);
+    const closing = last === ')' || last === ']' ? normalized.slice(0, -1) : normalized;
+    const ownYear =
+      /^\d{4}$/.test(closing.slice(-4)) && !/\w/.test(closing.charAt(closing.length - 5));
+    return ownYear ? title : `${title} ${year}`;
+  }
+
+  /**
+   * True when `title` normalizes to `wanted`, a short title carrying no year,
+   * then a space and a four-digit year: how legislation.gov.uk titles an Act.
+   */
+  private static titledWithYear(title: string, wanted: string): boolean {
+    const normalized = normalizeTitle(title);
+    return (
+      normalized.length === wanted.length + 5 &&
+      normalized.startsWith(`${wanted} `) &&
+      /^\d{4}$/.test(normalized.slice(-4))
+    );
+  }
+
+  /**
+   * The candidates of a short title carrying no year, at most 20, in three
+   * tiers each kept in source order: items titled `<title> <year>` (the primary
+   * feed's, then the 300 list's), other primary legislation (the 300 list's,
+   * then the feed's), then the rest of the 300 list. `except` holds the items
+   * already placed or resolved to.
+   */
+  private static rankTitleCandidates(
+    wanted: string,
+    listed: readonly TitleCandidate[],
+    primary: readonly SearchResult[],
+    except: readonly string[] = [],
+  ): NonNullable<LookupOutcome['candidates']> {
+    const tiers: NonNullable<LookupOutcome['candidates']>[] = [[], [], []];
+    const seen = new Set(except);
+    const place = (item: string, title: string, idUri: string) => {
+      if (seen.has(item)) return;
+      seen.add(item);
+      const tier = LegislationService.titledWithYear(title, wanted)
+        ? 0
+        : typeByCode(item.split('/')[0] ?? '')?.category === 'primary'
+          ? 1
+          : 2;
+      tiers[tier]?.push({ item, id_uri: idUri, title });
+    };
+    for (const entry of primary) {
+      if (LegislationService.titledWithYear(entry.title, wanted))
+        place(entry.item, entry.title, entry.id_uri);
+    }
+    for (const candidate of listed)
+      place(candidate.item, candidate.title, idUriFor(candidate.item));
+    for (const entry of primary) place(entry.item, entry.title, entry.id_uri);
+    return tiers.flat().slice(0, 20);
+  }
+
+  /**
+   * Which primary legislation a number written after a year-less title names,
+   * and how guidance cites it. A `(c. N)` chapter is the item's number in any
+   * type of primary legislation, as Design Decision 70 compares it; a series
+   * number (`(asp 8)`, or a Local Act's `(c. ii)`, read as `ukla` 2) names an
+   * item of that type only.
+   */
+  private static suffixMatch(suffix: TitleSuffix): {
+    carries: (entry: SearchResult) => boolean;
+    cited: string;
+  } {
+    if (suffix.kind === 'chapter') {
+      return { cited: `chapter ${suffix.number}`, carries: (e) => e.number === suffix.number };
+    }
+    return {
+      cited: `${suffix.type} number ${suffix.number}`,
+      carries: (e) => e.type === suffix.type && e.number === suffix.number,
+    };
+  }
+
+  /**
+   * A short title carrying no year whose 300 list holds no candidate titled
+   * as cited. The list is capped at 20 and not ordered by type, so the primary
+   * legislation whose titles hold its words is read, a later request (Design
+   * Decision 32), narrowed to the number written after the title when one is:
+   * the title resolves to the one entry titled `<title> <year>` (and carrying
+   * that number) when the feed has no further page; otherwise those entries
+   * lead the 300 list, ranked with what the feed added. A read that cannot
+   * start, or that upstream refuses or fails, leaves the ranked 300 list; a
+   * cancelled call still fails.
+   */
+  private async titleWithoutYear(
+    title: string,
+    suffix: TitleSuffix | undefined,
+    listed: readonly TitleCandidate[],
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<
+    | {
+        candidates: NonNullable<LookupOutcome['candidates']>;
+        entry: SearchResult;
+        found: true;
+        guidance: string;
+        item: ItemPath;
+      }
+    | { candidates: NonNullable<LookupOutcome['candidates']>; found: false; guidance: string }
+  > {
+    const wanted = normalizeTitle(title);
+    const named = suffix ? LegislationService.suffixMatch(suffix) : undefined;
+    const url = searchUrl({
+      types: ['primary'],
+      title,
+      ...(suffix ? { number: suffix.number } : {}),
+      limit: 100,
+      page: 1,
+      extentMatch: 'applicable',
+    });
+    const primary = await this.readLater(async () => {
+      const result = await this.client.get(url, 'feed', budget, ctx);
+      return result.kind === 'ok' ? parseSearchFeed(result.body) : undefined;
+    }, ctx);
+    const route = `call uklaw_search_legislation with types primary and title set to "${title}"`;
+    if (!primary) {
+      return {
+        found: false,
+        candidates: LegislationService.rankTitleCandidates(wanted, listed, []),
+        guidance: `${listed.length} items match "${title}"; pick one and call uklaw_get_document with its item path. The title carries no year, and the primary legislation with that title was not looked up within this call: add the year to the title, or ${route}.`,
+      };
+    }
+    const { results, hasMore } = primary;
+    /** The entries titled `<title> <year>` and carrying the number written after the title, if any. */
+    const matching = results.filter(
+      (e) => LegislationService.titledWithYear(e.title, wanted) && (named?.carries(e) ?? true),
+    );
+    const ranked = (lead: readonly SearchResult[], except: readonly string[]) =>
+      [
+        ...lead.map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
+        ...LegislationService.rankTitleCandidates(wanted, listed, results, except),
+      ].slice(0, 20);
+    const [only] = matching;
+    const item = only ? parseItemInput(only.item)?.item : undefined;
+    if (only && item?.full && matching.length === 1 && !hasMore) {
+      const candidates = ranked([], [only.item]);
+      const carrying = named ? ` carrying ${named.cited}, the number written after it` : '';
+      return {
+        found: true,
+        entry: only,
+        item,
+        candidates,
+        guidance: `"${title}" carries no year; the year ${normalizeTitle(only.title).slice(-4)} was supplied, since ${only.title} is the only primary legislation with that title and a year${carrying}.${candidates.length > 0 ? ' Other items matching the title are listed in candidates.' : ''}`,
+      };
+    }
+    const count = matching.length;
+    const listedFirst = `listed first in candidates${count > 20 ? ' (the first 20 of them)' : ''}`;
+    let guidance: string;
+    if (hasMore) {
+      guidance = `"${title}" carries no year, and more than 100 items of primary legislation${named ? ` carrying ${named.cited}` : ''} match it, so not all were checked for that title with a year${count > 0 ? `; ${count} on the first page ${count === 1 ? 'has' : 'have'} it, ${listedFirst}` : ''}. Add the year to the title, or ${route}.`;
+    } else if (named && count > 0) {
+      guidance = `"${title}" carries no year, and ${count} items of primary legislation with that title and a year carry ${named.cited}, the number written after it, ${listedFirst}. Add the year to the title, or pick one and call uklaw_get_document with its item path.`;
+    } else if (named) {
+      guidance = `"${title}" carries no year, and no primary legislation with that title and a year carries ${named.cited}, the number written after it. Check that number, or call uklaw_lookup_citation with "${title}" alone to list the primary legislation with that title and a year.`;
+    } else if (count > 0) {
+      guidance = `"${title}" carries no year, and ${count} items of primary legislation have that title with a year, ${listedFirst}. Add the year to the title, or pick one and call uklaw_get_document with its item path.`;
+    } else {
+      guidance = `"${title}" carries no year, and no primary legislation has that title with a year. ${listed.length} items match it; pick one and call uklaw_get_document with its item path, or call uklaw_search_legislation with title set to its distinctive words.`;
+    }
+    return {
+      found: false,
+      candidates: ranked(
+        matching,
+        matching.map((e) => e.item),
+      ),
+      guidance,
     };
   }
 
@@ -1962,13 +2280,21 @@ export class LegislationService {
 
     if (parsed.kind === 'unparsed') {
       return miss(
-        'Could not read this as a citation. Accepted forms: 2018 c. 12, S.I. 2019/419, S.S.I. 2020/123, S.R. 2020/12, 2020 asp 13, Regulation (EU) 2016/679, a legislation.gov.uk URI, or a short title such as Data Protection Act 2018 — each optionally followed by a provision such as s. 45(2)(f). uklaw_list_reference topic citation_formats lists every form.',
+        parsed.guidance ??
+          'Could not read this as a citation. Accepted forms: 2018 c. 12, S.I. 2019/419, S.S.I. 2020/123, S.R. 2020/12, W.S.I. 2026/2, 2020 asp 13, Regulation (EU) 2016/679, a legislation.gov.uk URI, or a short title such as Data Protection Act 2018 — each optionally followed by a provision such as s. 45(2)(f). uklaw_list_reference topic citation_formats lists every form.',
+      );
+    }
+    if (parsed.kind === 'uri' && 'otherProvision' in parsed) {
+      const { item, provision, otherProvision } = parsed;
+      return miss(
+        `The URI names provision ${provision} of ${item.path}, and the citation also names ${otherProvision}. Call uklaw_lookup_citation with the one it means: "${item.path}/${provision}" or "${item.path}/${otherProvision}".`,
       );
     }
 
     let outcome: LookupOutcome;
     let hydrationSkipped = false;
-    let foundByChapter: string | undefined;
+    /** How a title that did not resolve as written was found, and the other items it matched. */
+    let foundBy: { candidates?: LookupOutcome['candidates']; guidance: string } | undefined;
     if (parsed.kind === 'numbered' || (parsed.kind === 'uri' && !parsed.item.regnal)) {
       const [type, year, number] =
         parsed.kind === 'numbered'
@@ -1986,7 +2312,7 @@ export class LegislationService {
         );
       } else {
         return miss(
-          `No ${typeLabel(type)} item is numbered ${year}/${number}. Check the year and the series (c., S.I., S.S.I., S.R.), or search by title with uklaw_search_legislation.`,
+          `No ${typeLabel(type)} item is numbered ${year}/${number}. Check the year and the series (c., S.I., S.S.I., S.R., W.S.I.), or search by title with uklaw_search_legislation.`,
         );
       }
     } else if (parsed.kind === 'uri') {
@@ -2009,13 +2335,17 @@ export class LegislationService {
       }
       outcome = this.pathFields(parsed.item);
     } else {
-      const result = await this.client.get(idTitleUrl(parsed.title), 'identifier', budget, ctx);
-      const wanted = normalizeTitle(parsed.title);
-      let resolved: { item: ItemPath; title?: string } | undefined;
+      const title = LegislationService.lookupTitle(parsed);
+      const result = await this.client.get(idTitleUrl(title), 'identifier', budget, ctx);
+      const wanted = normalizeTitle(title);
+      const { suffix } = parsed;
+      const year = titleYear(parsed);
+      /** The item the title names; `entry` is its listing entry when already read, so it needs no hydration. */
+      let resolved: { entry?: SearchResult; item: ItemPath; title?: string } | undefined;
       let titleMiss: { candidates?: LookupOutcome['candidates']; guidance: string } | undefined;
       if (result.kind === 'not_found') {
         titleMiss = {
-          guidance: `No item has the short title "${parsed.title}". Call uklaw_search_legislation with title set to its distinctive words.`,
+          guidance: `No item has the short title "${title}". Call uklaw_search_legislation with title set to its distinctive words.`,
         };
       } else if (result.kind === 'multiple') {
         const candidates = extractTitleCandidates(result.body);
@@ -2024,9 +2354,17 @@ export class LegislationService {
         const item = only ? parseItemInput(only.item)?.item : undefined;
         if (only && item) {
           resolved = { item, title: only.title };
+        } else if (exact.length === 0 && year === undefined) {
+          const byYear = await this.titleWithoutYear(title, suffix, candidates, budget, ctx);
+          if (byYear.found) {
+            resolved = { item: byYear.item, entry: byYear.entry };
+            foundBy = { guidance: byYear.guidance, candidates: byYear.candidates };
+          } else {
+            titleMiss = { guidance: byYear.guidance, candidates: byYear.candidates };
+          }
         } else {
           titleMiss = {
-            guidance: `${candidates.length} items match "${parsed.title}"; pick one and call uklaw_get_document with its item path.`,
+            guidance: `${candidates.length} items match "${title}"; pick one and call uklaw_get_document with its item path.`,
             candidates: candidates.map((c) => ({
               item: c.item,
               id_uri: idUriFor(c.item),
@@ -2039,35 +2377,49 @@ export class LegislationService {
         if (item?.full) resolved = { item };
       }
       if (resolved) {
-        const hydrated = await this.hydrate(resolved.item, resolved.title, budget, ctx);
-        outcome = hydrated.outcome;
-        hydrationSkipped = !hydrated.hydrated;
-        const conflict = await this.chapterConflict(parsed, resolved.item, outcome, budget, ctx);
+        if (resolved.entry) {
+          outcome = this.foundFields(resolved.entry);
+        } else {
+          const hydrated = await this.hydrate(resolved.item, resolved.title, budget, ctx);
+          outcome = hydrated.outcome;
+          hydrationSkipped = !hydrated.hydrated;
+        }
+        const conflict = await this.suffixConflict(
+          { ...parsed, title },
+          resolved.item,
+          outcome,
+          budget,
+          ctx,
+        );
         if (conflict) return miss(conflict.guidance, conflict.candidates);
       } else {
         titleMiss ??= {
-          guidance: `legislation.gov.uk could not resolve "${parsed.title}". Call uklaw_search_legislation with title set to its distinctive words.`,
+          guidance: `legislation.gov.uk could not resolve "${title}". Call uklaw_search_legislation with title set to its distinctive words.`,
         };
         /**
-         * A trailing `(c. N)` names the Act outright once the year is known, so
-         * a title that does not resolve is retried by chapter number, and a
-         * pre-1963 chapter shared across sessions is settled by the title.
+         * The number written after the title names the item outright once its
+         * year is known (its own, else the title's), so a title that does not
+         * resolve is retried by that number, a `(c. N)` as a UK Act chapter, and
+         * a pre-1963 chapter shared across sessions is settled by the title. A
+         * number read that cannot start, or that upstream refuses or fails,
+         * leaves the title miss.
          */
-        if (!parsed.chapter || parsed.year === undefined) {
+        if (!suffix || year === undefined) {
           return miss(titleMiss.guidance, titleMiss.candidates);
         }
-        const chapter = `${parsed.year} c. ${parsed.chapter}`;
-        const entries = await this.numberEntries(
-          'ukpga',
-          parsed.year,
-          parsed.chapter,
-          budget,
-          ctx,
-          false,
-        );
+        const [type, cited, its, unchecked] =
+          suffix.kind === 'chapter'
+            ? ['ukpga', `${year} c. ${suffix.number}`, 'its chapter number', 'The chapter number']
+            : [
+                suffix.type,
+                `${suffix.type}/${year}/${suffix.number}`,
+                'the number written after it',
+                'The number written after it',
+              ];
+        const entries = await this.numberEntries(type, year, suffix.number, budget, ctx, false);
         if (!entries) {
           return miss(
-            `${titleMiss.guidance} The chapter number was not tried within this call's request budget; call uklaw_lookup_citation with "${chapter}".`,
+            `${titleMiss.guidance} ${unchecked} could not be checked within this call; call uklaw_lookup_citation with "${cited}".`,
             titleMiss.candidates,
           );
         }
@@ -2077,24 +2429,26 @@ export class LegislationService {
         if (!match) {
           if (entries.length === 0) {
             return miss(
-              `${titleMiss.guidance} No ${typeLabel('ukpga')} item is numbered ${parsed.year}/${parsed.chapter} either.`,
+              `${titleMiss.guidance} No ${typeLabel(type)} item is numbered ${year}/${suffix.number} either.`,
               titleMiss.candidates,
             );
           }
           return miss(
-            `"${parsed.title}" did not resolve as a short title, and ${entries.length} items carry this number (${chapter}); pick one and call uklaw_get_document with its item path.`,
+            `"${title}" did not resolve as a short title, and ${entries.length} items carry this number (${cited}); pick one and call uklaw_get_document with its item path.`,
             entries.slice(0, 20).map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
           );
         }
         outcome = this.foundFields(match);
-        foundByChapter = `"${parsed.title}" did not resolve as a short title; the item was found by its chapter number, ${chapter}.`;
+        foundBy = {
+          guidance: `"${title}" did not resolve as a short title; the item was found by ${its}, ${cited}.`,
+        };
       }
     }
 
-    const guidance: string[] = foundByChapter ? [foundByChapter] : [];
+    const guidance: string[] = foundBy ? [foundBy.guidance] : [];
     if (hydrationSkipped) {
       guidance.push(
-        `Title and dates were not fetched within this call's request budget; uklaw_get_document with item ${outcome.item} returns them.`,
+        `Title and dates were not fetched within this call; uklaw_get_document with item ${outcome.item} returns them.`,
       );
     }
     const offYear = outcome.item && offYearMadeDate(outcome.item, outcome.made_date);
@@ -2108,12 +2462,13 @@ export class LegislationService {
       const itemPath = outcome.item;
       outcome.provision_path = provision;
       outcome.provision_uri = idUriFor(`${itemPath}/${provision}`);
-      const check = await this.later(() =>
-        this.client.get(documentUrl({ item: itemPath, provision }), 'document', budget, ctx),
+      const check = await this.readLater(
+        () => this.client.get(documentUrl({ item: itemPath, provision }), 'document', budget, ctx),
+        ctx,
       );
       if (!check) {
         guidance.push(
-          `The provision was not verified within this call's request budget; call uklaw_get_document with item ${itemPath} and provision ${provision} to read it.`,
+          `The provision was not verified within this call; call uklaw_get_document with item ${itemPath} and provision ${provision} to read it.`,
         );
       } else {
         outcome.provision_found = check.kind === 'ok';
@@ -2133,10 +2488,14 @@ export class LegislationService {
         }
       }
     }
+    const others = foundBy?.candidates ?? [];
     return {
       ...outcome,
+      ...(others.length > 0 ? { candidates: others } : {}),
       ...(guidance.length > 0 ? { guidance: guidance.join(' ') } : {}),
-      attribution: buildAttribution({ types: [outcome.type] }),
+      attribution: buildAttribution({
+        types: [outcome.type, ...others.map((c) => c.item.split('/')[0])],
+      }),
     };
   }
 }

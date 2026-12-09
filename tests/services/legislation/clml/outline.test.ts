@@ -1,12 +1,17 @@
 /**
  * @fileoverview Tests for outlines: the item-level outline read from a
  * recorded table of contents (containers and loose provisions, or every
- * MatchText hit), and an oversized fragment's measured child provisions.
+ * MatchText hit), an oversized fragment's measured child provisions, and how
+ * much of its text those child provisions hold.
  * @module tests/services/legislation/clml/outline.test
  */
 
 import { describe, expect, it } from 'vitest';
-import { fragmentOutline, tocOutline } from '@/services/legislation/clml/outline.js';
+import {
+  fragmentOutline,
+  outlineCoverage,
+  tocOutline,
+} from '@/services/legislation/clml/outline.js';
 import {
   attr,
   child,
@@ -321,6 +326,15 @@ describe('fragmentOutline', () => {
     expect(fragmentOutline(root, table, 'eur/2009/1223', ALL)).toEqual({ entries: [], total: 0 });
   });
 
+  it('counts the entries without measuring any in an empty window', () => {
+    const root = parseXml(fixture('clml/ukpga-Geo6-9-10-18-body.xml'), 'x');
+    const body = findDescendant(root, (e) => e.name === 'Body') as XmlElement;
+    expect(fragmentOutline(root, body, 'ukpga/Geo6/9-10/18', { offset: 0, max: 0 })).toEqual({
+      entries: [],
+      total: 14,
+    });
+  });
+
   it('drops a child provision of another item before cutting the window', () => {
     const root = parseXml(
       '<Legislation><Body>' +
@@ -334,5 +348,111 @@ describe('fragmentOutline', () => {
     const outline = fragmentOutline(root, body, 'ukpga/2018/12', { offset: 0, max: 1 });
     expect(outline.total).toBe(2);
     expect(outline.entries.map((e) => e.provision)).toEqual(['section/1']);
+  });
+});
+
+describe('outlineCoverage', () => {
+  const ITEM = 'ukpga/2018/12';
+  const uri = (p: string, item = ITEM) => `http://www.legislation.gov.uk/${item}/${p}`;
+  /** A listed section: a heading group holding one numbered provision. */
+  const section = (n: number, item = ITEM) =>
+    `<P1group><Title>Section ${n}</Title><P1 DocumentURI="${uri(`section/${n}`, item)}"><Pnumber>${n}</Pnumber><P1para><Text>Text of ${n}.</Text></P1para></P1></P1group>`;
+  /** The coverage of the first element named `name` in a body holding `inner`, read as itself. */
+  const coverageOf = (name: string, inner: string) => {
+    const root = parseXml(
+      `<Legislation><Primary><Body>${inner}</Body></Primary></Legislation>`,
+      'x',
+    );
+    const target = findDescendant(root, (e) => e.name === name) as XmlElement;
+    return outlineCoverage(target, target, ITEM);
+  };
+
+  it('holds all of a recorded body whose children are its listed sections', () => {
+    const root = parseXml(fixture('clml/ukpga-Geo6-9-10-18-body.xml'), 'x');
+    const body = findDescendant(root, (e) => e.name === 'Body') as XmlElement;
+    expect(outlineCoverage(body, body, 'ukpga/Geo6/9-10/18')).toBe('all');
+  });
+
+  it('holds all of a recorded section but its heading group’s title and number', () => {
+    const root = parseXml(fixture('clml/ukpga-2018-12-section-45.xml'), 'x');
+    const group = findDescendant(
+      root,
+      (e) =>
+        e.name === 'P1group' &&
+        e.children.some(
+          (c) =>
+            typeof c !== 'string' &&
+            attr(c, 'IdURI') === `http://www.legislation.gov.uk/id/${ITEM}/section/45`,
+        ),
+    ) as XmlElement;
+    const p1 = child(group, 'P1') as XmlElement;
+    expect(outlineCoverage(p1, group, ITEM)).toBe('all but its heading');
+  });
+
+  it.each([
+    [
+      'listed sections, with whitespace between them',
+      'Body',
+      `${section(1)}\n  ${section(2)}`,
+      'all',
+    ],
+    [
+      'a Part’s number and title before its listed sections',
+      'Part',
+      `<Part><Number>PART 1</Number><Title>General</Title>${section(1)}${section(2)}</Part>`,
+      'all but its heading',
+    ],
+    [
+      'a Part whose title holds only whitespace',
+      'Part',
+      `<Part><Title> </Title>${section(1)}</Part>`,
+      'all',
+    ],
+    [
+      'a numbered provision read alone, its number before its listed subsections',
+      'P1',
+      `<P1><Pnumber>3</Pnumber><P1para><P2 DocumentURI="${uri('section/3/1')}"><Text>One.</Text></P2><P2 DocumentURI="${uri('section/3/2')}"><Text>Two.</Text></P2></P1para></P1>`,
+      'all but its heading',
+    ],
+    [
+      'a preamble before the listed sections',
+      'Body',
+      `<P><Text>Whereas it is expedient.</Text></P>${section(1)}`,
+      undefined,
+    ],
+    ['text directly in the element', 'Body', `Enacted as follows.${section(1)}`, undefined],
+    [
+      'a cross-heading’s title around listed sections',
+      'Body',
+      `<Pblock><Title>Interpretation</Title>${section(1)}</Pblock>`,
+      undefined,
+    ],
+    [
+      'a commentary reference outside the listed sections',
+      'Body',
+      `<P><CommentaryRef Ref="c1"/></P>${section(1)}`,
+      undefined,
+    ],
+    [
+      'a table outside the listed sections',
+      'Body',
+      `<Tabular><table><tr><td/></tr></table></Tabular>${section(1)}`,
+      undefined,
+    ],
+    [
+      'an empty element whose status the render marks',
+      'Body',
+      `<P1group Status="Repealed"/>${section(1)}`,
+      undefined,
+    ],
+    ['an empty element marking a match', 'Body', `<P Match="false"/>${section(1)}`, undefined],
+    [
+      'a child provision of another item',
+      'Body',
+      `${section(1)}${section(2, 'ukpga/2018/99')}`,
+      undefined,
+    ],
+  ] as const)('reads %s', (_, name, inner, expected) => {
+    expect(coverageOf(name, inner)).toBe(expected);
   });
 });

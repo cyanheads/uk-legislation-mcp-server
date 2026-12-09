@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Data%20Protection%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Data%20Protection%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;title=Data%20Protection%20Act&amp;results-count=100"/>
+			<updated>2026-09-30T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:title="Data Protection Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/title/data%20protection%20act/data.feed?results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;title=Data%20Protection%20Act&amp;results-count=100" value="3"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2018" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2018&amp;title=Data%20Protection%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1998" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1998&amp;title=Data%20Protection%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1984" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1984&amp;title=Data%20Protection%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Data</leg:term><leg:term>Protection</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>3</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Data%20Protection%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2018/12</id>
+			<title>Data Protection Act 2018</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2018/12"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2018/12/2026-09-30/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2018/12/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-09-30T10:46:18Z</updated>
+			<published>2019-08-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2018"/><ukm:Number Value="12"/><ukm:ISBN Value="9780105700128"/><ukm:CreationDate Date="2018-05-23"/>
+			
+			
+			
+			<summary>An Act to make provision for the regulation of the processing of information relating to individuals; to make provision in connection with the Information Commissioner’s functions under certain regulations relating to information; to make provision for a direct marketing code of practice; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1998/29</id>
+			<title>Data Protection Act 1998</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1998/29"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1998/29/2019-12-02/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1998/29/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-02-09T10:12:04Z</updated>
+			<published>1998-07-16T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1998"/><ukm:Number Value="29"/><ukm:ISBN Value="0105429988"/><ukm:CreationDate Date="1998-07-16"/>
+			
+			
+			<category term="Privacy and data protection"/><category term="Legislation"/>
+			<summary>An Act to make new provision for the regulation of the processing of information relating to individuals, including the obtaining, holding, use or disclosure of such information.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1984/35</id>
+			<title>Data Protection Act 1984 (repealed 1.3.2000)</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1984/35"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1984/35/2000-03-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1984/35/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:52:32Z</updated>
+			<published>1984-07-12T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1984"/><ukm:Number Value="35"/><ukm:ISBN Value="0105435848"/><ukm:CreationDate Date="1984-07-12"/>
+			
+			
+			<category term="Privacy and data protection"/><category term="Disclosure"/><category term="Compensation"/>
+			<summary>An Act to regulate the use of automatically processed information relating to individuals and the provision of services in respect of such information.</summary>
+		</entry>
+		</feed>

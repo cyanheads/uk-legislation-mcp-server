@@ -9,7 +9,7 @@
  * @module services/legislation/clml/effects
  */
 
-import { splitItemPath } from '../provision-path.js';
+import { romanValue, splitItemPath } from '../provision-path.js';
 import type { EffectRecord, EffectSide, InForceEntry, ItemPath, ProvisionRef } from '../types.js';
 import {
   attr,
@@ -126,24 +126,6 @@ const NUMBERED = /^([a-z]{0,3})(\d+)([a-z]*)$/;
 /** Paragraph letters (a, ma, aa) and roman numerals (i, xviii); longer words name a kind, not a position. */
 const ORDINAL_LETTERS = /^(?:[a-z]{1,3}|[ivxlcdm]+)$/;
 const ROMAN = /^[ivxlcdm]+$/;
-const ROMAN_VALUES: Readonly<Record<string, number>> = {
-  i: 1,
-  v: 5,
-  x: 10,
-  l: 50,
-  c: 100,
-  d: 500,
-  m: 1000,
-};
-
-function romanValue(numeral: string): number {
-  let total = 0;
-  for (let i = 0; i < numeral.length; i += 1) {
-    const value = ROMAN_VALUES[numeral.charAt(i)] ?? 0;
-    total += value < (ROMAN_VALUES[numeral.charAt(i + 1)] ?? 0) ? -value : value;
-  }
-  return total;
-}
 
 /**
  * Alphabetical, the order insertions keep: (ma) sits between (m) and (n), 45AA
@@ -230,9 +212,26 @@ function place(path: string): Placed {
 /** The last year an Act is numbered by regnal year; from 1963 its calendar path is its only path. */
 const LAST_REGNAL_YEAR = 1962;
 
-/** True when `type` is uksi and `other` a series it publishes numbers in: Welsh SIs and NI Orders in Council (Design Decision 82). */
-function inUkSiSeries(type: string, other: string): boolean {
-  return type === 'uksi' && (other === 'wsi' || other === 'nisi');
+/**
+ * The last year Welsh SIs carry UK SI numbers: from 2026 they are numbered in
+ * their own W.S.I. series, so `uksi/2026/2` and `wsi/2026/2` are two instruments.
+ */
+const LAST_SHARED_WSI_YEAR = 2025;
+
+/**
+ * True when `type` is uksi and `other` a series it publishes numbers in, in
+ * `year`: NI Orders in Council in every year, Welsh SIs in a calendar year up
+ * to 2025 (Design Decision 82).
+ */
+export function inUkSiSeries(
+  type: string,
+  other: string,
+  year: string | number | undefined,
+): boolean {
+  return (
+    type === 'uksi' &&
+    (other === 'nisi' || (other === 'wsi' && Number(year) <= LAST_SHARED_WSI_YEAR))
+  );
 }
 
 /**
@@ -240,15 +239,19 @@ function inUkSiSeries(type: string, other: string): boolean {
  * an item by several paths: one type and number, a calendar year before 1963
  * against a regnal year (which calendar year a session sat in takes a lookup to
  * know, Design Decision 64); or a UK SI number against the same year and number
- * in the Welsh SI or NI Order in Council series it is also published in (Design
- * Decision 82). Two paths without an item prefix compare whole.
+ * in the NI Order in Council series, or the Welsh SI series up to 2025, it is
+ * also published in (Design Decision 82). Two paths without an item prefix
+ * compare whole.
  */
 function sameItem(a: ItemPath | undefined, b: ItemPath | undefined): boolean {
   if (!a || !b) return a === b;
   if (a.path === b.path) return true;
   if (a.number !== b.number) return false;
   if (a.type !== b.type) {
-    return a.year === b.year && (inUkSiSeries(a.type, b.type) || inUkSiSeries(b.type, a.type));
+    return (
+      a.year === b.year &&
+      (inUkSiSeries(a.type, b.type, a.year) || inUkSiSeries(b.type, a.type, a.year))
+    );
   }
   if (a.regnal === b.regnal) return false;
   return Number(a.regnal ? b.year : a.year) <= LAST_REGNAL_YEAR;
@@ -282,10 +285,10 @@ function refsOf(effect: EffectRecord, onSide: 'affected' | 'affecting'): Ref[] {
  * in natural order (`s. 65(2)-(4)` touches `section/65/3`, not `section/65/5`).
  * Each path is compared below its own item prefix, so a URI under a pre-1963
  * Act's regnal path matches the provision of its calendar-year path, and a wsi
- * URI that of the uksi path. A citation's prefix is not a target: "Sch. 10 para.
- * 6(1)(c)" touches `schedule/10` and `schedule/10/paragraph/6`, never
- * `schedule/10/paragraph/1`. An effect that names no provision URI on that side
- * is a whole-item effect and touches every provision.
+ * URI up to 2025 that of the uksi path. A citation's prefix is not a target:
+ * "Sch. 10 para. 6(1)(c)" touches `schedule/10` and `schedule/10/paragraph/6`,
+ * never `schedule/10/paragraph/1`. An effect that names no provision URI on
+ * that side is a whole-item effect and touches every provision.
  */
 export function effectTouches(
   effect: EffectRecord,
@@ -357,12 +360,109 @@ export function effectCites(
 }
 
 /**
+ * A segment's key under `comparePaths(…, true)`: two segments compare 0 there
+ * exactly when their keys are equal. Numbers match by prefix, value and suffix
+ * (`45A` and `045a`), roman numerals by value, other ordinal letters by their
+ * lower case, and words only as written.
+ */
+function segmentKey(segment: string): string {
+  const x = segment.toLowerCase();
+  const n = NUMBERED.exec(x);
+  if (n) return `n:${n[1]}:${Number(n[2])}:${n[3]}`;
+  if (ORDINAL_LETTERS.test(x)) return ROMAN.test(x) ? `r:${romanValue(x)}` : `o:${x}`;
+  return `w:${segment}`;
+}
+
+/** The joined keys of a path's segments; a key holds no `/`, so one path's keys prefix another's exactly when the paths nest. */
+function pathKey(segments: string[]): string {
+  return segments.map(segmentKey).join('/');
+}
+
+/** The paths of one item, as {@link effectCites} places them. */
+interface ItemPaths {
+  item: ItemPath | undefined;
+  /** Each path's {@link pathKey}. */
+  keys: Set<string>;
+  segments: string[][];
+  /** `keys`, sorted, for the descendant-prefix search. */
+  sorted: string[];
+}
+
+/** True when a key in ascending `sorted` starts with `prefix`. */
+function hasPrefixed(sorted: string[], prefix: string): boolean {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if ((sorted[mid] as string) < prefix) low = mid + 1;
+    else high = mid;
+  }
+  return sorted[low]?.startsWith(prefix) ?? false;
+}
+
+/**
+ * Provision paths indexed to answer, for an effect, what
+ * `paths.some((p) => effectCites(effect, onSide, p))` answers. A provision an
+ * effect cites by itself touches a path exactly when one nests in the other
+ * with segments compared as {@link withinRef} compares them, so it is looked
+ * up by its own key, its ancestors' keys and a descendant-prefix search: a
+ * fixed number of lookups whatever the number of paths. Only a range is tested
+ * against each path in turn.
+ */
+export class CitedPaths {
+  private readonly groups: ItemPaths[] = [];
+  /** How many paths were indexed. */
+  readonly size: number;
+
+  constructor(paths: readonly string[]) {
+    this.size = paths.length;
+    const byItem = new Map<string, ItemPaths>();
+    for (const path of paths) {
+      const placed = place(path);
+      const key = placed.item?.path ?? '';
+      let group = byItem.get(key);
+      if (!group) {
+        group = { item: placed.item, keys: new Set(), segments: [], sorted: [] };
+        byItem.set(key, group);
+      }
+      group.keys.add(pathKey(placed.segments));
+      group.segments.push(placed.segments);
+    }
+    for (const group of byItem.values()) {
+      group.sorted = [...group.keys].sort();
+      this.groups.push(group);
+    }
+  }
+
+  /** True when the effect cites a provision on the given side that one of the paths touches. */
+  cites(effect: EffectRecord, onSide: 'affected' | 'affecting'): boolean {
+    return citedRefs(effect, onSide).some((ref) =>
+      this.groups.some((group) => sameItem(ref.item, group.item) && touchesAny(group, ref)),
+    );
+  }
+}
+
+/** True when a path of `group` lies within `ref` as {@link withinRef} decides. */
+function touchesAny(group: ItemPaths, { from, upTo }: Ref): boolean {
+  const single = from.length === upTo.length && from.every((s, i) => s === upTo[i]);
+  if (!single) return group.segments.some((segments) => withinRef(segments, from, upTo));
+  const keys = from.map(segmentKey);
+  for (let n = 0; n < keys.length; n += 1) {
+    if (group.keys.has(keys.slice(0, n).join('/'))) return true;
+  }
+  const own = keys.join('/');
+  /** A reference naming the item itself (no segments) has every path below it. */
+  return group.keys.has(own) || hasPrefixed(group.sorted, own === '' ? '' : `${own}/`);
+}
+
+/**
  * True when an effect was made by `item`, or for a partial path by an item
- * under it. A uksi path also matches the Welsh SI or NI Order in Council its
- * number is published as, and a partial uksi path every one of its year, as
- * legislation.gov.uk's own affecting filter does (Design Decision 90); a full
- * wsi or nisi path matches the uksi path of its number. A calendar-year path
- * does not match the regnal path a pre-1963 Act's effects name.
+ * under it. A uksi path also matches the NI Order in Council, or the Welsh SI up
+ * to 2025, its number is published as, and a partial uksi path every one of its
+ * year, as legislation.gov.uk's own affecting filter does (Design Decision 90);
+ * a full nisi path, or wsi path up to 2025, matches the uksi path of its
+ * number. A calendar-year path does not match the regnal path a pre-1963 Act's
+ * effects name.
  */
 export function effectMadeBy(effect: EffectRecord, item: ItemPath): boolean {
   const by = effect.affecting.item ? splitItemPath(effect.affecting.item)?.item : undefined;
@@ -371,8 +471,8 @@ export function effectMadeBy(effect: EffectRecord, item: ItemPath): boolean {
   if (item.number !== undefined && by.number !== item.number) return false;
   return (
     by.type === item.type ||
-    inUkSiSeries(item.type, by.type) ||
-    (item.full && inUkSiSeries(by.type, item.type))
+    inUkSiSeries(item.type, by.type, by.year) ||
+    (item.full && inUkSiSeries(by.type, item.type, by.year))
   );
 }
 

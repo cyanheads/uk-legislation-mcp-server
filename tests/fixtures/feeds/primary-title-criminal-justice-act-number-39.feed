@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=39&amp;title=Criminal%20Justice%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/>
+			<updated>2025-03-24T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:number="39" leg:title="Criminal Justice Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/search/data.feed?number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100" value="2"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="1963" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1963&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/><leg:facetYear year="1961" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=1961&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Criminal</leg:term><leg:term>Justice</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>2</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=39&amp;title=Criminal%20Justice%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/1963/39</id>
+			<title>Criminal Justice (Scotland) Act 1963</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/1963/39"/>
+			<link href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/1963/39/1993-10-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/1963/39/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-20T19:27:12Z</updated>
+			<published>1963-07-31T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1963"/><ukm:Number Value="39"/><ukm:CreationDate Date="1963-07-31"/>
+			
+			
+			<category term="Legal aid and advice"/><category term="Prisons"/><category term="Offenders"/><category term="Legislation"/>
+			<summary>An Act to amend the law of Scotland relating to the imprisonment and detention of offenders and other persons; to make further provision as to the treatment of prisoners and other persons committed to custody, including provision for their supervision within the British Islands after discharge, for the management of approved schools and for the treatment of persons detained therein; to amend the law relating to the payment of fines and detention in default of payment thereof within Great Britain; to alter the law relating to the proceedings of criminal courts in Scotland and to legal aid in such proceedings; to alter the law relating to the enforcement of warrants of arrest and the service of process in Great Britain; to provide for the execution in Scotland of warrants issued by courts in the Isle of Man; to provide for the appointment of additional judges of the Court of Session; to make certain consequential amendments to the First Offenders Act 1958 and the Criminal Justice Act 1961; and for purposes connected with the aforesaid matters.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/Eliz2/9-10/39</id>
+			<title>Criminal Justice Act 1961</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/Eliz2/9-10/39"/>
+			<link href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/2023-12-12/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/Eliz2/9-10/39/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2025-03-24T21:14:48Z</updated>
+			<published>1961-07-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="1961"/><ukm:Number Value="39"/><ukm:AlternativeNumber Category="Regnal" Value="9_and_10_Eliz_2"/><ukm:CreationDate Date="1961-07-19"/>
+			
+			
+			<category term="School welfare, behaviour and attendance"/><category term="Legal aid and advice"/><category term="Courts of law"/><category term="Offenders"/><category term="Legislation"/>
+			<summary>An Act to amend the law with respect to the powers of courts in respect of young offenders; to make further provision as to the treatment of prisoners and other persons committed to custody, including provision for their supervision after discharge, and the management of prisons, approved schools and other institutions; to re-enact with modifications and additions certain statutory provisions relating to the removal, return and supervision of prisoners within the British Islands; and for purposes connected with the matters aforesaid.</summary>
+		</entry>
+		</feed>

@@ -1,0 +1,452 @@
+<Legislation xmlns="http://www.legislation.gov.uk/namespaces/legislation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" DocumentURI="http://www.legislation.gov.uk/eur/2016/679" IdURI="http://www.legislation.gov.uk/id/eur/2016/679" NumberOfProvisions="140" xsi:schemaLocation="http://www.legislation.gov.uk/namespaces/legislation http://www.legislation.gov.uk/schema/legislation.xsd" SchemaVersion="2.0" RestrictExtent="E+W+S+N.I." RestrictStartDate="2026-09-30"><ukm:Metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dct="http://purl.org/dc/terms/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata">
+					<dc:identifier>http://www.legislation.gov.uk/eur/2016/679/annex/1/1</dc:identifier><dc:title>Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data (United Kingdom General Data Protection Regulation) (Text with EEA relevance)</dc:title><dct:alternative>Regulation (EU) 2016/679 of the European Parliament and of the Council</dct:alternative><dc:description/><dc:publisher>King's Printer of Acts of Parliament</dc:publisher><dc:source>https://webarchive.nationalarchives.gov.uk/eu-exit/https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0679-20160504</dc:source><dc:type>text</dc:type><dc:format>text/xml</dc:format><dc:language>en</dc:language><dc:modified>2026-11-24</dc:modified><dc:contributor>Expert Participation</dc:contributor><dct:valid>2026-09-30</dct:valid>
+					
+					<atom:link rel="self" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.xml" type="application/xml"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/resources" href="http://www.legislation.gov.uk/eur/2016/679/resources" title="More Resources"/>
+					
+					
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/act" href="http://www.legislation.gov.uk/eur/2016/679" title="whole act"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/introduction" href="http://www.legislation.gov.uk/eur/2016/679/introduction" title="introduction"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/signature" href="http://www.legislation.gov.uk/eur/2016/679/signature" title="signature"/>
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/body" href="http://www.legislation.gov.uk/eur/2016/679/body" title="body"/>
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/annexes" href="http://www.legislation.gov.uk/eur/2016/679/annexes" title="annexes"/>
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/date/euexitday" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/2020-01-31" title="2020-01-31"/><atom:link rel="http://www.legislation.gov.uk/def/date/euexitTransitionEnd" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/2020-12-31" title="2020-12-31"/>					
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/legislation/EffectsApplied" href="https://www.legislation.gov.uk/changes/applied/affected/eur/2016/679" title="Amended by UK"/>
+					
+					<atom:link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.rdf" title="RDF/XML"/><atom:link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.akn" title="AKN"/><atom:link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.xht" title="HTML snippet"/><atom:link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.htm" title="Website (XHTML) Default View"/><atom:link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.csv" title="CSV"/><atom:link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.pdf" title="PDF"/>
+					<atom:link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/data.html" title="HTML5 snippet"/>
+
+					
+					<atom:link rel="http://purl.org/dc/terms/tableOfContents" hreflang="en" href="http://www.legislation.gov.uk/eur/2016/679/contents" title="Table of Contents"/>
+					
+					<atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/2026-02-05" title="2026-02-05"/>
+					
+					<atom:link rel="up" href="http://www.legislation.gov.uk/eur/2016/679" title="Entire legislation"/><atom:link rel="prev" href="http://www.legislation.gov.uk/eur/2016/679/signature" title="Signature; Signature"/><atom:link rel="prevInForce" href="http://www.legislation.gov.uk/eur/2016/679/signature" title="Signature; Signature"/><atom:link rel="next" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/2" title="Provision; Annex 1(2)"/><atom:link rel="nextInForce" href="http://www.legislation.gov.uk/eur/2016/679/annex/1/2" title="Provision; Annex 1(2)"/>
+					<ukm:EUMetadata><ukm:DocumentClassification>
+            <ukm:DocumentCategory Value="euretained"/>
+            <ukm:DocumentMainType Value="EuropeanUnionRegulation"/>
+            <ukm:DocumentStatus Value="revised"/>
+         </ukm:DocumentClassification><ukm:Year Value="2016"/><ukm:Number Value="679"/><ukm:EURLexIdentifiers>
+            <ukm:Cellar Value="5f2552c2-cc45-11e6-ad7c-01aa75ed71a1"/>
+            <ukm:CELEX Value="02016R0679-20160504"/>
+            <ukm:ELI Value="reg:2016:679:2016-05-04"/>
+         </ukm:EURLexIdentifiers><ukm:EnactmentDate Date="2016-04-27"/><ukm:EURLexModified Date="2019-04-18T16:51:42Z"/><ukm:EURLexExtracted Date="2019-04-18T19:52:48Z"/><ukm:XMLGenerated Date="2020-12-11T21:55:00Z"/><ukm:XMLImported Date="2020-12-12T06:47:16Z"/><ukm:EURLexMetadata>
+            <WORK xmlns="">
+               <URI>
+                  <VALUE>http://publications.europa.eu/resource/cellar/5f2552c2-cc45-11e6-ad7c-01aa75ed71a1</VALUE>
+                  <IDENTIFIER>5f2552c2-cc45-11e6-ad7c-01aa75ed71a1</IDENTIFIER>
+                  <TYPE>cellar</TYPE>
+               </URI>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/celex/02016R0679-20160504</VALUE>
+                     <IDENTIFIER>02016R0679-20160504</IDENTIFIER>
+                     <TYPE>celex</TYPE>
+                  </URI>
+               </SAMEAS>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/consolidation/2016R0679%2F20160504</VALUE>
+                     <IDENTIFIER>2016R0679/20160504</IDENTIFIER>
+                     <TYPE>consolidation</TYPE>
+                  </URI>
+               </SAMEAS>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/2016-05-04</VALUE>
+                     <IDENTIFIER>reg:2016:679:2016-05-04</IDENTIFIER>
+                     <TYPE>eli</TYPE>
+                  </URI>
+               </SAMEAS>
+               <ACT_CONSOLIDATED_BASED_ON_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>3e485e15-11bd-11e6-ba9a-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32016R0679</VALUE>
+                        <IDENTIFIER>32016R0679</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/oj</VALUE>
+                        <IDENTIFIER>reg:2016:679:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2016_119_R_0001</VALUE>
+                        <IDENTIFIER>JOL_2016_119_R_0001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_BASED_ON_RESOURCE_LEGAL>
+               <RESOURCE_LEGAL_ID_CELEX type="data">
+                  <VALUE>02016R0679-20160504</VALUE>
+               </RESOURCE_LEGAL_ID_CELEX>
+               <WORK_ID_DOCUMENT type="data">
+                  <VALUE>consolidation:2016R0679/20160504</VALUE>
+               </WORK_ID_DOCUMENT>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>3e485e15-11bd-11e6-ba9a-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32016R0679</VALUE>
+                        <IDENTIFIER>32016R0679</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/oj</VALUE>
+                        <IDENTIFIER>reg:2016:679:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2016_119_R_0001</VALUE>
+                        <IDENTIFIER>JOL_2016_119_R_0001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <IDENTIFIER type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2016/679/2016-05-04</VALUE>
+               </IDENTIFIER>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/683d5816-5e52-11e8-ab9c-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>683d5816-5e52-11e8-ab9c-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2018_127_R_0003</VALUE>
+                        <IDENTIFIER>JOL_2018_127_R_0003</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/corrigendum/2018-05-23/oj</VALUE>
+                        <IDENTIFIER>reg:2016:679:corrigendum:2018-05-23:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32016R0679R%2802%29</VALUE>
+                        <IDENTIFIER>32016R0679R(02)</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <ACT_CONSOLIDATED_DATE type="date">
+                  <VALUE>2016-05-04</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>05</MONTH>
+                  <DAY>04</DAY>
+               </ACT_CONSOLIDATED_DATE>
+               <RESOURCE_LEGAL_DATE_ENTRY-INTO-FORCE type="date">
+                  <VALUE>2016-05-04</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>05</MONTH>
+                  <DAY>04</DAY>
+               </RESOURCE_LEGAL_DATE_ENTRY-INTO-FORCE>
+               <CREATIONDATE type="date">
+                  <VALUE>2016-12-27T16:01:41.284+01:00</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>12</MONTH>
+                  <DAY>27</DAY>
+               </CREATIONDATE>
+               <DATE type="date">
+                  <VALUE>2016-05-04</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>05</MONTH>
+                  <DAY>04</DAY>
+               </DATE>
+               <DATE type="date">
+                  <VALUE>2016-12-27</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>12</MONTH>
+                  <DAY>27</DAY>
+               </DATE>
+               <WORK_DATE_DOCUMENT type="date">
+                  <VALUE>2016-05-04</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>05</MONTH>
+                  <DAY>04</DAY>
+               </WORK_DATE_DOCUMENT>
+               <DATE_CREATION_LEGACY type="date">
+                  <VALUE>2016-12-27</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>12</MONTH>
+                  <DAY>27</DAY>
+               </DATE_CREATION_LEGACY>
+               <RESOURCE_LEGAL_HAS_TYPE_ACT_CONCEPT_TYPE_ACT type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/fd_030/VC</VALUE>
+                     <IDENTIFIER>VC</IDENTIFIER>
+                     <TYPE>fd_030</TYPE>
+                  </URI>
+                  <OP-CODE>VC</OP-CODE>
+                  <IDENTIFIER>VC</IDENTIFIER>
+                  <PREFLABEL>Consolidated text</PREFLABEL>
+               </RESOURCE_LEGAL_HAS_TYPE_ACT_CONCEPT_TYPE_ACT>
+               <BASED_ON type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>3e485e15-11bd-11e6-ba9a-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32016R0679</VALUE>
+                        <IDENTIFIER>32016R0679</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/oj</VALUE>
+                        <IDENTIFIER>reg:2016:679:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2016_119_R_0001</VALUE>
+                        <IDENTIFIER>JOL_2016_119_R_0001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </BASED_ON>
+               <WORK_ID_DOCUMENT type="data">
+                  <VALUE>celex:02016R0679-20160504</VALUE>
+               </WORK_ID_DOCUMENT>
+               <IDENTIFIER type="data">
+                  <VALUE>celex:02016R0679-20160504</VALUE>
+               </IDENTIFIER>
+               <WORK_HAS_RESOURCE-TYPE type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/resource-type/CONS_TEXT</VALUE>
+                     <IDENTIFIER>CONS_TEXT</IDENTIFIER>
+                     <TYPE>resource-type</TYPE>
+                  </URI>
+                  <OP-CODE>CONS_TEXT</OP-CODE>
+                  <IDENTIFIER>CONS_TEXT</IDENTIFIER>
+                  <PREFLABEL>Consolidated text</PREFLABEL>
+               </WORK_HAS_RESOURCE-TYPE>
+               <RESOURCE_LEGAL_NUMBER_NATURAL type="data">
+                  <VALUE>679</VALUE>
+               </RESOURCE_LEGAL_NUMBER_NATURAL>
+               <RESOURCE_LEGAL_TYPE type="data">
+                  <VALUE>R</VALUE>
+               </RESOURCE_LEGAL_TYPE>
+               <ID_SECTOR type="data">
+                  <VALUE>0</VALUE>
+               </ID_SECTOR>
+               <DATE_DOCUMENT type="date">
+                  <VALUE>2016-05-04</VALUE>
+                  <YEAR>2016</YEAR>
+                  <MONTH>05</MONTH>
+                  <DAY>04</DAY>
+               </DATE_DOCUMENT>
+               <RESOURCE_LEGAL_NUMBER_NATURAL_CELEX type="data">
+                  <VALUE>0679</VALUE>
+               </RESOURCE_LEGAL_NUMBER_NATURAL_CELEX>
+               <YEAR type="data">
+                  <VALUE>2016</VALUE>
+               </YEAR>
+               <WORK_CREATED_BY_AGENT type="concept_level">
+                  <WORK_CREATED_BY_AGENT_1 type="concept">
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/authority/corporate-body/OP_DATPRO</VALUE>
+                        <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                        <TYPE>corporate-body</TYPE>
+                     </URI>
+                     <OP-CODE>OP_DATPRO</OP-CODE>
+                     <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                     <PREFLABEL>Provisional data</PREFLABEL>
+                     <ANNOTATION>
+                        <ERROR_MESSAGE>Data missing</ERROR_MESSAGE>
+                        <QUALITY_ISSUE>DATMIS</QUALITY_ISSUE>
+                        <BUILD_INFO>cdm:CDM_3.2.3  tdm:1523  xslt:3945 saxon:9.0.0.1J JVM:1.6.0_29 metaconvJar:5.16.1 builddate:07/06/2018 16:24:27</BUILD_INFO>
+                     </ANNOTATION>
+                  </WORK_CREATED_BY_AGENT_1>
+               </WORK_CREATED_BY_AGENT>
+               <RESOURCE_LEGAL_ELI type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2016/679/2016-05-04</VALUE>
+               </RESOURCE_LEGAL_ELI>
+               <LASTMODIFICATIONDATE type="date">
+                  <VALUE>2019-04-18T18:51:42.377+02:00</VALUE>
+                  <YEAR>2019</YEAR>
+                  <MONTH>04</MONTH>
+                  <DAY>18</DAY>
+               </LASTMODIFICATIONDATE>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/c0c14e1e-b043-11e6-aab7-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>c0c14e1e-b043-11e6-aab7-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2016/679/corrigendum/2016-11-22/oj</VALUE>
+                        <IDENTIFIER>reg:2016:679:corrigendum:2016-11-22:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2016_314_R_0011</VALUE>
+                        <IDENTIFIER>JOL_2016_314_R_0011</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32016R0679R%2801%29</VALUE>
+                        <IDENTIFIER>32016R0679R(01)</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <IDENTIFIER type="data">
+                  <VALUE>consolidation:2016R0679/20160504</VALUE>
+               </IDENTIFIER>
+               <CREATED_BY type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/corporate-body/OP_DATPRO</VALUE>
+                     <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                     <TYPE>corporate-body</TYPE>
+                  </URI>
+                  <OP-CODE>OP_DATPRO</OP-CODE>
+                  <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                  <PREFLABEL>Provisional data</PREFLABEL>
+               </CREATED_BY>
+               <WORK_SUMMARIZED_BY_SUMMARY type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/e899a0de-be12-405c-84ae-34e8a22d6acd</VALUE>
+                     <IDENTIFIER>e899a0de-be12-405c-84ae-34e8a22d6acd</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/legissum/310401_2</VALUE>
+                        <IDENTIFIER>310401_2</IDENTIFIER>
+                        <TYPE>legissum</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/uriserv/310401_2</VALUE>
+                        <IDENTIFIER>310401_2</IDENTIFIER>
+                        <TYPE>uriserv</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </WORK_SUMMARIZED_BY_SUMMARY>
+               <IDENTIFIER type="data">
+                  <VALUE>02016R0679-20160504</VALUE>
+               </IDENTIFIER>
+               <ELI type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2016/679/2016-05-04</VALUE>
+               </ELI>
+               <ID_CELEX type="data">
+                  <VALUE>02016R0679-20160504</VALUE>
+               </ID_CELEX>
+               <RESOURCE_LEGAL_YEAR type="data">
+                  <VALUE>2016</VALUE>
+               </RESOURCE_LEGAL_YEAR>
+               <RESOURCE_LEGAL_INFORMATION_MISCELLANEOUS type="data">
+                  <VALUE>LASTMODIN</VALUE>
+               </RESOURCE_LEGAL_INFORMATION_MISCELLANEOUS>
+               <TYPE>cdm:work</TYPE>
+               <TYPE>cdm:act_consolidated</TYPE>
+               <TYPE>R</TYPE>
+               <TYPE>cdm:resource_legal</TYPE>
+            </WORK>
+            <EXPRESSION xmlns="">
+               <URI>
+                  <VALUE>http://publications.europa.eu/resource/cellar/5f2552c2-cc45-11e6-ad7c-01aa75ed71a1.0022</VALUE>
+                  <IDENTIFIER>5f2552c2-cc45-11e6-ad7c-01aa75ed71a1.0022</IDENTIFIER>
+                  <TYPE>cellar</TYPE>
+               </URI>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/celex/02016R0679-20160504.ENG</VALUE>
+                     <IDENTIFIER>02016R0679-20160504.ENG</IDENTIFIER>
+                     <TYPE>celex</TYPE>
+                  </URI>
+               </SAMEAS>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/consolidation/2016R0679%2F20160504.ENG</VALUE>
+                     <IDENTIFIER>2016R0679/20160504.ENG</IDENTIFIER>
+                     <TYPE>consolidation</TYPE>
+                  </URI>
+               </SAMEAS>
+               <CREATIONDATE type="date">
+                  <VALUE>2018-06-07T16:45:46.855+02:00</VALUE>
+                  <YEAR>2018</YEAR>
+                  <MONTH>06</MONTH>
+                  <DAY>07</DAY>
+               </CREATIONDATE>
+               <EXPRESSION_TITLE type="data">
+                  <VALUE>Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance) </VALUE>
+               </EXPRESSION_TITLE>
+               <TITLE type="data">
+                  <VALUE>CELEX1</VALUE>
+               </TITLE>
+               <LANG type="data">
+                  <VALUE>eng</VALUE>
+               </LANG>
+               <LASTMODIFICATIONDATE type="date">
+                  <VALUE>2019-04-18T18:51:42.378+02:00</VALUE>
+                  <YEAR>2019</YEAR>
+                  <MONTH>04</MONTH>
+                  <DAY>18</DAY>
+               </LASTMODIFICATIONDATE>
+               <TITLE type="data">
+                  <VALUE>Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance) </VALUE>
+               </TITLE>
+               <LANG type="data">
+                  <VALUE>en</VALUE>
+               </LANG>
+               <EXPRESSION_USES_LANGUAGE type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/language/ENG</VALUE>
+                     <IDENTIFIER>ENG</IDENTIFIER>
+                     <TYPE>language</TYPE>
+                  </URI>
+                  <OP-CODE>ENG</OP-CODE>
+                  <IDENTIFIER>ENG</IDENTIFIER>
+                  <PREFLABEL>English</PREFLABEL>
+                  <ALTLABEL>English</ALTLABEL>
+               </EXPRESSION_USES_LANGUAGE>
+            </EXPRESSION>
+         </ukm:EURLexMetadata><ukm:DocumentCurrentStatus><ukm:UKAmended Value="true"/></ukm:DocumentCurrentStatus></ukm:EUMetadata>
+					
+
+                    
+									 
+					<ukm:Alternatives><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2016/679/pdfs/eur_20160679_adopted_en.pdf" Date="2016-04-27" Size="982296"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2016/679/pdfs/eur_20160679_2016-05-04_en.pdf" Date="2016-05-04" Size="623086" Revised="2016-05-04"/> </ukm:Alternatives><ukm:CorrectionSlips><ukm:CorrectionSlip URI="http://www.legislation.gov.uk/eur/2016/679/pdfs/eurcs_20160679_en_001.pdf" Date="2018-05-23" Size="734639"/></ukm:CorrectionSlips>
+					
+					<ukm:Statistics>
+									<ukm:TotalParagraphs Value="140"/>
+									<ukm:BodyParagraphs Value="120"/>
+									<ukm:ScheduleParagraphs Value="20"/>
+									<ukm:AttachmentParagraphs Value="0"/>
+									<ukm:TotalImages Value="0"/>
+								</ukm:Statistics>
+				</ukm:Metadata><EURetained><Schedules RestrictStartDate="2026-02-05"><Schedule DocumentURI="http://www.legislation.gov.uk/eur/2016/679/annex/1" IdURI="http://www.legislation.gov.uk/id/eur/2016/679/annex/1" NumberOfProvisions="8" id="annex-1" RestrictStartDate="2026-02-05"><Number><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">ANNEX 1</Addition></Number><TitleBlock><Title><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">LAWFULNESS OF PROCESSING: RECOGNISED LEGITIMATE INTERESTS</Addition></Title></TitleBlock><ScheduleBody><P1group RestrictStartDate="2026-02-05"><Title><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">Disclosure for purposes of processing described in Article 6(1)(e)</Addition></Title><P1 DocumentURI="http://www.legislation.gov.uk/eur/2016/679/annex/1/1" IdURI="http://www.legislation.gov.uk/id/eur/2016/679/annex/1/1" id="annex-1-1"><Pnumber><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">1</Addition></Pnumber><P1para><Text><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">This condition is met where—</Addition></Text><P3 DocumentURI="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/a" IdURI="http://www.legislation.gov.uk/id/eur/2016/679/annex/1/1/a" id="annex-1-1-a"><Pnumber PuncBefore="(" PuncAfter=")"><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">a</Addition></Pnumber><P3para><Text><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">the processing is necessary for the purposes of making a disclosure of personal data to another person in response to a request from the other person, and</Addition></Text></P3para></P3><P3 DocumentURI="http://www.legislation.gov.uk/eur/2016/679/annex/1/1/b" IdURI="http://www.legislation.gov.uk/id/eur/2016/679/annex/1/1/b" id="annex-1-1-b"><Pnumber PuncBefore="(" PuncAfter=")"><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">b</Addition></Pnumber><P3para><Text><Addition ChangeId="effect-01-1770293776806" CommentaryRef="effect-01">the request states that the other person needs the personal data for the purposes of carrying out processing described in Article 6(1)(e) that has a legal basis that satisfies Article 6(3).</Addition></Text></P3para></P3></P1para></P1></P1group></ScheduleBody></Schedule></Schedules></EURetained><Commentaries><Commentary id="effect-01" Type="F"><Para><Text>Annex 1 inserted (5.2.2026) by <Citation URI="http://www.legislation.gov.uk/id/ukpga/2025/18" id="c2vo9bfw6-00138" Class="UnitedKingdomPublicGeneralAct" Year="2025" Number="18" Title="Data (Use and Access) Act 2025">Data (Use and Access) Act 2025 (c. 18)</Citation>, <CitationSubRef CitationRef="c2vo9bfw6-00138" id="c2vo9bfw6-00139" SectionRef="section-142-1" URI="http://www.legislation.gov.uk/id/ukpga/2025/18/section/142/1">s. 142(1)</CitationSubRef>, <CitationSubRef CitationRef="c2vo9bfw6-00138" id="c2vo9bfw6-00140" SectionRef="schedule-4" URI="http://www.legislation.gov.uk/id/ukpga/2025/18/schedule/4" Operative="true">Sch. 4</CitationSubRef>; <Citation URI="http://www.legislation.gov.uk/id/uksi/2026/82" id="c2vo9bfw6-00141" Class="UnitedKingdomStatutoryInstrument" Year="2026" Number="82" Title="The Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026">S.I. 2026/82</Citation>, <CitationSubRef CitationRef="c2vo9bfw6-00141" id="c2vo9bfw6-00142" SectionRef="regulation-2-z6" URI="http://www.legislation.gov.uk/id/uksi/2026/82/regulation/2/z6">reg. 2(z6)</CitationSubRef></Text></Para></Commentary></Commentaries></Legislation>

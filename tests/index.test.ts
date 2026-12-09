@@ -155,6 +155,7 @@ describe('createApp options', () => {
       'teardown',
       'title',
       'tools',
+      'usageReporting',
     ]);
     expect(options.skills).toBe('skills');
     expect(options.name).toBe('uk-legislation-mcp-server');
@@ -164,6 +165,13 @@ describe('createApp options', () => {
     expect(options.tools).toHaveLength(6);
     expect(options.resources).toEqual([]);
     expect(options.prompts).toEqual([]);
+  });
+
+  it('opts in to usage reports at the cyanheads receiver, which the user still has to enable', async () => {
+    const { options } = await boot(recordedRobots());
+    expect(options.usageReporting).toEqual({
+      endpoint: 'https://telemetry.cyanheads.com/v1/reports',
+    });
   });
 
   it('names every registered tool in the instructions, and no other', async () => {
@@ -191,6 +199,22 @@ describe('setup', () => {
     expect(contentText(result)).toContain('ukpga/2018/12');
     expect(app.http.calls.map((c) => c.request.url)).toEqual([ROBOTS, NUMBER_DPA]);
     expect(app.http.calls[1]?.request.headers.get('user-agent')).toBe(USER_AGENT);
+  });
+
+  it('starts the first paced request a full gap after the robots.txt read', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    try {
+      const app = await boot(recordedRobots());
+      await app.setup();
+      const pending = app.lookup();
+      await vi.advanceTimersByTimeAsync(999);
+      expect(app.http.calls.map((c) => c.request.url)).toEqual([ROBOTS]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await pending).toMatchObject({ structuredContent: { found: true } });
+      expect(app.http.calls.map((c) => c.request.url)).toEqual([ROBOTS, NUMBER_DPA]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('builds the pacer at the configured gap, ignoring the * group crawl delay', async () => {

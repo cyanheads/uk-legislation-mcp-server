@@ -1,30 +1,60 @@
 /**
  * @fileoverview Citation grammar for `uklaw_lookup_citation` — numbered UK,
  * devolved, and EU-origin citations, legislation.gov.uk URIs, and short
- * titles, each with an optional provision: a shorthand tail (`s. 45(2)(f)`,
- * `Sch. B1 para. 14`, its components optionally separated by commas), a
- * leading "section N of", or a leading "Schedule N to" (with any "paragraph N
- * of" before it nested under the Schedule) — plus the bounded text scan that
- * reads candidates out of a 300 (Multiple Choices) page.
+ * titles (with the item's own number when one closes the title, as
+ * legislation.gov.uk prints `(c. 42)`, `(S.I. 2018/625)`, a Local Act's
+ * `(c. ii)` or a Northern Ireland Act's `(c. 12) (N.I.)` after it), each
+ * with an optional provision: a shorthand tail (`s. 45(2)(f)`,
+ * `Sch. B1 para. 14`, `Annex XVII, Appendix 3`, its components optionally
+ * separated by commas), or a leading provision of clauses joined by "of", or
+ * by "to" after a Schedule, an Annex or an Appendix ("Chapter 2 of Part 3 of
+ * the …", "paragraph 3 of Schedule 2 to the …", "Appendix 3 to Annex XVII to
+ * …"), composed to the path legislation.gov.uk serves — plus the bounded text
+ * scan that reads candidates out of a 300 (Multiple Choices) page.
  * @module services/legislation/citations
  */
 
-import { parseItemInput, splitLeadingProvision, splitProvisionTail } from './provision-path.js';
+import {
+  parseItemInput,
+  romanValue,
+  splitLeadingProvision,
+  splitProvisionTail,
+} from './provision-path.js';
 import type { ItemPath } from './types.js';
+
+/** The item's own number written in brackets after a short title. */
+export type TitleSuffix =
+  /**
+   * `(c. 42)`: a chapter number, in the series of the primary legislation the
+   * title resolves to. An instrument's `(C. 24)` is its commencement number,
+   * read the same way and never compared (Design Decision 70).
+   */
+  | { kind: 'chapter'; number: string }
+  /**
+   * A series citation, `(S.I. 2018/625)`, `(W.S.I. 2026/26)`, `(2014 asp 8)`,
+   * a Local Act's chapter, its lower-case roman numeral read as the `ukla`
+   * number it spells (`(c. ii)` is 2), or a Northern Ireland Act's chapter
+   * marked `(N.I.)`, read in the Northern Ireland Act series of the title's
+   * year (`(c. 12) (N.I.)` after a 2008 title is `nia` 12); a year-less number
+   * (`(asp 8)`, `(c. ii)`) takes the title's year, else the year of the item
+   * the title resolves to.
+   */
+  | { kind: 'series'; number: string; type: string; year?: number };
 
 /** A citation as the parser read it. */
 export type ParsedCitation =
   | { kind: 'numbered'; number: string; provision?: string; type: string; year: number }
   | { item: ItemPath; kind: 'uri'; provision?: string }
   | {
-      /** A trailing `(c. N)`: the UK Act chapter number written after the title. */
-      chapter?: string;
-      kind: 'title';
-      provision?: string;
-      title: string;
-      year?: number;
+      item: ItemPath;
+      kind: 'uri';
+      /** A shorthand provision written beside the URI, other than the `provision` the URI carries. */
+      otherProvision: string;
+      provision: string;
     }
-  | { kind: 'unparsed' };
+  | { kind: 'title'; provision?: string; suffix?: TitleSuffix; title: string; year?: number }
+  /** Not read as a citation; `guidance` says why when the form was read but names no series. */
+  | { guidance?: string; kind: 'unparsed' };
 
 const MIN_YEAR = 1267;
 const MAX_YEAR = 2100;
@@ -32,6 +62,49 @@ const MAX_YEAR = 2100;
 function validYear(year: number): boolean {
   return year >= MIN_YEAR && year <= MAX_YEAR;
 }
+
+/**
+ * The Northern Ireland Act series a chapter marked `(N.I.)` is numbered in,
+ * by calendar year: Acts of the Northern Ireland Parliament (`apni`) 1921 to
+ * 1972, Acts of the Northern Ireland Assembly (`nia`) from 2000, the years
+ * legislation.gov.uk holds items of each. No Act series covers the years
+ * between, when Northern Ireland primary legislation was made by Order in
+ * Council, apart from the 1974 Measures (`mnia`).
+ */
+const NI_ACT_SERIES = {
+  apni: { from: 1921, to: 1972 },
+  nia: { from: 2000, to: MAX_YEAR },
+} as const;
+
+/** The Northern Ireland Act series numbering `year`; undefined for a year neither covers. */
+function niActType(year: number): 'apni' | 'nia' | undefined {
+  if (year >= NI_ACT_SERIES.apni.from && year <= NI_ACT_SERIES.apni.to) return 'apni';
+  if (year >= NI_ACT_SERIES.nia.from && year <= NI_ACT_SERIES.nia.to) return 'nia';
+  return;
+}
+
+/**
+ * Why a Northern Ireland chapter `number` of `year`, a year no Northern Ireland
+ * Act series covers, names no item, and how to find what it can mean. Between
+ * the two series an Order in Council carries its `N.I.` number as an
+ * alternative number in a listing of that year, so the listing finds it with
+ * no title.
+ */
+function niYearGuidance(year: number, number: string): string {
+  const { apni, nia } = NI_ACT_SERIES;
+  const series = `No Northern Ireland Act series covers ${year}: Acts of the Northern Ireland Parliament (apni) run from ${apni.from} to ${apni.to}, and Acts of the Northern Ireland Assembly (nia) from ${nia.from}.`;
+  if (year < apni.from) return `${series} Check the year.`;
+  const measures = year === 1974;
+  return `${series} Between those years Northern Ireland primary legislation was made by Order in Council (nisi), cited as S.I. YYYY/N (N.I. M)${measures ? ', and in 1974 also by Measure of the Northern Ireland Assembly (mnia)' : ''}. An Order lists its N.I. number as an alternative number: call uklaw_search_legislation with types ${measures ? 'nisi and mnia' : 'nisi'}, year ${year} and limit 100, and pick the result whose alternative number is NI ${number}${measures ? ', or the Measure meant' : ''}. Otherwise check the year.`;
+}
+
+/** The Northern Ireland marker, `N.I.` or `NI`. */
+const NI = String.raw`N\.?\s*I\.?`;
+/** A chapter marked as a Northern Ireland Act's, `c. 5 (N.I.)`. */
+const NI_MARKED_CHAPTER = String.raw`c\.?\s*(\d+)\s*\(\s*${NI}\s*\)`;
+
+/** A Northern Ireland Act's chapter, `2016 c. 5 (N.I.)`. */
+const NI_CHAPTER = new RegExp(String.raw`^(\d{4})\s*${NI_MARKED_CHAPTER}$`, 'i');
 
 /** Two-digit EU years: 50–99 → 19xx, else 20xx. */
 function expandYear(raw: string): number {
@@ -42,18 +115,69 @@ function expandYear(raw: string): number {
 
 const SERIES = String.raw`(?:\s*\([^)]*\))*`;
 const SLASH_OR_NO = String.raw`\s*(?:/|No\.?)\s*`;
+/** A Local Act's chapter, `c. ii`: `c` is itself a numeral letter, so a dot or a space follows it. */
+const LOCAL_CHAPTER = String.raw`c(?:\.\s*|\s+)([ivxlcdm]+)`;
+
+const ROMAN_STEPS: readonly (readonly [number, string])[] = [
+  [1000, 'm'],
+  [900, 'cm'],
+  [500, 'd'],
+  [400, 'cd'],
+  [100, 'c'],
+  [90, 'xc'],
+  [50, 'l'],
+  [40, 'xl'],
+  [10, 'x'],
+  [9, 'ix'],
+  [5, 'v'],
+  [4, 'iv'],
+  [1, 'i'],
+];
+
+/**
+ * The `ukla` number a Local Act's lower-case roman chapter spells (`xxii` →
+ * `22`): legislation.gov.uk numbers Local Acts in arabic in their paths and
+ * listings. Undefined for a numeral not in its standard spelling (`iiii`,
+ * `ic`), so a misspelt chapter never names some other item. One pass sums the
+ * numeral and one re-spells the sum, each linear in the numeral.
+ */
+function localActNumber(numeral: string): string | undefined {
+  const value = romanValue(numeral);
+  let spelt = '';
+  let rest = value;
+  for (const [step, letters] of ROMAN_STEPS) {
+    for (; rest >= step; rest -= step) spelt += letters;
+  }
+  return value > 0 && spelt === numeral ? String(value) : undefined;
+}
+
+/** The type code of a devolved Act series as written (`asp`, `anaw`, `asc`, `nawm`): Measures of Senedd Cymru are `mwa`. */
+function devolvedType(written: string): string {
+  const series = written.toLowerCase();
+  return series === 'nawm' ? 'mwa' : series;
+}
 
 const NUMBERED: readonly {
   pattern: RegExp;
-  build: (m: RegExpExecArray) => { type: string; year: string; number: string };
+  build: (m: RegExpExecArray) => { type: string; year: string; number: string } | undefined;
 }[] = [
   {
     pattern: /^(\d{4})\s*c\.?\s*(\d+)$/i,
     build: (m) => ({ type: 'ukpga', year: m[1] as string, number: m[2] as string }),
   },
   {
-    pattern: /^(\d{4})\s*c\.?\s*(\d+)\s*\(\s*N\.?\s*I\.?\s*\)$/i,
-    build: (m) => ({ type: 'nia', year: m[1] as string, number: m[2] as string }),
+    pattern: new RegExp(String.raw`^(\d{4})\s*${LOCAL_CHAPTER}$`),
+    build: (m) => {
+      const number = localActNumber(m[2] as string);
+      return number ? { type: 'ukla', year: m[1] as string, number } : undefined;
+    },
+  },
+  {
+    pattern: NI_CHAPTER,
+    build: (m) => {
+      const type = niActType(Number(m[1]));
+      return type ? { type, year: m[1] as string, number: m[2] as string } : undefined;
+    },
   },
   {
     pattern: new RegExp(
@@ -61,6 +185,14 @@ const NUMBERED: readonly {
       'i',
     ),
     build: (m) => ({ type: 'ssi', year: m[1] as string, number: m[2] as string }),
+  },
+  {
+    // Welsh SIs from 2026, numbered in their own series (W.S.I. 2026/2), not the UK SI one.
+    pattern: new RegExp(
+      String.raw`^W\.?\s*S\.?\s*I\.?\s*(\d{4})${SLASH_OR_NO}(\d+)${SERIES}$`,
+      'i',
+    ),
+    build: (m) => ({ type: 'wsi', year: m[1] as string, number: m[2] as string }),
   },
   {
     pattern: new RegExp(String.raw`^S\.?\s*I\.?\s*(\d{4})${SLASH_OR_NO}(\d+)${SERIES}$`, 'i'),
@@ -73,7 +205,7 @@ const NUMBERED: readonly {
   {
     pattern: /^(\d{4})\s+(asp|anaw|asc|nawm)\s+(\d+)$/i,
     build: (m) => ({
-      type: (m[2] as string).toLowerCase() === 'nawm' ? 'mwa' : (m[2] as string).toLowerCase(),
+      type: devolvedType(m[2] as string),
       year: m[1] as string,
       number: m[3] as string,
     }),
@@ -129,14 +261,119 @@ const DEFINED_NAMES: ReadonlyMap<string, { type: string; year: number; number: s
   ['uk gdpr', { type: 'eur', year: 2016, number: '679' }],
 ]);
 
-/** A UK Act chapter number closing a title: `Human Rights Act 1998 (c. 42)`. */
-const CHAPTER_SUFFIX = /\(\s*c\.?\s*(\d+)\s*\)$/i;
+/** A numbered citation through the `NUMBERED` grammar; undefined when none reads it with a valid year. */
+function parseNumbered(text: string): { type: string; year: number; number: string } | undefined {
+  for (const { pattern, build } of NUMBERED) {
+    const m = pattern.exec(text);
+    const built = m ? build(m) : undefined;
+    if (!built) continue;
+    const y = Number(built.year);
+    if (validYear(y)) return { type: built.type, year: y, number: String(Number(built.number)) };
+  }
+  return;
+}
+
+/** A chapter number after a title, `(c. 42)`, with any Statutes in Force reference after it (`c. 34, SIF 28:1`). */
+const CHAPTER_NUMBER = /^c\.?\s*(\d+)(?:(?:\s*,\s*|\s+)SIF\s*\d+(?::\d+)?)?$/i;
+
+/** A devolved Act or Measure number after a title, its year left to the title (`asp 8`). */
+const YEARLESS_ACT = /^(asp|anaw|asc|nawm)\s*(\d+)$/i;
+
+/** A Local Act's chapter after a title, its year left to the title (`c. ii`). */
+const YEARLESS_LOCAL_ACT = new RegExp(`^${LOCAL_CHAPTER}$`);
+
+/** A Northern Ireland Act's chapter after a title, its series left to the title's year (`c. 12 (N.I.)`). */
+const YEARLESS_NI_CHAPTER = new RegExp(`^${NI_MARKED_CHAPTER}$`, 'i');
+
+/** The marker legislation.gov.uk prints after a Northern Ireland Act's chapter, `(N.I.)`. */
+const NI_MARKER = new RegExp(`^${NI}$`, 'i');
+
+/** A title's closing number as read, before a Northern Ireland chapter is given the series of the title's year. */
+type ReadNumber = TitleSuffix | { kind: 'niChapter'; number: string };
+
+/**
+ * The bracketed group closing `text`, with at most one bracket level inside it
+ * (`(S.I. 2017/1098 (W. 278))`): where it opens, and the text inside it.
+ * Undefined when `text` does not close on one. One backward pass that stops at
+ * the opening bracket, so linear in the text.
+ */
+function closingGroup(text: string): { inner: string; start: number } | undefined {
+  if (!text.endsWith(')')) return;
+  let depth = 0;
+  for (let at = text.length - 1; at >= 0; at -= 1) {
+    const char = text[at];
+    if (char === ')') {
+      depth += 1;
+      if (depth > 2) return;
+    } else if (char === '(') {
+      depth -= 1;
+      if (depth === 0) return { start: at, inner: text.slice(at + 1, -1).trim() };
+    }
+  }
+  return;
+}
+
+/**
+ * The closing group holding a title's number: a closing `(N.I.)` is read with
+ * the group before it, so `(c. 12) (N.I.)` reads as `c. 12 (N.I.)`, as
+ * `(c. 12 (N.I.))` does. At most two backward passes, so linear in the text.
+ */
+function numberGroup(text: string): { inner: string; start: number } | undefined {
+  const group = closingGroup(text);
+  if (!group || !NI_MARKER.test(group.inner)) return group;
+  const prior = closingGroup(text.slice(0, group.start).trimEnd());
+  return prior ? { start: prior.start, inner: `${prior.inner} (N.I.)` } : group;
+}
+
+/** Reads the number in a title's closing brackets; undefined when they hold no series number. */
+function readSuffix(inner: string): ReadNumber | undefined {
+  const chapter = CHAPTER_NUMBER.exec(inner);
+  if (chapter) return { kind: 'chapter', number: String(Number(chapter[1])) };
+  const ni = YEARLESS_NI_CHAPTER.exec(inner);
+  if (ni) return { kind: 'niChapter', number: String(Number(ni[1])) };
+  const local = YEARLESS_LOCAL_ACT.exec(inner);
+  const localNumber = local ? localActNumber(local[1] as string) : undefined;
+  if (localNumber) return { kind: 'series', type: 'ukla', number: localNumber };
+  const act = YEARLESS_ACT.exec(inner);
+  if (act) {
+    return { kind: 'series', type: devolvedType(act[1] as string), number: String(Number(act[2])) };
+  }
+  const numbered = parseNumbered(inner);
+  return numbered ? { kind: 'series', ...numbered } : undefined;
+}
+
+/**
+ * A title's closing number as its suffix, `year` being the title's: a Northern
+ * Ireland chapter is the number of the Northern Ireland Act series of that
+ * year, a plain chapter when the title has no year, and undefined (left in the
+ * title) for a year no series covers, so it never names an item of a guessed
+ * type.
+ */
+function titleSuffix(read: ReadNumber, year: number | undefined): TitleSuffix | undefined {
+  if (read.kind !== 'niChapter') return read;
+  if (year === undefined) return { kind: 'chapter', number: read.number };
+  const type = niActType(year);
+  return type ? { kind: 'series', type, number: read.number } : undefined;
+}
 
 // Punctuation closing a head or title; the lookbehind starts a match only where a run starts, keeping it linear.
 const TRAILING_PUNCTUATION = /(?<![\s,;:.])[\s,;:.]+$/;
 
 /** A four-digit year written as its own word. */
 const YEAR = /\b\d{4}\b/g;
+
+/** The last four-digit year written in `text`, when it is a valid year. */
+function yearOf(text: string): number | undefined {
+  const last = text.match(YEAR)?.at(-1);
+  const year = last !== undefined ? Number(last) : undefined;
+  return year !== undefined && validYear(year) ? year : undefined;
+}
+
+/** The year a parsed short title carries: that of the number written after it when that has one, else the title's. */
+export function titleYear(parsed: Extract<ParsedCitation, { kind: 'title' }>): number | undefined {
+  const { suffix } = parsed;
+  return suffix?.kind === 'series' ? (suffix.year ?? parsed.year) : parsed.year;
+}
 
 /** Parses a citation, URI, or short title. */
 export function parseCitation(raw: string): ParsedCitation {
@@ -151,7 +388,11 @@ export function parseCitation(raw: string): ParsedCitation {
   if (isUrl || /^[a-z]+\/\S+$/.test(cleanHead)) {
     const parsed = parseItemInput(cleanHead);
     if (parsed?.item.full) {
-      const path = parsed.provision ?? provision;
+      const own = parsed.provision;
+      if (own && provision && provision !== own) {
+        return { kind: 'uri', item: parsed.item, provision: own, otherProvision: provision };
+      }
+      const path = own ?? provision;
       return { kind: 'uri', item: parsed.item, ...(path ? { provision: path } : {}) };
     }
     if (isUrl) return { kind: 'unparsed' };
@@ -159,35 +400,35 @@ export function parseCitation(raw: string): ParsedCitation {
 
   const tail = provision ? { provision } : {};
 
-  for (const { pattern, build } of NUMBERED) {
-    const m = pattern.exec(cleanHead);
-    if (!m) continue;
-    const { type, year, number } = build(m);
-    const y = Number(year);
-    if (!validYear(y)) continue;
-    return { kind: 'numbered', type, year: y, number: String(Number(number)), ...tail };
-  }
+  const numbered = parseNumbered(cleanHead);
+  if (numbered) return { kind: 'numbered', ...numbered, ...tail };
   const eu = parseEu(cleanHead);
   if (eu) return { kind: 'numbered', ...eu, ...tail };
   const defined = DEFINED_NAMES.get(normalizeTitle(cleanHead));
   if (defined) return { kind: 'numbered', ...defined, ...tail };
+  /** A Northern Ireland chapter `parseNumbered` left unread: its year has no Northern Ireland Act series. */
+  const niChapter = NI_CHAPTER.exec(cleanHead);
+  const niYear = Number(niChapter?.[1]);
+  if (niChapter && validYear(niYear)) {
+    return {
+      kind: 'unparsed',
+      guidance: niYearGuidance(niYear, String(Number(niChapter[2]))),
+    };
+  }
 
   if (!/[A-Za-z]/.test(cleanHead)) return { kind: 'unparsed' };
-  const withChapter = CHAPTER_SUFFIX.exec(cleanHead);
-  const chapterTitle = withChapter
-    ? cleanHead.slice(0, withChapter.index).replace(TRAILING_PUNCTUATION, '')
-    : undefined;
-  const [title, chapter] =
-    chapterTitle && /[A-Za-z]/.test(chapterTitle)
-      ? [chapterTitle, String(Number(withChapter?.[1]))]
-      : [cleanHead, undefined];
-  const lastYear = title.match(YEAR)?.at(-1);
-  const year = lastYear !== undefined ? Number(lastYear) : undefined;
+  const group = numberGroup(cleanHead);
+  const read = group ? readSuffix(group.inner) : undefined;
+  const before =
+    group && read ? cleanHead.slice(0, group.start).replace(TRAILING_PUNCTUATION, '') : '';
+  const suffix = read && /[A-Za-z]/.test(before) ? titleSuffix(read, yearOf(before)) : undefined;
+  const title = suffix ? before : cleanHead;
+  const year = yearOf(title);
   return {
     kind: 'title',
     title,
-    ...(year !== undefined && validYear(year) ? { year } : {}),
-    ...(chapter ? { chapter } : {}),
+    ...(year !== undefined ? { year } : {}),
+    ...(suffix ? { suffix } : {}),
     ...tail,
   };
 }

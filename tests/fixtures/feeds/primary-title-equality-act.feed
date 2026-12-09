@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Equality%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Equality%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;title=Equality%20Act&amp;results-count=100"/>
+			<updated>2026-10-30T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:title="Equality Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/title/equality%20act/data.feed?results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;title=Equality%20Act&amp;results-count=100" value="4"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2023" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2023&amp;title=Equality%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2014" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2014&amp;title=Equality%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2010" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2010&amp;title=Equality%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2006" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2006&amp;title=Equality%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Equality</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>4</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;title=Equality%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2023/51</id>
+			<title>Worker Protection (Amendment of Equality Act 2010) Act 2023</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2023/51"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2023/51/2024-10-26/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2023/51/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-10-25T23:10:00Z</updated>
+			<published>2023-10-30T15:46:07.413799Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2023"/><ukm:Number Value="51"/><ukm:ISBN Value="9780105702375"/><ukm:CreationDate Date="2023-10-26"/>
+			
+			
+			
+			<summary>An Act to make provision in relation to the duties of employers and the protection of workers under the Equality Act 2010.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2014/9</id>
+			<title>International Development (Gender Equality) Act 2014</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2014/9"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2014/9/2014-05-13/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2014/9/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-05T02:07:35Z</updated>
+			<published>2014-03-14T08:33:12.541Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2014"/><ukm:Number Value="9"/><ukm:ISBN Value="9780105409144"/><ukm:CreationDate Date="2014-03-13"/>
+			
+			
+			
+			<summary>An Act to promote gender equality in the provision by the Government of development assistance and humanitarian assistance to countries outside the United Kingdom, and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2010/15</id>
+			<title>Equality Act 2010</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2010/15"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2010/15/2026-10-30/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2010/15/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-10-30T16:26:02Z</updated>
+			<published>2011-02-24T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2010"/><ukm:Number Value="15"/><ukm:ISBN Value="9780105415107"/><ukm:CreationDate Date="2010-04-08"/>
+			
+			
+			<category term="Access for disabled people"/><category term="Taxi and minicab licences"/><category term="Employment regulations"/><category term="Sexual discrimination"/><category term="Further and higher education management"/>
+			<summary>An Act to make provision to require Ministers of the Crown and others when making strategic decisions about the exercise of their functions to have regard to the desirability of reducing socio-economic inequalities; to reform and harmonise equality law and restate the greater part of the enactments relating to discrimination and harassment related to certain personal characteristics; to enable certain employers to be required to publish information about the differences in pay between male and female employees; to prohibit victimisation in certain circumstances; to require the exercise of certain functions to be with regard to the need to eliminate discrimination and other prohibited conduct; to enable duties to be imposed in relation to the exercise of public procurement functions; to increase equality of opportunity; to amend the law relating to rights and responsibilities in family relationships; and for connected purposes.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2006/3</id>
+			<title>Equality Act 2006</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2006/3"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2006/3/2024-10-26/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2006/3/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-11-01T11:08:35Z</updated>
+			<published>2006-02-16T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2006"/><ukm:Number Value="3"/><ukm:ISBN Value="0105403067"/><ukm:CreationDate Date="2006-02-16"/>
+			
+			
+			<category term="Civil and human rights"/><category term="Legislation"/><category term="Religious discrimination"/>
+			<summary>An Act to make provision for the establishment of the Commission for Equality and Human Rights; to dissolve the Equal Opportunities Commission, the Commission for Racial Equality and the Disability Rights Commission; to make provision about discrimination on grounds of religion or belief; to enable provision to be made about discrimination on grounds of sexual orientation; to impose duties relating to sex discrimination on persons performing public functions; to amend the Disability Discrimination Act 1995; and for connected purposes.</summary>
+		</entry>
+		</feed>

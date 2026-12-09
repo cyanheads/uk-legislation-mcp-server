@@ -18,7 +18,7 @@ import {
   validationError,
 } from '@cyanheads/mcp-ts-core/errors';
 import { defaultIsTransient, type Pacer, withRetry } from '@cyanheads/mcp-ts-core/utils';
-import type { CachedResponse, ResponseCache } from './response-cache.js';
+import type { CachedResponse, DerivedState, ResponseCache } from './response-cache.js';
 import { ORIGIN } from './urls.js';
 
 /** What a request fetches; decides which statuses are results and how redirects are handled. */
@@ -235,6 +235,24 @@ export class LegislationClient {
   /** A fresh request allowance for one tool call. */
   budget(maxRequests: number, deadlineMs = 45_000): CallBudget {
     return new CallBudget(maxRequests, this.now() + deadlineMs, this.now);
+  }
+
+  /**
+   * The state kept on the cache entry an `ok` result was served from, while
+   * that entry still holds the result's body: a 304 renewal or a stale serve
+   * keeps it, a refetch or an eviction drops it.
+   */
+  derived(served: { body: string; url: string }): DerivedState | undefined {
+    return this.cache.derived(served.url, served.body);
+  }
+
+  /**
+   * Keeps state built from an `ok` result's body on the cache entry it was
+   * served from, counted in the cache bound, while that entry holds the body
+   * ({@link ResponseCache.keep}).
+   */
+  keep(served: { body: string; url: string }, state: DerivedState): void {
+    this.cache.keep(served.url, served.body, state);
   }
 
   /**

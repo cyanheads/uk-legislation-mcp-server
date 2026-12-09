@@ -71,6 +71,12 @@ describe('searchUrl', () => {
   it('drops empty title and text values', () => {
     expect(searchUrl({ ...base, title: '', text: '' })).toBe('/all/data.feed?results-count=20');
   });
+
+  it('narrows a title search to one number, after the title', () => {
+    expect(
+      searchUrl({ ...base, types: ['primary'], title: 'Criminal Justice Act', number: '44' }),
+    ).toBe('/primary/data.feed?title=Criminal%20Justice%20Act&number=44&results-count=20');
+  });
 });
 
 describe('document URLs', () => {

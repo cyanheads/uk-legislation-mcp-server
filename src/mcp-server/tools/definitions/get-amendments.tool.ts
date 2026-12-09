@@ -18,7 +18,7 @@ import {
   parseItemInput,
   splitProvisionExtent,
 } from '@/services/legislation/provision-path.js';
-import { codesIn } from '@/services/legislation/reference-data.js';
+import { codesIn, EU_TYPE_CODES } from '@/services/legislation/reference-data.js';
 import type { ItemPath } from '@/services/legislation/types.js';
 import { attributionLines, renderEffect } from './_markdown.js';
 import {
@@ -51,6 +51,53 @@ const PRE_1994 =
 /** The latest year legislation.gov.uk refuses in a changes feed's affecting segment: every such path 404s, effects or not (Design Decision 90). */
 const LAST_REFUSED_AFFECTING_YEAR = 2001;
 
+/**
+ * Standalone provisions holding every provision under one child keyword: legislation.gov.uk
+ * addresses a Schedule as schedule/N and an Annex as annex/N, never under schedules or annexes,
+ * so the scan matches the child keyword, as for a container provision, whole-item effects
+ * included. A `Map`, because the key is caller input.
+ */
+const HELD_UNDER: ReadonlyMap<string, string> = new Map([
+  ['schedules', 'schedule'],
+  ['annexes', 'annex'],
+]);
+
+/**
+ * Where the provisions inside a standalone provision sit when no one path holds them, so no
+ * effect names it, and the uklaw_get_document read whose outline lists their paths; undefined
+ * when effects can be matched to it. The introduction of UK legislation, the signature, the
+ * explanatory note and the note as to earlier commencement orders hold no provision at a path
+ * of their own, so effects naming them match as for any provision.
+ */
+function heldElsewhere(
+  provision: string,
+  item: ItemPath,
+): { listedBy: string; where: string } | undefined {
+  const itemOutline = `uklaw_get_document with item ${item.path} and no provision`;
+  if (provision === 'body') {
+    return {
+      where:
+        "the body's Parts, sections, articles and regulations sit at their own paths (part/2, section/45, article/5)",
+      listedBy: `${itemOutline} lists their paths in the item's outline`,
+    };
+  }
+  if (provision === 'attachments') {
+    return {
+      where: 'each attachment sits at a path of its own (attachment/1, attachment/2, …)',
+      listedBy: `${itemOutline} lists their paths at the end of the item's outline`,
+    };
+  }
+  // The item outline lists no recital: only a read of the introduction itself outlines them.
+  if (provision === 'introduction' && EU_TYPE_CODES.has(item.type)) {
+    return {
+      where:
+        "an EU instrument's recitals sit at their own paths (division/1, division/2, …) or have none",
+      listedBy: `uklaw_get_document with item ${item.path} and provision introduction lists their paths in its outline`,
+    };
+  }
+  return undefined;
+}
+
 /** True when legislation.gov.uk refuses a normalized item path as a changes feed's affecting segment. */
 function refusedAsAffecting(path: string): boolean {
   const year = /^[a-z]+\/(\d{4})(?:\/|$)/.exec(path)?.[1];
@@ -64,10 +111,12 @@ function matchedLocally(feed: string, madeBy: ItemPath): string {
 
 /**
  * Message and recovery for a regnal item or counterpart (Design Decision 64).
- * An item on the affected side is indexed under its calendar year. On the
- * affecting side the feeds hold effects made from 1994 on, so a pre-1963 Act
- * there is reached through the other item's feed. A counterpart is dropped and
- * filtered by its effect side.
+ * An item on the affected side is indexed under its calendar year, where
+ * upstream records some of its effects at the calendar-year path, which the
+ * Acts of two sessions can share: the recovery says which effects there are
+ * the Act's. On the affecting side the feeds hold effects made from 1994 on,
+ * so a pre-1963 Act there is reached through the other item's feed. A
+ * counterpart is dropped and filtered by its effect side.
  */
 function regnalRefusal(
   field: 'item' | 'counterpart',
@@ -76,25 +125,32 @@ function regnalRefusal(
   provision?: string,
 ): { hint: string; message: string } {
   const message = `${field} "${item.path}" addresses ${item.full ? 'a pre-1963 Act' : 'the Acts of a pre-1963 session'} by regnal year; legislation.gov.uk's changes feeds index effects by calendar year and chapter number, so they cannot be queried by this path.`;
-  const keep = `keep the effects whose ${side}.item ${item.full ? `is ${item.path}` : `starts with ${item.path}/`}`;
-  if (field === 'counterpart') {
-    const route = `Call again without counterpart and ${keep}.`;
-    return { message, hint: side === 'affecting' ? `${PRE_1994} ${route}` : route };
-  }
   if (side === 'affecting') {
+    const keep = `keep the effects whose affecting.item ${item.full ? `is ${item.path}` : `starts with ${item.path}/`}`;
     return {
       message,
-      hint: `${PRE_1994} To see what ${item.path} changed, call uklaw_get_amendments on the amended item (direction affected) and ${keep}, or read that item's annotations with uklaw_get_document.`,
+      hint:
+        field === 'counterpart'
+          ? `${PRE_1994} Call again without counterpart and ${keep}.`
+          : `${PRE_1994} To see what ${item.path} changed, call uklaw_get_amendments on the amended item (direction affected) and ${keep}, or read that item's annotations with uklaw_get_document.`,
+    };
+  }
+  if (field === 'counterpart') {
+    return {
+      message,
+      hint: item.full
+        ? `Call again without counterpart. An effect is on ${item.path} when its affected.item is ${item.path} or its provision URIs sit under it; one naming only its calendar-year path (uklaw_get_document reports item.year) may be on another Act, as two sessions sitting in one calendar year can share a chapter number.`
+        : `Call again without counterpart. An effect is on an Act of the session when its affected.item or its provision URIs sit under ${item.path}/; one naming only a calendar-year path of a year the session sat in may be on an Act of another session.`,
     };
   }
   // The provision filter matches a URI under the regnal path from the calendar path, so the provision rides the call.
   if (item.full) {
     return {
       message,
-      hint: `Call uklaw_get_amendments with item ${item.type}/YYYY/${item.number}${provision ? ` and provision ${provision}` : ''}, where YYYY is the calendar year uklaw_get_document reports as item.year for ${item.path}, and ${keep}: two sessions sitting in one calendar year can share a chapter number.`,
+      hint: `Call uklaw_get_amendments with item ${item.type}/YYYY/${item.number}${provision ? ` and provision ${provision}` : ''}, where YYYY is the calendar year uklaw_get_document reports as item.year for ${item.path}. An effect is on ${item.path} when its affected.item is ${item.path} or its provision URIs sit under it; one naming only the calendar-year path may be on another Act, as two sessions sitting in one calendar year can share a chapter number.`,
     };
   }
-  const route = `Call uklaw_get_amendments with item ${item.type}/YYYY for each calendar year the session ${item.path} sat in (uklaw_get_document reports item.year for any Act of it), and ${keep}.`;
+  const route = `Call uklaw_get_amendments with item ${item.type}/YYYY for each calendar year the session ${item.path} sat in (uklaw_get_document reports item.year for any Act of it). An effect is on an Act of the session when its affected.item or its provision URIs sit under ${item.path}/; one naming only a calendar-year path may be on an Act of another session.`;
   const hint = provision
     ? `${route} provision filters one Act: pass it with that Act's calendar-year path, ${item.type}/YYYY/{number}.`
     : route;
@@ -109,7 +165,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
   auth: ['tool:uklaw_get_amendments:read'],
   input: z.object({
     item: ItemInput.describe(
-      `Item path or legislation.gov.uk URI (ukpga/2018/12), or a partial path: a type (uksi) or type and year (ukpga/2018). Get a full path from uklaw_lookup_citation or uklaw_search_legislation. A pre-1963 Act takes its calendar year (ukpga/1925/20, not ukpga/Geo5/15-16/20); its effects name the regnal path, and two sessions in one year can share a number. Drafts (${DRAFT_TYPES.join(', ')}) are not in the changes feeds.`,
+      `Item path or legislation.gov.uk URI (ukpga/2018/12), or a partial path: a type (uksi) or type and year (ukpga/2018). Get a full path from uklaw_lookup_citation or uklaw_search_legislation. A pre-1963 Act takes its calendar year (ukpga/1925/20, not ukpga/Geo5/15-16/20); its effects name the regnal path or that calendar-year path, which two sessions in one year can share, so an effect naming only the calendar-year path may be on another Act. Drafts (${DRAFT_TYPES.join(', ')}) are not in the changes feeds.`,
     ),
     direction: blankAsUnset(z.enum(['affected', 'affecting']).default('affected')).describe(
       'affected: changes made to item. affecting: changes item makes to other legislation; for an item dated 2001 or earlier legislation.gov.uk lists these only per amended item, passed as counterpart.',
@@ -121,7 +177,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       'unapplied: effects not yet applied to the revised text; applied: already applied; all: both.',
     ),
     provision: blankAsUnset(ProvisionInput.optional()).describe(
-      'Keep only effects touching this provision of item (path or shorthand, e.g. section/45 or s. 45), including effects on the whole item. Needs a full item path. legislation.gov.uk cannot filter by provision, so each call scans up to 1,500 effects; continue with next_cursor.',
+      "Keep only effects touching this provision of item (path or shorthand, e.g. section/45 or s. 45), including effects on the whole item; schedules keeps those inside any Schedule, annexes inside any Annex. body, attachments and an EU instrument's introduction are refused: pass a provision inside them. A provision item carries must be this one. Needs a full item path. legislation.gov.uk cannot filter by provision, so each call scans up to 1,500 effects; continue with next_cursor.",
     ),
     limit: limitField(
       LIMIT_CAP,
@@ -203,7 +259,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       severity: 'notice',
       when: 'item or counterpart is a pre-1963 regnal path (ukpga/Geo5/15-16/20, aep/Ann/6): the changes feeds index effects by calendar year and chapter number only.',
       recovery:
-        'Query the Act by its calendar-year path (ukpga/1925/20 for ukpga/Geo5/15-16/20; uklaw_get_document reports item.year) and keep the effects that name the regnal item.',
+        'Query the Act by its calendar-year path (ukpga/1925/20 for ukpga/Geo5/15-16/20; uklaw_get_document reports item.year): an effect naming the regnal path is on the Act, and one naming only the calendar-year path may be on another Act sharing it.',
     },
     {
       reason: 'draft_item',
@@ -217,9 +273,9 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       reason: 'invalid_provision',
       code: JsonRpcErrorCode.ValidationError,
       severity: 'notice',
-      when: 'provision cannot be normalized.',
+      when: "provision cannot be normalized, conflicts with a provision embedded in item, or is body, attachments or an EU instrument's introduction, whose provisions sit at paths of their own.",
       recovery:
-        'Pass a provision path such as section/45 or schedule/2/paragraph/3; uklaw_list_reference topic provision_paths lists the forms.',
+        "Pass a provision path such as section/45 or schedule/2/paragraph/3; uklaw_list_reference topic provision_paths lists the forms. In place of body or attachments pass a path from the item's outline in uklaw_get_document, and in place of an EU instrument's introduction one from the outline of a uklaw_get_document read of introduction; or call without provision.",
     },
     {
       reason: 'provision_needs_full_item',
@@ -304,7 +360,26 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         );
       }
       // Effects name provisions without an extent, so a trailing extent is dropped, as parseItemInput drops one from an item URI.
-      provision = splitProvisionExtent(normalized).provision;
+      const own = splitProvisionExtent(normalized).provision;
+      if (provision && provision !== own) {
+        throw ctx.fail(
+          'invalid_provision',
+          `item carries provision ${provision} but provision is ${own}; pass one of them.`,
+        );
+      }
+      provision = own;
+    }
+    const held = provision ? heldElsewhere(provision, parsed.item) : undefined;
+    if (held) {
+      throw ctx.fail(
+        'invalid_provision',
+        `provision ${provision} names no path the provisions inside it sit under: ${held.where}. Effects name those paths, never ${provision}, so none can be matched to it.`,
+        {
+          recovery: {
+            hint: `Call uklaw_get_amendments without provision to list every effect on ${parsed.item.path}, or pass one provision inside ${provision}: ${held.listedBy}. When that read returns text rather than an outline, it lists no paths: call without provision.`,
+          },
+        },
+      );
     }
     if (parsed.item.regnal) {
       const { message, hint } = regnalRefusal('item', parsed.item, input.direction, provision);
@@ -392,7 +467,8 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
           ? { counterpart: { item: counterpart.item, local: local !== undefined } }
           : {}),
         status: input.status,
-        ...(provision ? { provision } : {}),
+        // schedules and annexes are matched as the keyword their members sit under.
+        ...(provision ? { provision: HELD_UNDER.get(provision) ?? provision } : {}),
         limit: served.limit,
         position,
       },

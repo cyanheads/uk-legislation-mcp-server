@@ -1,0 +1,436 @@
+<Legislation xmlns="http://www.legislation.gov.uk/namespaces/legislation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" DocumentURI="http://www.legislation.gov.uk/eur/2006/1907" IdURI="http://www.legislation.gov.uk/id/eur/2006/1907" NumberOfProvisions="173" xsi:schemaLocation="http://www.legislation.gov.uk/namespaces/legislation http://www.legislation.gov.uk/schema/legislation.xsd" SchemaVersion="2.0" RestrictExtent="E+W+S+N.I." RestrictStartDate="2026-08-06"><ukm:Metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dct="http://purl.org/dc/terms/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata">
+					<dc:identifier>http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3</dc:identifier><dc:title>Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)</dc:title><dct:alternative>Regulation (EC) No 1907/2006 of the European Parliament and of the Council</dct:alternative><dc:description>Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)</dc:description><dc:publisher>King's Printer of Acts of Parliament</dc:publisher><dc:source>https://webarchive.nationalarchives.gov.uk/eu-exit/https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02006R1907-20200824</dc:source><dc:type>text</dc:type><dc:format>text/xml</dc:format><dc:language>en</dc:language><dc:modified>2026-09-30</dc:modified><dc:contributor>Expert Participation</dc:contributor><dct:valid>2026-08-06</dct:valid>
+					
+					<atom:link rel="self" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.xml" type="application/xml"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/resources" href="http://www.legislation.gov.uk/eur/2006/1907/resources" title="More Resources"/>
+					
+					
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/act" href="http://www.legislation.gov.uk/eur/2006/1907" title="whole act"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/introduction" href="http://www.legislation.gov.uk/eur/2006/1907/introduction" title="introduction"/><atom:link rel="http://www.legislation.gov.uk/def/navigation/signature" href="http://www.legislation.gov.uk/eur/2006/1907/signature" title="signature"/>
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/body" href="http://www.legislation.gov.uk/eur/2006/1907/body" title="body"/>
+					<atom:link rel="http://www.legislation.gov.uk/def/navigation/annexes" href="http://www.legislation.gov.uk/eur/2006/1907/annexes" title="annexes"/>
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/date/euexitday" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2020-01-31" title="2020-01-31"/><atom:link rel="http://www.legislation.gov.uk/def/date/euexitTransitionEnd" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2020-12-31" title="2020-12-31"/>					
+					
+					<atom:link rel="http://www.legislation.gov.uk/def/legislation/EffectsApplied" href="https://www.legislation.gov.uk/changes/applied/affected/eur/2006/1907" title="Amended by UK"/>
+					
+					<atom:link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.rdf" title="RDF/XML"/><atom:link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.akn" title="AKN"/><atom:link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.xht" title="HTML snippet"/><atom:link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.htm" title="Website (XHTML) Default View"/><atom:link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.csv" title="CSV"/><atom:link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.pdf" title="PDF"/>
+					<atom:link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/data.html" title="HTML5 snippet"/>
+
+					
+					<atom:link rel="http://purl.org/dc/terms/tableOfContents" hreflang="en" href="http://www.legislation.gov.uk/eur/2006/1907/contents" title="Table of Contents"/>
+					
+					<atom:link rel="http://purl.org/dc/terms/replaces" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2025-02-27" title="2025-02-27"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2007-11-23" title="2007-11-23"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2008-10-12" title="2008-10-12"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2009-01-20" title="2009-01-20"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2009-06-27" title="2009-06-27"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2011-12-10" title="2011-12-10"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2012-06-01" title="2012-06-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2012-06-05" title="2012-06-05"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2012-10-09" title="2012-10-09"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2013-03-06" title="2013-03-06"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2014-04-10" title="2014-04-10"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2014-08-22" title="2014-08-22"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-01-01" title="2015-01-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-03-23" title="2015-03-23"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-05-13" title="2015-05-13"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-06-01" title="2015-06-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-09-25" title="2015-09-25"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2015-12-27" title="2015-12-27"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2016-02-03" title="2016-02-03"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2016-03-08" title="2016-03-08"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2016-04-01" title="2016-04-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2016-07-14" title="2016-07-14"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2016-10-11" title="2016-10-11"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2017-01-02" title="2017-01-02"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2017-03-02" title="2017-03-02"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2017-07-04" title="2017-07-04"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2017-10-10" title="2017-10-10"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2018-01-31" title="2018-01-31"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2018-03-01" title="2018-03-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2018-05-09" title="2018-05-09"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2018-12-01" title="2018-12-01"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2019-01-07" title="2019-01-07"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2019-07-02" title="2019-07-02"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2020-07-04" title="2020-07-04"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2020-08-24" title="2020-08-24"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2020-12-31" title="2020-12-31"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2021-09-30" title="2021-09-30"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2025-02-27" title="2025-02-27"/><atom:link rel="http://purl.org/dc/terms/hasVersion" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/2026-04-01" title="2026-04-01"/>
+					
+					<atom:link rel="up" href="http://www.legislation.gov.uk/eur/2006/1907" title="Entire legislation"/><atom:link rel="prev" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/2" title="Appendix; Annex XVII Appendix 2"/><atom:link rel="prevInForce" href="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/2" title="Appendix; Annex XVII Appendix 2"/>
+					<ukm:EUMetadata><ukm:DocumentClassification>
+            <ukm:DocumentCategory Value="euretained"/>
+            <ukm:DocumentMainType Value="EuropeanUnionRegulation"/>
+            <ukm:DocumentStatus Value="revised"/>
+         </ukm:DocumentClassification><ukm:Year Value="2006"/><ukm:Number Value="1907"/><ukm:EURLexIdentifiers>
+            <ukm:Cellar Value="fee00501-e6d8-11ea-ad25-01aa75ed71a1"/>
+            <ukm:CELEX Value="02006R1907-20200824"/>
+         </ukm:EURLexIdentifiers><ukm:EnactmentDate Date="2006-12-18"/><ukm:EURLexModified Date="2020-10-27T12:36:24Z"/><ukm:EURLexExtracted Date="2020-10-27T14:36:23Z"/><ukm:XMLGenerated Date="2020-12-10T21:40:39Z"/><ukm:XMLImported Date="unknown"/><ukm:XMLImported Date="2020-12-10T21:56:39Z"/><ukm:CreatedBy Label="Provisional data" URI="http://publications.europa.eu/resource/authority/corporate-body/OP_DATPRO"/><ukm:EURLexMetadata>
+            <WORK xmlns="">
+               <URI>
+                  <VALUE>http://publications.europa.eu/resource/cellar/fee00501-e6d8-11ea-ad25-01aa75ed71a1</VALUE>
+                  <IDENTIFIER>fee00501-e6d8-11ea-ad25-01aa75ed71a1</IDENTIFIER>
+                  <TYPE>cellar</TYPE>
+               </URI>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/celex/02006R1907-20200824</VALUE>
+                     <IDENTIFIER>02006R1907-20200824</IDENTIFIER>
+                     <TYPE>celex</TYPE>
+                  </URI>
+               </SAMEAS>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/consolidation/2006R1907%2F20200824</VALUE>
+                     <IDENTIFIER>2006R1907/20200824</IDENTIFIER>
+                     <TYPE>consolidation</TYPE>
+                  </URI>
+               </SAMEAS>
+               <BASED_ON type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/5a380587-970b-46c6-80b0-985dd1d4812d</VALUE>
+                     <IDENTIFIER>5a380587-970b-46c6-80b0-985dd1d4812d</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2006/1907/oj</VALUE>
+                        <IDENTIFIER>reg:2006:1907:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2006_396_R_NS001</VALUE>
+                        <IDENTIFIER>JOL_2006_396_R_NS001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32006R1907</VALUE>
+                        <IDENTIFIER>32006R1907</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </BASED_ON>
+               <RESOURCE_LEGAL_TYPE type="data">
+                  <VALUE>R</VALUE>
+               </RESOURCE_LEGAL_TYPE>
+               <WORK_HAS_RESOURCE-TYPE type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/resource-type/CONS_TEXT</VALUE>
+                     <IDENTIFIER>CONS_TEXT</IDENTIFIER>
+                     <TYPE>resource-type</TYPE>
+                  </URI>
+                  <OP-CODE>CONS_TEXT</OP-CODE>
+                  <IDENTIFIER>CONS_TEXT</IDENTIFIER>
+                  <PREFLABEL>Consolidated text</PREFLABEL>
+               </WORK_HAS_RESOURCE-TYPE>
+               <WORK_ID_DOCUMENT type="data">
+                  <VALUE>celex:02006R1907-20200824</VALUE>
+               </WORK_ID_DOCUMENT>
+               <ID_SECTOR type="data">
+                  <VALUE>0</VALUE>
+               </ID_SECTOR>
+               <ELI type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2006/1907/2020-08-24</VALUE>
+               </ELI>
+               <WORK_CREATED_BY_AGENT type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/corporate-body/OP_DATPRO</VALUE>
+                     <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                     <TYPE>corporate-body</TYPE>
+                  </URI>
+                  <OP-CODE>OP_DATPRO</OP-CODE>
+                  <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                  <PREFLABEL>Provisional data</PREFLABEL>
+               </WORK_CREATED_BY_AGENT>
+               <WORK_ID_DOCUMENT type="data">
+                  <VALUE>consolidation:2006R1907/20200824</VALUE>
+               </WORK_ID_DOCUMENT>
+               <RESOURCE_LEGAL_ID_CELEX type="data">
+                  <VALUE>02006R1907-20200824</VALUE>
+               </RESOURCE_LEGAL_ID_CELEX>
+               <CREATIONDATE type="date">
+                  <VALUE>2020-08-25T15:43:17.012+02:00</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>25</DAY>
+               </CREATIONDATE>
+               <DATE_CREATION_LEGACY type="date">
+                  <VALUE>2020-08-25</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>25</DAY>
+               </DATE_CREATION_LEGACY>
+               <WORK_DATE_DOCUMENT type="date">
+                  <VALUE>2020-08-24</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>24</DAY>
+               </WORK_DATE_DOCUMENT>
+               <ID_CELEX type="data">
+                  <VALUE>02006R1907-20200824</VALUE>
+               </ID_CELEX>
+               <DATE type="date">
+                  <VALUE>2020-08-24</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>24</DAY>
+               </DATE>
+               <ACT_CONSOLIDATED_DATE type="date">
+                  <VALUE>2020-08-24</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>24</DAY>
+               </ACT_CONSOLIDATED_DATE>
+               <RESOURCE_LEGAL_NUMBER_NATURAL_CELEX type="data">
+                  <VALUE>1907</VALUE>
+               </RESOURCE_LEGAL_NUMBER_NATURAL_CELEX>
+               <VERSION type="data">
+                  <VALUE>final</VALUE>
+               </VERSION>
+               <DATE_DOCUMENT type="date">
+                  <VALUE>2020-08-24</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>24</DAY>
+               </DATE_DOCUMENT>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/ac3f6098-e825-11ea-ad25-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>ac3f6098-e825-11ea-ad25-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2020_279_R_0004</VALUE>
+                        <IDENTIFIER>JOL_2020_279_R_0004</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32006R1907R%2812%29</VALUE>
+                        <IDENTIFIER>32006R1907R(12)</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <RESOURCE_LEGAL_ELI type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2006/1907/2020-08-24</VALUE>
+               </RESOURCE_LEGAL_ELI>
+               <CREATED_BY type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/corporate-body/OP_DATPRO</VALUE>
+                     <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                     <TYPE>corporate-body</TYPE>
+                  </URI>
+                  <OP-CODE>OP_DATPRO</OP-CODE>
+                  <IDENTIFIER>OP_DATPRO</IDENTIFIER>
+                  <PREFLABEL>Provisional data</PREFLABEL>
+               </CREATED_BY>
+               <ACT_CONSOLIDATED_BASED_ON_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/5a380587-970b-46c6-80b0-985dd1d4812d</VALUE>
+                     <IDENTIFIER>5a380587-970b-46c6-80b0-985dd1d4812d</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2006/1907/oj</VALUE>
+                        <IDENTIFIER>reg:2006:1907:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2006_396_R_NS001</VALUE>
+                        <IDENTIFIER>JOL_2006_396_R_NS001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32006R1907</VALUE>
+                        <IDENTIFIER>32006R1907</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_BASED_ON_RESOURCE_LEGAL>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/5a380587-970b-46c6-80b0-985dd1d4812d</VALUE>
+                     <IDENTIFIER>5a380587-970b-46c6-80b0-985dd1d4812d</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2006/1907/oj</VALUE>
+                        <IDENTIFIER>reg:2006:1907:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2006_396_R_NS001</VALUE>
+                        <IDENTIFIER>JOL_2006_396_R_NS001</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32006R1907</VALUE>
+                        <IDENTIFIER>32006R1907</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <RESOURCE_LEGAL_NUMBER_NATURAL type="data">
+                  <VALUE>1907</VALUE>
+               </RESOURCE_LEGAL_NUMBER_NATURAL>
+               <LASTMODIFICATIONDATE type="date">
+                  <VALUE>2020-10-27T13:36:24.497+01:00</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>10</MONTH>
+                  <DAY>27</DAY>
+               </LASTMODIFICATIONDATE>
+               <IDENTIFIER type="data">
+                  <VALUE>http://data.europa.eu/eli/reg/2006/1907/2020-08-24</VALUE>
+               </IDENTIFIER>
+               <IDENTIFIER type="data">
+                  <VALUE>02006R1907-20200824</VALUE>
+               </IDENTIFIER>
+               <RESOURCE_LEGAL_YEAR type="data">
+                  <VALUE>2006</VALUE>
+               </RESOURCE_LEGAL_YEAR>
+               <IDENTIFIER type="data">
+                  <VALUE>consolidation:2006R1907/20200824</VALUE>
+               </IDENTIFIER>
+               <YEAR type="data">
+                  <VALUE>2006</VALUE>
+               </YEAR>
+               <DATE type="date">
+                  <VALUE>2020-08-25</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>25</DAY>
+               </DATE>
+               <IDENTIFIER type="data">
+                  <VALUE>celex:02006R1907-20200824</VALUE>
+               </IDENTIFIER>
+               <RESOURCE_LEGAL_DATE_ENTRY-INTO-FORCE type="date">
+                  <VALUE>2020-08-24</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>24</DAY>
+               </RESOURCE_LEGAL_DATE_ENTRY-INTO-FORCE>
+               <WORK_SUMMARIZED_BY_SUMMARY type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/2b72ba57-ac0e-4973-a4d5-5a80dea2149f</VALUE>
+                     <IDENTIFIER>2b72ba57-ac0e-4973-a4d5-5a80dea2149f</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/uriserv/l21282</VALUE>
+                        <IDENTIFIER>l21282</IDENTIFIER>
+                        <TYPE>uriserv</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/legissum/l21282</VALUE>
+                        <IDENTIFIER>l21282</IDENTIFIER>
+                        <TYPE>legissum</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </WORK_SUMMARIZED_BY_SUMMARY>
+               <ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL type="link">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/cellar/5098033d-d618-11ea-adf7-01aa75ed71a1</VALUE>
+                     <IDENTIFIER>5098033d-d618-11ea-adf7-01aa75ed71a1</IDENTIFIER>
+                     <TYPE>cellar</TYPE>
+                  </URI>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/oj/JOL_2020_252_R_0003</VALUE>
+                        <IDENTIFIER>JOL_2020_252_R_0003</IDENTIFIER>
+                        <TYPE>oj</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/eli/reg/2020/1149/oj</VALUE>
+                        <IDENTIFIER>reg:2020:1149:oj</IDENTIFIER>
+                        <TYPE>eli</TYPE>
+                     </URI>
+                  </SAMEAS>
+                  <SAMEAS>
+                     <URI>
+                        <VALUE>http://publications.europa.eu/resource/celex/32020R1149</VALUE>
+                        <IDENTIFIER>32020R1149</IDENTIFIER>
+                        <TYPE>celex</TYPE>
+                     </URI>
+                  </SAMEAS>
+               </ACT_CONSOLIDATED_CONSOLIDATES_RESOURCE_LEGAL>
+               <TYPE>cdm:resource_legal</TYPE>
+               <TYPE>R</TYPE>
+               <TYPE>cdm:work</TYPE>
+               <TYPE>cdm:act_consolidated</TYPE>
+            </WORK>
+            <EXPRESSION xmlns="">
+               <URI>
+                  <VALUE>http://publications.europa.eu/resource/cellar/fee00501-e6d8-11ea-ad25-01aa75ed71a1.0007</VALUE>
+                  <IDENTIFIER>fee00501-e6d8-11ea-ad25-01aa75ed71a1.0007</IDENTIFIER>
+                  <TYPE>cellar</TYPE>
+               </URI>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/consolidation/2006R1907%2F20200824.ENG</VALUE>
+                     <IDENTIFIER>2006R1907/20200824.ENG</IDENTIFIER>
+                     <TYPE>consolidation</TYPE>
+                  </URI>
+               </SAMEAS>
+               <SAMEAS>
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/celex/02006R1907-20200824.ENG</VALUE>
+                     <IDENTIFIER>02006R1907-20200824.ENG</IDENTIFIER>
+                     <TYPE>celex</TYPE>
+                  </URI>
+               </SAMEAS>
+               <EXPRESSION_TITLE type="data">
+                  <VALUE>Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)Text with EEA relevance</VALUE>
+                  <LANG>en</LANG>
+               </EXPRESSION_TITLE>
+               <VERSION type="data">
+                  <VALUE>001</VALUE>
+               </VERSION>
+               <LANG type="data">
+                  <VALUE>en</VALUE>
+               </LANG>
+               <CREATIONDATE type="date">
+                  <VALUE>2020-08-25T19:37:22.551+02:00</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>08</MONTH>
+                  <DAY>25</DAY>
+               </CREATIONDATE>
+               <LASTMODIFICATIONDATE type="date">
+                  <VALUE>2020-09-10T22:01:10.437+02:00</VALUE>
+                  <YEAR>2020</YEAR>
+                  <MONTH>09</MONTH>
+                  <DAY>10</DAY>
+               </LASTMODIFICATIONDATE>
+               <EXPRESSION_USES_LANGUAGE type="concept">
+                  <URI>
+                     <VALUE>http://publications.europa.eu/resource/authority/language/ENG</VALUE>
+                     <IDENTIFIER>ENG</IDENTIFIER>
+                     <TYPE>language</TYPE>
+                  </URI>
+                  <OP-CODE>ENG</OP-CODE>
+                  <IDENTIFIER>ENG</IDENTIFIER>
+                  <PREFLABEL>English</PREFLABEL>
+                  <ALTLABEL>English</ALTLABEL>
+               </EXPRESSION_USES_LANGUAGE>
+               <LANG type="data">
+                  <VALUE>eng</VALUE>
+               </LANG>
+               <EXPRESSION_VERSION type="data">
+                  <VALUE>001</VALUE>
+               </EXPRESSION_VERSION>
+               <TITLE type="data">
+                  <VALUE>Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)Text with EEA relevance</VALUE>
+                  <LANG>en</LANG>
+               </TITLE>
+            </EXPRESSION>
+         </ukm:EURLexMetadata><ukm:DocumentCurrentStatus><ukm:UKAmended Value="true"/></ukm:DocumentCurrentStatus></ukm:EUMetadata>
+					
+
+                    
+									 
+					<ukm:Alternatives><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_adopted_en.pdf" Date="2006-12-18" Size="1864477"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2007-11-23_en.pdf" Date="2007-11-23" Size="1206216" Revised="2007-11-23"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2008-10-12_en.pdf" Date="2008-10-12" Size="1260694" Revised="2008-10-12"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2009-01-20_en.pdf" Date="2009-01-20" Size="1283724" Revised="2009-01-20"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2009-02-20_en.pdf" Date="2009-02-20" Size="1366793" Revised="2009-02-20"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2009-06-27_en.pdf" Date="2009-06-27" Size="1333461" Revised="2009-06-27"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2010-04-02_en.pdf" Date="2010-04-02" Size="1346333" Revised="2010-04-02"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2010-12-01_en.pdf" Date="2010-12-01" Size="3126143" Revised="2010-12-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2011-02-21_en.pdf" Date="2011-02-21" Size="3126859" Revised="2011-02-21"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2011-03-06_en.pdf" Date="2011-03-06" Size="3097916" Revised="2011-03-06"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2011-05-05_en.pdf" Date="2011-05-05" Size="3114620" Revised="2011-05-05"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2011-12-10_en.pdf" Date="2011-12-10" Size="3114717" Revised="2011-12-10"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2012-06-01_en.pdf" Date="2012-06-01" Size="3991801" Revised="2012-06-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2012-06-05_en.pdf" Date="2012-06-05" Size="3986735" Revised="2012-06-05"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2012-10-09_en.pdf" Date="2012-10-09" Size="4097571" Revised="2012-10-09"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2013-03-06_en.pdf" Date="2013-03-06" Size="4071057" Revised="2013-03-06"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2013-04-21_en.pdf" Date="2013-04-21" Size="4072712" Revised="2013-04-21"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2013-07-01_en.pdf" Date="2013-07-01" Size="4098564" Revised="2013-07-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2014-04-10_en.pdf" Date="2014-04-10" Size="4104671" Revised="2014-04-10"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2014-08-22_en.pdf" Date="2014-08-22" Size="4169711" Revised="2014-08-22"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-01-01_en.pdf" Date="2015-01-01" Size="4140717" Revised="2015-01-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-03-23_en.pdf" Date="2015-03-23" Size="4144032" Revised="2015-03-23"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-05-13_en.pdf" Date="2015-05-13" Size="4177435" Revised="2015-05-13"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-06-01_en.pdf" Date="2015-06-01" Size="4229843" Revised="2015-06-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-09-25_en.pdf" Date="2015-09-25" Size="4187888" Revised="2015-09-25"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2015-12-27_en.pdf" Date="2015-12-27" Size="4182299" Revised="2015-12-27"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-02-03_en.pdf" Date="2016-02-03" Size="4196830" Revised="2016-02-03"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-03-08_en.pdf" Date="2016-03-08" Size="4393270" Revised="2016-03-08"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-04-01_en.pdf" Date="2016-04-01" Size="4619309" Revised="2016-04-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-06-21_en.pdf" Date="2016-06-21" Size="4618274" Revised="2016-06-21"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-07-14_en.pdf" Date="2016-07-14" Size="4541958" Revised="2016-07-14"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2016-10-11_en.pdf" Date="2016-10-11" Size="3949461" Revised="2016-10-11"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2017-01-02_en.pdf" Date="2017-01-02" Size="4167965" Revised="2017-01-02"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2017-03-02_en.pdf" Date="2017-03-02" Size="4178240" Revised="2017-03-02"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2017-07-04_en.pdf" Date="2017-07-04" Size="4216587" Revised="2017-07-04"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2017-10-10_en.pdf" Date="2017-10-10" Size="4227790" Revised="2017-10-10"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2018-01-31_en.pdf" Date="2018-01-31" Size="4041649" Revised="2018-01-31"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2018-03-01_en.pdf" Date="2018-03-01" Size="4063860" Revised="2018-03-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2018-05-09_en.pdf" Date="2018-05-09" Size="4525457" Revised="2018-05-09"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2018-12-01_en.pdf" Date="2018-12-01" Size="4600653" Revised="2018-12-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2019-01-07_en.pdf" Date="2019-01-07" Size="4611272" Revised="2019-01-07"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2019-07-02_en.pdf" Date="2019-07-02" Size="4842404" Revised="2019-07-02"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2019-10-30_en.pdf" Date="2019-10-30" Size="4771598" Revised="2019-10-30"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2020-01-01_en.pdf" Date="2020-01-01" Size="4839948" Revised="2020-01-01"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2020-02-27_en.pdf" Date="2020-02-27" Size="4899224" Revised="2020-02-27"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2020-04-28_en.pdf" Date="2020-04-28" Size="5146146" Revised="2020-04-28"/><ukm:Alternative URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eur_20061907_2020-08-24_en.pdf" Date="2020-08-24" Size="5191387" Revised="2020-08-24"/> </ukm:Alternatives><ukm:CorrectionSlips><ukm:CorrectionSlip URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eurcs_20061907_en_001.pdf" Date="2007-05-29" Size="1786754"/><ukm:CorrectionSlip URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eurcs_20061907_en_002.pdf" Date="2008-05-31" Size="30087"/><ukm:CorrectionSlip URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eurcs_20061907_en_003.pdf" Date="2009-02-05" Size="32154"/></ukm:CorrectionSlips>
+					
+					<ukm:Statistics>
+									<ukm:TotalParagraphs Value="1263"/>
+									<ukm:BodyParagraphs Value="169"/>
+									<ukm:ScheduleParagraphs Value="1094"/>
+									<ukm:AttachmentParagraphs Value="0"/>
+									<ukm:TotalImages Value="2"/>
+								</ukm:Statistics>
+				</ukm:Metadata><EURetained><Schedules RestrictExtent="E+W+S+N.I." RestrictStartDate="2026-05-21"><Schedule DocumentURI="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII" IdURI="http://www.legislation.gov.uk/id/eur/2006/1907/annex/XVII" id="annex-XVII" RestrictExtent="E+W+S+N.I." RestrictStartDate="2026-04-01"><Number><Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true">ANNEX XVII
+            </Substitution></Number><TitleBlock><Title>
+                  <Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true"><Substitution ChangeId="O005001M003" CommentaryRef="c000007">RESTRICTIONS ON THE MANUFACTURE, PLACING ON THE MARKET AND USE OF CERTAIN DANGEROUS SUBSTANCES, MIXTURES AND ARTICLES</Substitution></Substitution>
+               </Title></TitleBlock><Appendix DocumentURI="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3" IdURI="http://www.legislation.gov.uk/id/eur/2006/1907/annex/XVII/appendix/3" id="annex-XVII-appendix-3" RestrictStartDate="2009-06-27" RestrictExtent="E+W+S+N.I."><Number><Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true">
+                  Appendix 3
+               </Substitution></Number><TitleBlock><Title>
+                     <Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true"><Substitution ChangeId="O005001M233" CommentaryRef="c000007">Entry 29 — Mutagens: category 1A 
+                     </Substitution></Substitution><CommentaryRef Ref="effect-02"/><Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true"><Substitution ChangeId="O005001M233" CommentaryRef="c000007">
+                     .../category 1 
+                     </Substitution></Substitution><CommentaryRef Ref="effect-02"/><Substitution ChangeId="O001001M002" CommentaryRef="c000001" Correction="true"><Substitution ChangeId="O005001M233" CommentaryRef="c000007">
+                     ...</Substitution></Substitution>
+                  </Title></TitleBlock><AppendixBody><P DocumentURI="http://www.legislation.gov.uk/eur/2006/1907/annex/XVII/appendix/3/paragraph/1" IdURI="http://www.legislation.gov.uk/id/eur/2006/1907/annex/XVII/appendix/3/paragraph/1" id="annex-XVII-appendix-3-paragraph-1" RestrictStartDate="2008-10-12" RestrictExtent="E+W+S+N.I."><Text/></P></AppendixBody></Appendix></Schedule></Schedules></EURetained><Commentaries><Commentary Type="X" Source="EU" id="c000001"><Para><Text>Substituted by <Citation URI="http://www.legislation.gov.uk/eur/2006/1907/pdfs/eurcs_20061907_en_001.pdf" id="cc00001" Class="EuropeanUnionCorrigendum" Year="2006" Number="1907" Title="Corrigendum to Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Official Journal of the European Union L 396 of 30 December 2006)">Corrigendum to Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Official Journal of the European Union L 396 of 30 December 2006)</Citation>.</Text></Para></Commentary><Commentary Type="F" Source="EU" id="c000007"><Para><Text>Substituted by <Citation URI="http://www.legislation.gov.uk/id/eur/2009/552" id="cc00028" Class="EuropeanUnionRegulation" Year="2009" Number="552" Title="Commission Regulation (EC) No 552/2009 of 22 June 2009 amending Regulation (EC) No 1907/2006 of the European Parliament and of the Council on the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH) as regards Annex XVII (Text with EEA relevance)">Commission Regulation (EC) No 552/2009 of 22 June 2009 amending Regulation (EC) No 1907/2006 of the European Parliament and of the Council on the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH) as regards Annex XVII (Text with EEA relevance)</Citation>.</Text></Para></Commentary><Commentary id="effect-02" Type="F"><Para><Text>Words in Annex 17 Appendix 3 heading omitted (31.12.2020) by virtue of <Citation URI="http://www.legislation.gov.uk/id/uksi/2019/720" id="chnfl3xq4-02310" Class="UnitedKingdomStatutoryInstrument" Year="2019" Number="720" Title="The Chemicals (Health and Safety) and Genetically Modified Organisms (Contained Use) (Amendment etc.) (EU Exit) Regulations 2019">The Chemicals (Health and Safety) and Genetically Modified Organisms (Contained Use) (Amendment etc.) (EU Exit) Regulations 2019 (S.I. 2019/720)</Citation>, <CitationSubRef CitationRef="chnfl3xq4-02310" id="chnfl3xq4-02311" SectionRef="regulation-1-2" URI="http://www.legislation.gov.uk/id/uksi/2019/720/regulation/1/2">reg. 1(2)</CitationSubRef>, <CitationSubRef CitationRef="chnfl3xq4-02310" id="chnfl3xq4-02312" SectionRef="schedule-2-paragraph-11" URI="http://www.legislation.gov.uk/id/uksi/2019/720/schedule/2/paragraph/11" Operative="true">Sch. 2 para. 11</CitationSubRef>; <Citation URI="http://www.legislation.gov.uk/id/ukpga/2020/1" id="chnfl3xq4-02313" Year="2020" Class="UnitedKingdomPublicGeneralAct" Number="1">2020 c. 1</Citation>, <CitationSubRef CitationRef="chnfl3xq4-02313" id="chnfl3xq4-02314" SectionRef="schedule-5-paragraph-1-1" URI="http://www.legislation.gov.uk/id/ukpga/2020/1/schedule/5/paragraph/1/1">Sch. 5 para. 1(1)</CitationSubRef></Text></Para></Commentary></Commentaries></Legislation>

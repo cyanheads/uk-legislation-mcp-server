@@ -3,8 +3,9 @@
  * through the injected fetch fake and real pacers: per-kind accept-lists,
  * manual redirects (paced and budgeted), the response cache with TTL caps and
  * `If-Modified-Since` revalidation, stale bodies served when revalidation is
- * refused, 403/429 mapping inside the paced task, retries, budget and deadline,
- * and the response size cap.
+ * refused, state kept on the entry an answer was served from, 403/429 mapping
+ * inside the paced task, retries, budget and deadline, and the response size
+ * cap.
  * @module tests/services/legislation/legislation-client.test
  */
 
@@ -12,7 +13,11 @@ import { JsonRpcErrorCode, McpError, rateLimited } from '@cyanheads/mcp-ts-core/
 import { createMockContext } from '@cyanheads/mcp-ts-core/testing';
 import { createPacer, type Pacer, type PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isCannotStart, MAX_BODY_BYTES } from '@/services/legislation/legislation-client.js';
+import {
+  isCannotStart,
+  MAX_BODY_BYTES,
+  type UpstreamResult,
+} from '@/services/legislation/legislation-client.js';
 import { ResponseCache } from '@/services/legislation/response-cache.js';
 import {
   clml,
@@ -470,6 +475,111 @@ describe('LegislationClient — cache', () => {
       expect(up.paths()).toHaveLength(2);
     },
   );
+
+  describe('state kept on the entry an answer was served from', () => {
+    /** The `ok` answer a `get` returned; fails on any other kind. */
+    const okOf = (result: UpstreamResult) => {
+      if (result.kind !== 'ok') throw new Error(`expected an ok answer, got ${result.kind}`);
+      return result;
+    };
+    const s45 = () => clml('ukpga-2018-12-section-45.xml', { lastModified: LAST_MODIFIED });
+    const kept = { bytes: 10 };
+
+    it('keeps it across a 304 revalidation', async () => {
+      const clock = testClock();
+      const up = createUpstream(
+        [
+          { path: S45, once: true, respond: s45() },
+          { path: S45, once: true, respond: status(304, { 'cache-control': 'max-age=3600' }) },
+        ],
+        { clock },
+      );
+      const first = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      up.client.keep(first, kept);
+      clock.t += 3_601_000;
+      const second = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      expect(up.paths()).toHaveLength(2);
+      expect(up.client.derived(second)).toBe(kept);
+    });
+
+    it.each([
+      [403, {}],
+      [429, { 'retry-after': '120' }],
+    ] as const)('keeps it when the revalidation is refused with %i', async (code, headers) => {
+      const clock = testClock();
+      const up = createUpstream(
+        [
+          { path: S45, once: true, respond: s45() },
+          { path: S45, once: true, respond: status(code, headers) },
+        ],
+        { clock },
+      );
+      const first = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      up.client.keep(first, kept);
+      clock.t += 3_601_000;
+      const second = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      expect(up.paths()).toHaveLength(2);
+      expect(up.client.derived(second)).toBe(kept);
+    });
+
+    it('keeps it when the revalidation is shed by the pacer', async () => {
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      const warm = createUpstream(routes([S45, s45()]), { clock, cache });
+      const first = okOf(await warm.client.get(S45, 'document', warm.client.budget(4), ctx()));
+      warm.client.keep(first, kept);
+      clock.t += 3_601_000;
+      const shed = createUpstream([], { clock, cache, pacer: await gatedPacer(0) });
+      const second = okOf(await shed.client.get(S45, 'document', shed.client.budget(4), ctx()));
+      expect(shed.paths()).toEqual([]);
+      expect(shed.client.derived(second)).toBe(kept);
+    });
+
+    it.each([
+      ['a changed body', () => ok('<Legislation>changed</Legislation>')],
+      ['the same body', () => s45()],
+    ])('drops it when the refetch stores a 200 with %s', async (_, refetched) => {
+      const clock = testClock();
+      const up = createUpstream(
+        [
+          { path: S45, once: true, respond: s45() },
+          { path: S45, once: true, respond: refetched() },
+        ],
+        { clock },
+      );
+      const first = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      up.client.keep(first, kept);
+      expect(up.client.derived(first)).toBe(kept);
+      clock.t += 3_601_000;
+      const second = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      expect(up.paths()).toHaveLength(2);
+      expect(up.client.derived(second)).toBeUndefined();
+      expect(up.client.derived(first)).toBeUndefined();
+    });
+
+    it('keeps it on the entry of the URL a redirect led to', async () => {
+      const CONTENTS = '/uksi/1985/2081/contents/data.xml';
+      const MADE = '/uksi/1985/2081/contents/made/data.xml';
+      const up = createUpstream(
+        routes([CONTENTS, redirect(307, MADE)], [MADE, clml('uksi-1985-2081-contents-made.xml')]),
+      );
+      const first = okOf(await up.client.get(CONTENTS, 'document', up.client.budget(4), ctx()));
+      expect(first.url).toBe(MADE);
+      up.client.keep(first, kept);
+      const again = okOf(await up.client.get(CONTENTS, 'document', up.client.budget(4), ctx()));
+      expect(up.client.derived(again)).toBe(kept);
+      expect(up.paths()).toEqual([CONTENTS, MADE]);
+    });
+
+    it('keeps nothing for an answer the cache did not store', async () => {
+      const up = createUpstream(
+        routes([S45, clml('ukpga-2018-12-section-45.xml', { maxAge: null })]),
+      );
+      const first = okOf(await up.client.get(S45, 'document', up.client.budget(4), ctx()));
+      up.client.keep(first, kept);
+      expect(up.client.derived(first)).toBeUndefined();
+    });
+  });
 
   it('does not serve an expired not-found answer when its refetch is shed', async () => {
     const clock = testClock();

@@ -2,8 +2,10 @@
  * @fileoverview Item, provision, and version normalization. Parses item paths
  * and legislation.gov.uk URIs (splitting out any provision, version, and
  * language they carry), normalizes citation shorthand for provisions
- * (`s. 45(2)(f)` → `section/45/2/f`), maps version keywords to the path segment
- * each type uses, and validates calendar dates.
+ * (`s. 45(2)(f)` → `section/45/2/f`, `Annex 1, para. 1` → `annex/1/1`) and the
+ * chained clauses of a leading provision (`paragraph 3 of Part 1 of Schedule 2
+ * to the …`), maps version keywords to the path segment each type uses, and
+ * validates calendar dates.
  * @module services/legislation/provision-path
  */
 
@@ -25,6 +27,26 @@ export function isCalendarDate(value: string): boolean {
   const [y, m, d] = value.split('-').map(Number) as [number, number, number];
   const date = new Date(Date.UTC(y, m - 1, d));
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+const ROMAN_VALUES: Readonly<Record<string, number>> = {
+  i: 1,
+  v: 5,
+  x: 10,
+  l: 50,
+  c: 100,
+  d: 500,
+  m: 1000,
+};
+
+/** The value of a lower-case roman numeral by the subtractive rule; a numeral not in standard spelling still sums, so a caller wanting standard spelling re-spells the value. */
+export function romanValue(numeral: string): number {
+  let total = 0;
+  for (let i = 0; i < numeral.length; i += 1) {
+    const value = ROMAN_VALUES[numeral.charAt(i)] ?? 0;
+    total += value < (ROMAN_VALUES[numeral.charAt(i + 1)] ?? 0) ? -value : value;
+  }
+  return total;
 }
 
 const VERSION_KEYWORDS = new Set(['enacted', 'made', 'adopted', 'created']);
@@ -212,6 +234,8 @@ function validateProvisionPath(segments: string[]): string | undefined {
 /**
  * Citation shorthand keyword → path keyword. A `Map`, because the key is
  * caller text: an object literal would answer `constructor` from `Object.prototype`.
+ * Annex, Appendix and Title are read spelled out only, as legislation.gov.uk
+ * writes them.
  */
 const SHORTHAND: ReadonlyMap<string, string> = new Map([
   ['s', 'section'],
@@ -231,6 +255,9 @@ const SHORTHAND: ReadonlyMap<string, string> = new Map([
   ['part', 'part'],
   ['ch', 'chapter'],
   ['chapter', 'chapter'],
+  ['annex', 'annex'],
+  ['appendix', 'appendix'],
+  ['title', 'title'],
 ]);
 
 /**
@@ -238,26 +265,34 @@ const SHORTHAND: ReadonlyMap<string, string> = new Map([
  * dot, a value, its bracketed sub-levels, and the spaces or commas before the
  * next component (`Sch. 2, para. 3`). A value is digit-led and may be dotted
  * (`45A`, `r. 3.4`, as procedure rules number theirs), one or two capitals then
- * digits and optional capitals (`A6`, `ZA1`, `A1A`), or a roman numeral and
- * optional capitals after it (`IV`, `XA`, `VIIA`). The capital-led form is
- * tried before the roman one, so `C1` is not read as roman `C`. Those two
- * forms take capitals only: legislation.gov.uk serves `section/A6`, not
- * `section/a6`.
+ * digits and optional capitals (`A6`, `ZA1`, `A1A`), a roman numeral and
+ * optional capitals after it (`IV`, `XA`, `VIIA`, `IC`), or a single capital
+ * (`Part A`, which legislation.gov.uk serves as `annex/II/part/A`). The
+ * capital-led form is tried before the roman one, so `C1` is not read as roman
+ * `C`. The letter forms take capitals only: legislation.gov.uk serves
+ * `section/A6` and `annex/IA`, not `section/a6` or `annex/Ia`. No numeral is
+ * converted: `eur/2016/679` serves `annex/1` and 404s `annex/I`.
  */
 const SHORTHAND_PART =
-  /\s*([A-Za-z]+)\.?\s*(\d+[A-Za-z]*(?:\.\d+[A-Za-z]*)*|[A-Z]{1,2}\d+[A-Z]*|[IVXLC][A-Z]*)((?:\s*\(\s*[0-9A-Za-z]+\s*\))*)[\s,]*/y;
+  /\s*([A-Za-z]+)\.?\s*(\d+[A-Za-z]*(?:\.\d+[A-Za-z]*)*|[A-Z]{1,2}\d+[A-Z]*|[IVXLC][A-Z]*|[A-Z](?![A-Za-z]))((?:\s*\(\s*[0-9A-Za-z]+\s*\))*)[\s,]*/y;
 
 const SUB_LEVEL = /\(\s*([0-9A-Za-z]+)\s*\)/g;
 
+/** One shorthand component: its path keyword, then its value and bracketed sub-levels. */
+interface Component {
+  keyword: string;
+  values: string[];
+}
+
 /**
- * Reads shorthand from `start` to the end of `text`: the provision path, or
- * undefined unless every character from `start` parses. `failed` holds the
- * offsets reads of the same text passed through on their way to a failure; a
- * read reaching one fails there, so a search over many start offsets reads each
- * component once.
+ * Reads shorthand components from `start` to the end of `text`; undefined
+ * unless every character from `start` parses. `failed` holds the offsets reads
+ * of the same text passed through on their way to a failure; a read reaching
+ * one fails there, so a search over many start offsets reads each component
+ * once.
  */
-function readShorthand(text: string, start: number, failed: Set<number>): string | undefined {
-  const out: string[] = [];
+function readComponents(text: string, start: number, failed: Set<number>): Component[] | undefined {
+  const components: Component[] = [];
   const visited: number[] = [];
   let at = start;
   while (at < text.length) {
@@ -269,22 +304,72 @@ function readShorthand(text: string, start: number, failed: Set<number>): string
       for (const offset of visited) failed.add(offset);
       return;
     }
-    out.push(keyword, match[2] as string);
-    for (const sub of (match[3] ?? '').matchAll(SUB_LEVEL)) out.push(sub[1] as string);
+    const values = [match[2] as string];
+    for (const sub of (match[3] ?? '').matchAll(SUB_LEVEL)) values.push(sub[1] as string);
+    components.push({ keyword, values });
     at = SHORTHAND_PART.lastIndex;
   }
-  return out.length > 0 ? out.join('/') : undefined;
+  return components.length > 0 ? components : undefined;
 }
 
-/** Parses a shorthand provision (`s. 45(2)(f)`, `Sch. 2 para. 3`, `r. 3.4`); undefined unless the whole string parses. */
-function parseShorthand(raw: string): string | undefined {
-  return readShorthand(raw.trim(), 0, new Set());
+/**
+ * Containers whose numbered paragraphs legislation.gov.uk addresses by bare
+ * number (`annex/1/1`, `article/28/3`, `regulation/5/2`, `rule/77.3/1`); it
+ * keeps `paragraph/N` in an Annex only for unnumbered blocks, and a Schedule's
+ * or an Appendix's paragraph keeps the keyword (`schedule/2/paragraph/3`).
+ */
+const BARE_PARAGRAPHS: ReadonlySet<string> = new Set(['annex', 'article', 'regulation', 'rule']);
+
+/** Provisions numbered through their item, addressed with no division above them (`eur/2016/679/article/15`). */
+const NUMBERED_THROUGH: ReadonlySet<string> = new Set(['article', 'regulation', 'rule']);
+
+/** Divisions of an item's body that a provision numbered through the item sits in without their path. */
+const BODY_DIVISIONS: ReadonlySet<string> = new Set(['part', 'chapter', 'title', 'section']);
+
+/**
+ * Composes components, outermost first, into the path legislation.gov.uk
+ * serves them at. Each nests under the one before (`Pt 3 Ch. 2` →
+ * `part/3/chapter/2`, `Annex II Pt A` → `annex/II/part/A`), except that a
+ * paragraph of an annex, article, regulation or rule is its bare number
+ * (`Annex 1 para. 1` → `annex/1/1`), and that an article, regulation or rule,
+ * or a UK Act's section (one under a Part, or a Chapter of a Part), drops the
+ * body divisions above it (`Pt 3 Ch. 3 s. 45` → `section/45`), which its path
+ * leaves out. An EU-origin Section is itself a division, under a Chapter or a
+ * Title (`chapter/III/section/4A`), so a section cited under a Chapter not of a
+ * Part nests. Nothing is dropped under a Schedule, an Annex or an Appendix: a
+ * provision there is not the item's own numbered one, and nesting can only
+ * miss where dropping can name another provision (Design Decision 69).
+ */
+function composePath(components: readonly Component[]): string {
+  const path: string[] = [];
+  /** The last two keywords on `path`, and whether every keyword on it is a body division. */
+  let last: string | undefined;
+  let beforeLast: string | undefined;
+  let bodyOnly = true;
+  for (const { keyword, values } of components) {
+    if (keyword === 'paragraph' && last !== undefined && BARE_PARAGRAPHS.has(last)) {
+      for (const value of values) path.push(value);
+      continue;
+    }
+    const ukSection =
+      keyword === 'section' && (last === 'part' || (last === 'chapter' && beforeLast === 'part'));
+    if (bodyOnly && last !== undefined && (NUMBERED_THROUGH.has(keyword) || ukSection)) {
+      path.length = 0;
+      last = undefined;
+    }
+    path.push(keyword);
+    for (const value of values) path.push(value);
+    beforeLast = last;
+    last = keyword;
+    bodyOnly &&= BODY_DIVISIONS.has(keyword);
+  }
+  return path.join('/');
 }
 
 /**
  * Normalizes a provision input: a path (`section/45/2/f`) or citation
- * shorthand (`s. 45(2)(f)`, `Sch. 2 para. 3(1)`, `Pt 3 Ch. 2`). Undefined when
- * neither form parses.
+ * shorthand (`s. 45(2)(f)`, `Sch. 2 para. 3(1)`, `Pt 3 Ch. 2`, `Annex 1, para.
+ * 1`), composed by `composePath`. Undefined when neither form parses.
  */
 export function normalizeProvision(raw: string): string | undefined {
   // The lookbehind starts the trailing match only where a run of slashes starts, keeping it linear.
@@ -293,7 +378,8 @@ export function normalizeProvision(raw: string): string | undefined {
   if (value.includes('/')) return validateProvisionPath(value.split('/').filter(Boolean));
   const single = value.toLowerCase();
   if (STANDALONE_PROVISIONS.has(single)) return single;
-  return parseShorthand(value);
+  const components = readComponents(value, 0, new Set());
+  return components && composePath(components);
 }
 
 /**
@@ -311,13 +397,13 @@ export function splitProvisionExtent(path: string): { extent?: string; provision
 
 /**
  * Where a provision tail may start: a shorthand keyword, then a value's first
- * characters (a digit, one or two letters and a digit, or a word starting with
- * a roman numeral's letter). A superset of the values `SHORTHAND_PART` reads;
- * the read from each candidate decides.
+ * characters (a digit, one or two letters and a digit, a word starting with a
+ * roman numeral's letter, or a one-letter word). A superset of the values
+ * `SHORTHAND_PART` reads; the read from each candidate decides.
  */
 const TAIL_START = new RegExp(
   // A roman-led word is matched once, so the scan is linear in its length.
-  String.raw`(?:^|[\s,])((?:${[...SHORTHAND.keys()].join('|')})\.?\s*(?:\d|[A-Z]{1,2}\d|[IVXLC][A-Z]*\b))`,
+  String.raw`(?:^|[\s,])((?:${[...SHORTHAND.keys()].join('|')})\.?\s*(?:\d|[A-Z]{1,2}\d|[IVXLC][A-Z]*\b|[A-Z]\b))`,
   'gi',
 );
 
@@ -333,45 +419,54 @@ export function splitProvisionTail(citation: string): { head: string; provision?
   const failed = new Set<number>();
   for (const match of citation.matchAll(TAIL_START)) {
     const start = (match.index ?? 0) + match[0].length - (match[1]?.length ?? 0);
-    const provision = readShorthand(citation, start, failed);
-    if (provision) {
-      return { head: citation.slice(0, start).replace(TRAILING_SEPARATORS, ''), provision };
+    const components = readComponents(citation, start, failed);
+    if (components) {
+      return {
+        head: citation.slice(0, start).replace(TRAILING_SEPARATORS, ''),
+        provision: composePath(components),
+      };
     }
   }
   return { head: citation.trim() };
 }
 
-const BEFORE_OF = /^(.+?)\s+of\s+(?:the\s+)?(?=\S)/i;
-const BEFORE_TO = /^(.+?)\s+to\s+(?:the\s+)?(?=\S)/i;
+/**
+ * `of` or `to` between the clauses of a leading provision, and an optional
+ * `the` after it. The lookbehind starts a match only where a run of spaces
+ * starts, keeping the scan linear.
+ */
+const JOINER = /(?<!\s)\s+(of|to)\s+(?:the\s+)?(?=\S)/gi;
 
-/** Splits off shorthand that parses completely before `joiner`'s word; undefined when none does. */
-function splitBefore(
-  citation: string,
-  joiner: RegExp,
-): { head: string; provision: string } | undefined {
-  const match = joiner.exec(citation);
-  const provision = match ? parseShorthand(match[1] as string) : undefined;
-  return match && provision ? { head: citation.slice(match[0].length), provision } : undefined;
-}
+/** Containers drafting cites "to" what holds them (`Schedule 2 to the …`, `Appendix 3 to Annex XVII to …`). */
+const CITED_TO: ReadonlySet<string> = new Set(['schedule', 'annex', 'appendix']);
 
 /**
- * Finds a provision written before its citation: shorthand that parses
- * completely, then `of` and an optional `the` (`section 45 of the Data
- * Protection Act 2018`), or a Schedule, then `to` (`Schedule 2 to the Data
- * Protection Act 2018`), as drafting writes them. A provision `of` a Schedule
- * `to` its item nests under the Schedule (`paragraph 3 of Schedule 2 to the …`
- * → `schedule/2/paragraph/3`). Only a Schedule splits before `to`, so a range
- * (`section 1 to 5 of the …`) and a title holding "to" stay whole. Takes the
- * citation with its whitespace collapsed, as `parseCitation` passes it, and
- * returns the citation after the provision as the head.
+ * Finds a provision written before its citation: clauses of shorthand that
+ * each parse completely, joined by `of` and an optional `the` (`section 45 of
+ * the Data Protection Act 2018`, `Chapter 2 of Part 3 of the …`), or by `to`
+ * after a Schedule, an Annex or an Appendix (`Schedule 2 to the …`, `Appendix
+ * 3 to Annex XVII to …`), as drafting writes them. The clauses read up to the
+ * first that does not parse, or that a `to` follows without one of those
+ * three opening it, so a range (`section 1 to 5 of the …`), a Part "to" an Act
+ * and a title holding "of" or "to" stay in the head. The clauses compose
+ * outermost first by `composePath` (`paragraph 3 of Part 1 of Schedule 2 to
+ * the …` → `schedule/2/part/1/paragraph/3`, `section 45 of Part 3 of the …` →
+ * `section/45`). Takes the citation with its whitespace collapsed, as
+ * `parseCitation` passes it, and returns the citation after the provision as
+ * the head.
  */
 export function splitLeadingProvision(citation: string): { head: string; provision?: string } {
-  const of = splitBefore(citation, BEFORE_OF);
-  const to = splitBefore(of?.head ?? citation, BEFORE_TO);
-  if (to?.provision.startsWith('schedule/')) {
-    return { head: to.head, provision: of ? `${to.provision}/${of.provision}` : to.provision };
+  const clauses: Component[][] = [];
+  let start = 0;
+  for (const joiner of citation.matchAll(JOINER)) {
+    const clause = readComponents(citation.slice(start, joiner.index), 0, new Set());
+    const opening = clause?.[0]?.keyword ?? '';
+    if (!clause || (joiner[1]?.toLowerCase() === 'to' && !CITED_TO.has(opening))) break;
+    clauses.push(clause);
+    start = (joiner.index ?? 0) + joiner[0].length;
   }
-  return of ?? { head: citation };
+  if (clauses.length === 0) return { head: citation };
+  return { head: citation.slice(start), provision: composePath(clauses.reverse().flat()) };
 }
 
 /** Maps a version input to the path segment the item's type uses (undefined for current). */

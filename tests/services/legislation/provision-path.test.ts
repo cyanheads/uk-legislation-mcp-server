@@ -20,6 +20,10 @@ import {
   versionSegment,
 } from '@/services/legislation/provision-path.js';
 
+/** The title of `eur/2013/126`, naming an Annex "to" another item part way through. */
+const EUR_2013_126 =
+  'Commission Regulation (EU) No 126/2013 of 13 February 2013 amending Annex XVII to Regulation (EC) No 1907/2006 of the European Parliament and of the Council concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH)';
+
 describe('parseItemInput', () => {
   it('parses a full item path', () => {
     expect(parseItemInput('ukpga/2018/12')).toEqual({
@@ -194,9 +198,22 @@ describe('parseItemInput', () => {
     'ukpga/2018/12/section',
     'ukpga/2018/12/introduction/2',
     'ukpga/twenty/12',
+    'eur/2016/679/annexes/1',
     '',
   ])('rejects %j', (input) => {
     expect(parseItemInput(input, { allowPartial: true })).toBeUndefined();
+  });
+
+  /** legislation.gov.uk links every EU-origin item's annexes as `{item}/annexes`, as it links its Schedules as `{item}/schedules`. */
+  it.each([
+    'https://www.legislation.gov.uk/eur/2016/679/annexes',
+    'http://www.legislation.gov.uk/eur/2016/679/annexes/data.xml',
+    'eur/2016/679/ANNEXES',
+  ])('reads the annexes of an EU-origin item from %s', (input) => {
+    expect(parseItemInput(input)).toEqual({
+      item: expect.objectContaining({ path: 'eur/2016/679' }),
+      provision: 'annexes',
+    });
   });
 });
 
@@ -279,6 +296,92 @@ describe('normalizeProvision', () => {
   ])('rejects %j', (input) => {
     expect(normalizeProvision(input)).toBeUndefined();
   });
+
+  it.each([
+    ['Annex 1', 'annex/1'],
+    ['Annex II', 'annex/II'],
+    ['annex IC', 'annex/IC'],
+    ['ANNEX XVII', 'annex/XVII'],
+    ['Annex IIIA', 'annex/IIIA'],
+    ['Annex IVA', 'annex/IVA'],
+    ['Annex XVII Appendix 3', 'annex/XVII/appendix/3'],
+    ['Annex XVII, Appendix 3', 'annex/XVII/appendix/3'],
+    ['Sch. 3 Appendix 1', 'schedule/3/appendix/1'],
+    ['Sch. 3, Appendix 1, para. 1', 'schedule/3/appendix/1/paragraph/1'],
+    ['Annex II Part A', 'annex/II/part/A'],
+    ['Pt A', 'part/A'],
+    ['Sch. 6 Pt B', 'schedule/6/part/B'],
+    ['Title IV', 'title/IV'],
+    ['Title IV Ch. 2 s. 1', 'title/IV/chapter/2/section/1'],
+    ['annexes', 'annexes'],
+    ['ANNEXES', 'annexes'],
+    ['/annexes/', 'annexes'],
+  ])(
+    'reads Annex, Appendix, Title, a single capital and the annexes: %s → %s',
+    (input, expected) => {
+      expect(normalizeProvision(input)).toBe(expected);
+    },
+  );
+
+  /** legislation.gov.uk numbers no annex in another numeral system than the one its text uses: `eur/2016/679` serves `annex/1` and 404s `annex/I`. */
+  it.each([
+    ['Annex 17', 'annex/17'],
+    ['Annex I', 'annex/I'],
+  ])('keeps the numeral of %s as written → %s', (input, expected) => {
+    expect(normalizeProvision(input)).toBe(expected);
+  });
+
+  /** A numbered paragraph inside an annex, an article, a regulation or a rule is its bare number on legislation.gov.uk; a Schedule's or an Appendix's keeps `paragraph`. */
+  it.each([
+    ['Annex 1, para. 1', 'annex/1/1'],
+    ['Annex 1 paragraph 1(a)', 'annex/1/1/a'],
+    ['art. 28 para. 3', 'article/28/3'],
+    ['reg. 5 para. 2', 'regulation/5/2'],
+    ['r. 77.3 para. 1', 'rule/77.3/1'],
+    ['Sch. 2 para. 3', 'schedule/2/paragraph/3'],
+    ['Appendix 1 para. 1', 'appendix/1/paragraph/1'],
+    ['Annex II Pt A para. 2', 'annex/II/part/A/paragraph/2'],
+  ])('nests a paragraph as legislation.gov.uk addresses it: %s → %s', (input, expected) => {
+    expect(normalizeProvision(input)).toBe(expected);
+  });
+
+  /**
+   * An article, a regulation and a rule are numbered through their item, so
+   * the Parts, Chapters, Titles and Sections cited above one are not in its
+   * path; a section is, when it is a UK Act's (cited under a Part, or a
+   * Chapter of a Part). Under a Schedule or an Annex they compose.
+   */
+  it.each([
+    ['Pt 3 s. 45', 'section/45'],
+    ['Pt 3 Ch. 3 s. 45', 'section/45'],
+    ['Ch. III s. 4A', 'chapter/III/section/4A'],
+    ['Ch. III s. 4A art. 22A', 'article/22A'],
+    ['Ch. IV art. 28(3)', 'article/28/3'],
+    ['Pt 2 reg. 8', 'regulation/8'],
+    ['Pt 77 r. 77.3', 'rule/77.3'],
+    ['Sch. 1 reg. 3', 'schedule/1/regulation/3'],
+    ['Sch. 1 Pt 2 art. 5', 'schedule/1/part/2/article/5'],
+  ])(
+    'drops the divisions above a provision numbered through its item: %s → %s',
+    (input, expected) => {
+      expect(normalizeProvision(input)).toBe(expected);
+    },
+  );
+
+  it.each([
+    'Annex Ia',
+    'Annex ia',
+    'Annex',
+    'Annex Ab',
+    'Pt Ab',
+    'Pt a',
+    'annexes 1',
+    'annexes/1',
+    'Ann. 1',
+    'App. 3',
+  ])('rejects %j', (input) => {
+    expect(normalizeProvision(input)).toBeUndefined();
+  });
 });
 
 describe('splitProvisionExtent', () => {
@@ -323,6 +426,34 @@ describe('splitProvisionTail', () => {
       head: 'Data Protection Act 2018 s. 1 constructor 2',
     });
   });
+
+  it.each([
+    ['UK GDPR Annex 1', 'UK GDPR', 'annex/1'],
+    ['Regulation (EC) No 1223/2009 Annex II', 'Regulation (EC) No 1223/2009', 'annex/II'],
+    ['Regulation (EU) 2016/679, Annex 1, para. 1', 'Regulation (EU) 2016/679', 'annex/1/1'],
+    [
+      'Regulation (EC) No 1907/2006 Annex XVII, Appendix 3',
+      'Regulation (EC) No 1907/2006',
+      'annex/XVII/appendix/3',
+    ],
+    [
+      'Regulation (EC) No 1907/2006 Annex II Part A',
+      'Regulation (EC) No 1907/2006',
+      'annex/II/part/A',
+    ],
+  ])('reads an Annex tail: %s', (citation, head, provision) => {
+    expect(splitProvisionTail(citation)).toEqual({ head, provision });
+  });
+
+  it.each([
+    'UK GDPR Annex Ia',
+    EUR_2013_126,
+    'Henry VIII',
+    'Solvency II',
+    'The A1 and A19 Trunk Roads (Speed Limits) Order 2020',
+  ])('leaves %j untouched', (citation) => {
+    expect(splitProvisionTail(citation)).toEqual({ head: citation });
+  });
 });
 
 describe('splitLeadingProvision', () => {
@@ -352,6 +483,110 @@ describe('splitLeadingProvision', () => {
     'foo 3 of the Data Protection Act 2018',
   ])('leaves %j untouched', (citation) => {
     expect(splitLeadingProvision(citation)).toEqual({ head: citation });
+  });
+
+  /** Chained clauses compose outermost first, by the pairs legislation.gov.uk nests. */
+  it.each([
+    [
+      'paragraph 3 of Schedule 2 of the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'schedule/2/paragraph/3',
+    ],
+    [
+      'Chapter 2 of Part 3 of the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'part/3/chapter/2',
+    ],
+    ['Section 4A of Chapter III of the UK GDPR', 'UK GDPR', 'chapter/III/section/4A'],
+    [
+      'Section 1 of Chapter 2 of Title IV of Regulation (EC) No 1013/2006',
+      'Regulation (EC) No 1013/2006',
+      'title/IV/chapter/2/section/1',
+    ],
+    [
+      'paragraph 3 of Part 1 of Schedule 2 to the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'schedule/2/part/1/paragraph/3',
+    ],
+    [
+      'para. 3(1) of Pt 1 of Sch. 2 to the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'schedule/2/part/1/paragraph/3/1',
+    ],
+  ])('composes the chained clauses of %j', (citation, head, provision) => {
+    expect(splitLeadingProvision(citation)).toEqual({ head, provision });
+  });
+
+  /** A UK section, an article, a regulation and a rule are numbered through their item: the divisions cited above one drop out. */
+  it.each([
+    [
+      'section 45 of Part 3 of the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'section/45',
+    ],
+    [
+      'section 45 of Chapter 3 of Part 3 of the Data Protection Act 2018',
+      'Data Protection Act 2018',
+      'section/45',
+    ],
+    ['Article 22A of Section 4A of Chapter III of the UK GDPR', 'UK GDPR', 'article/22A'],
+    ['Article 15 of Chapter III of the UK GDPR', 'UK GDPR', 'article/15'],
+    ['regulation 8 of Part 2 of S.I. 2017/692', 'S.I. 2017/692', 'regulation/8'],
+    [
+      'rule 77.3 of Part 77 of the Civil Procedure Rules 1998',
+      'Civil Procedure Rules 1998',
+      'rule/77.3',
+    ],
+    ['paragraph 3 of Article 28 of the UK GDPR', 'UK GDPR', 'article/28/3'],
+    ['regulation 3 of Schedule 1 to S.I. 2019/419', 'S.I. 2019/419', 'schedule/1/regulation/3'],
+  ])('drops the divisions above %j', (citation, head, provision) => {
+    expect(splitLeadingProvision(citation)).toEqual({ head, provision });
+  });
+
+  it.each([
+    ['Annex 1 to the UK GDPR', 'UK GDPR', 'annex/1'],
+    ['Annex IC of Regulation (EC) No 1013/2006', 'Regulation (EC) No 1013/2006', 'annex/IC'],
+    [
+      'Appendix 3 to Annex XVII to Regulation (EC) No 1907/2006',
+      'Regulation (EC) No 1907/2006',
+      'annex/XVII/appendix/3',
+    ],
+    ['Appendix 1 to Schedule 3 to S.I. 1999/1053', 'S.I. 1999/1053', 'schedule/3/appendix/1'],
+    [
+      'Part A of Annex II to Regulation (EC) No 1907/2006',
+      'Regulation (EC) No 1907/2006',
+      'annex/II/part/A',
+    ],
+    ['paragraph 1 of Annex 1 to the UK GDPR', 'UK GDPR', 'annex/1/1'],
+    [
+      'paragraph 1 of Appendix 1 to Schedule 3 to S.I. 1999/1053',
+      'S.I. 1999/1053',
+      'schedule/3/appendix/1/paragraph/1',
+    ],
+    ['Annex 17 to Regulation (EC) No 1907/2006', 'Regulation (EC) No 1907/2006', 'annex/17'],
+  ])('reads an Annex or an Appendix "to" or "of" its item: %j', (citation, head, provision) => {
+    expect(splitLeadingProvision(citation)).toEqual({ head, provision });
+  });
+
+  it.each([
+    'section 1 to 5 of the Data Protection Act 2018',
+    'Part 2 to the Data Protection Act 2018',
+    'regulation 3 to the Civil Procedure Rules 1998',
+    'Schedules 2 to 4 to the Data Protection Act 2018',
+    'Annex Ia to Regulation (EC) No 1013/2006',
+    EUR_2013_126,
+  ])('leaves %j untouched', (citation) => {
+    expect(splitLeadingProvision(citation)).toEqual({ head: citation });
+  });
+
+  it('keeps the clauses read before one that does not parse, its "of" left in the head', () => {
+    expect(
+      splitLeadingProvision('section 1 of Part 2 of the Representation of the People Act 1983'),
+    ).toEqual({ head: 'Representation of the People Act 1983', provision: 'section/1' });
+    expect(splitLeadingProvision('paragraph 3 of Part 2 to the Data Protection Act 2018')).toEqual({
+      head: 'Part 2 to the Data Protection Act 2018',
+      provision: 'paragraph/3',
+    });
   });
 });
 

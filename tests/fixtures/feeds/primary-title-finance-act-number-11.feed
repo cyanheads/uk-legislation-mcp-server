@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=11&amp;title=Finance%20Act</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=11&amp;title=Finance%20Act&amp;results-count=100"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=primary&amp;number=11&amp;title=Finance%20Act&amp;results-count=100"/>
+			<updated>2026-11-18T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="primary" leg:number="11" leg:title="Finance Act"> </openSearch:Query>
+			<openSearch:itemsPerPage>100</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/search/data.feed?number=11&amp;title=Finance%20Act&amp;results-count=100"><leg:facetType type="UnitedKingdomPublicGeneralAct" href="http://www.legislation.gov.uk/search/data.feed?type=ukpga&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" value="4"/><leg:facetType type="ScottishAct" href="http://www.legislation.gov.uk/search/data.feed?type=asp&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" value="1"/></leg:facetTypes>
+								<leg:facetYears><leg:facetYear year="2026" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2026&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2015" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2015&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2012" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2012&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2011" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2011&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" total="1"/><leg:facetYear year="2007" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;year=2007&amp;number=11&amp;title=Finance%20Act&amp;results-count=100" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			<leg:title><leg:and><leg:term>Finance</leg:term><leg:term>Act</leg:term></leg:and></leg:title>
+			<openSearch:totalResults>5</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=primary&amp;number=11&amp;title=Finance%20Act&amp;results-count=100"/><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2026/11</id>
+			<title>Finance Act 2026</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2026/11"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2026/11/2026-11-18/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2026/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-11-18T11:31:16Z</updated>
+			<published>2026-03-20T15:52:34.403265Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2026"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105703150"/><ukm:CreationDate Date="2026-03-18"/>
+			
+			
+			
+			<summary>An Act to make provision in connection with finance.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2015/11</id>
+			<title>Finance Act 2015</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2015/11"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2015/11/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2015/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-05-05T15:10:52Z</updated>
+			<published>2015-03-27T08:04:08.933Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2015"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105400004"/><ukm:CreationDate Date="2015-03-26"/>
+			
+			
+			
+			<summary>An Act to grant certain duties, to alter other duties, and to amend the law relating to the National Debt and the Public Revenue, and to make further provision in connection with finance.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/asp/2012/11</id>
+			<title>Local Government Finance (Unoccupied Properties etc.) (Scotland) Act 2012</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/asp/2012/11"/>
+			<link href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/asp/2012/11/2013-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/asp/2012/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2024-05-04T20:00:54Z</updated>
+			<published>2012-12-07T14:12:26.008Z</published>
+			<ukm:DocumentMainType Value="ScottishAct"/><ukm:Year Value="2012"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105901914"/><ukm:CreationDate Date="2012-12-05"/>
+			
+			
+			<category term="Local government"/><category term="Council tax"/>
+			<summary>An Act of the Scottish Parliament to amend the law regarding non-domestic rates and council tax in respect of unoccupied properties; and to repeal certain provisions that allow grants to be made to local authorities to meet housing needs in their areas.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2011/11</id>
+			<title>Finance Act 2011</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2011/11"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2011/11/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2011/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-05-05T13:29:02Z</updated>
+			<published>2011-07-20T08:48:58.139Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2011"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105411116"/><ukm:CreationDate Date="2011-07-19"/>
+			
+			
+			<category term="Corporation tax"/><category term="Income tax"/><category term="Business finance"/><category term="Gambling and lottery licences"/><category term="Stamp duties"/>
+			<summary>An Act to grant certain duties, to alter other duties, and to amend the law relating to the National Debt and the Public Revenue, and to make further provision in connection with finance.</summary>
+		</entry><entry>
+			<id>http://www.legislation.gov.uk/id/ukpga/2007/11</id>
+			<title>Finance Act 2007</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/ukpga/2007/11"/>
+			<link href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/ukpga/2007/11/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/ukpga/2007/11/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-04-27T14:57:03Z</updated>
+			<published>2007-07-19T00:00:00Z</published>
+			<ukm:DocumentMainType Value="UnitedKingdomPublicGeneralAct"/><ukm:Year Value="2007"/><ukm:Number Value="11"/><ukm:ISBN Value="9780105411079"/><ukm:CreationDate Date="2007-07-19"/>
+			
+			
+			<category term="Income tax"/><category term="Corporation tax"/><category term="Tax"/><category term="Companies"/><category term="Self-assessment (tax)"/>
+			<summary>An Act to grant certain duties, to alter other duties, and to amend the law relating to the National Debt and the Public Revenue, and to make further provision in connection with finance.</summary>
+		</entry>
+		</feed>

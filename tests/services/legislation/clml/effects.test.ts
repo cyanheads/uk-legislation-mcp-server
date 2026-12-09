@@ -2,14 +2,16 @@
  * @fileoverview Tests for effect records — one shape for document
  * `ukm:UnappliedEffect` and feed `ukm:Effect` — provision matching at a
  * path-segment boundary (whole-item effects kept, citation prefixes not
- * targets), the one-way match against
- * an enclosing element, and outstanding-first order.
+ * targets), the one-way match against an enclosing element, the indexed match
+ * against a set of contained paths (a lookup's work counted and timed as the
+ * paths grow), and outstanding-first order.
  * @module tests/services/legislation/clml/effects.test
  */
 
 import { describe, expect, it } from 'vitest';
 import { parseChangesFeed } from '@/services/legislation/atom/changes-feed.js';
 import {
+  CitedPaths,
   effectCites,
   effectEncloses,
   effectMadeBy,
@@ -1012,6 +1014,329 @@ describe('effectEncloses', () => {
   });
 });
 
+describe('CitedPaths', () => {
+  const ITEM = 'ukpga/2018/12';
+  const id = (path: string) => `https://www.legislation.gov.uk/id/${path}`;
+  /** A provision an effect cites, by its path from the item, or a range to `upTo`. */
+  const cite = (from: string, upTo?: string, item = ITEM) => ({
+    label: from,
+    uri: id(from === '' ? item : `${item}/${from}`),
+    ...(upTo ? { up_to: id(`${item}/${upTo}`) } : {}),
+  });
+  const citing = (
+    provisions: { label: string; uri: string; up_to?: string }[],
+    side: 'affected' | 'affecting' = 'affected',
+  ): EffectRecord => ({
+    effect_id: 'k',
+    type: 'words substituted',
+    outstanding: true,
+    affected: { provisions: side === 'affected' ? provisions : [] },
+    affecting: { provisions: side === 'affecting' ? provisions : [] },
+    commencement_authority: [],
+    savings: [],
+    in_force: [],
+  });
+  const under = (item: string, paths: string[]) => paths.map((p) => `${item}/${p}`);
+
+  it.each([
+    ['the provision itself', under(ITEM, ['section/45']), [cite('section/45')], true],
+    ['an ancestor of it', under(ITEM, ['section/45']), [cite('section/45/2/f')], true],
+    ['a descendant of it', under(ITEM, ['section/45/2/f']), [cite('section/45')], true],
+    [
+      'siblings sharing its prefix',
+      under(ITEM, ['section/45A', 'section/450', 'section/4']),
+      [cite('section/45')],
+      false,
+    ],
+    ['its path under another item', ['ukpga/2018/13/section/45'], [cite('section/45')], false],
+    [
+      'a number written with a leading zero and in lower case',
+      under(ITEM, ['section/045a']),
+      [cite('section/45A')],
+      true,
+    ],
+    ['a word written in another case', under(ITEM, ['Section/45']), [cite('section/45')], false],
+    [
+      'a roman numeral of the same value',
+      under(ITEM, ['section/5/1/a/iiii']),
+      [cite('section/5/1/a/iv')],
+      true,
+    ],
+    [
+      'a paragraph letter after it',
+      under(ITEM, ['section/20/3/ma']),
+      [cite('section/20/3/m')],
+      false,
+    ],
+    [
+      'its calendar path, for an Act cited by its regnal path',
+      ['ukpga/1955/19/section/70/4'],
+      [cite('section/70', undefined, 'ukpga/Eliz2/3-4/19')],
+      true,
+    ],
+    [
+      'a calendar path from 1963, never a regnal path',
+      ['ukpga/1963/2/section/1'],
+      [cite('section/1', undefined, 'ukpga/Eliz2/11-12/2')],
+      false,
+    ],
+    [
+      'its Welsh SI path, for a UK SI',
+      ['wsi/2019/419/regulation/5/2'],
+      [cite('regulation/5', undefined, 'uksi/2019/419')],
+      true,
+    ],
+    [
+      'a provision inside a range',
+      under(ITEM, ['section/65/3/b']),
+      [cite('section/65/2', 'section/65/4')],
+      true,
+    ],
+    [
+      'a provision past a range',
+      under(ITEM, ['section/65/5', 'section/66']),
+      [cite('section/65/2', 'section/65/4')],
+      false,
+    ],
+    [
+      'any provision, for a reference naming the item',
+      under(ITEM, ['schedule/3/paragraph/1']),
+      [cite('')],
+      true,
+    ],
+    [
+      'only the target of a citation, never its prefix',
+      under(ITEM, ['schedule/10/paragraph/1']),
+      [cite('schedule/10'), cite('schedule/10/paragraph/6/1/c')],
+      false,
+    ],
+    [
+      'the target of a citation from above',
+      under(ITEM, ['schedule/10/paragraph/6']),
+      [cite('schedule/10'), cite('schedule/10/paragraph/6/1/c')],
+      true,
+    ],
+    ['nothing, with no paths', [], [cite('section/45')], false],
+    ['nothing, for an effect citing no provision', under(ITEM, ['section/45']), [], false],
+  ] as const)(
+    'matches %s as effectCites over every path does',
+    (_, paths, provisions, expected) => {
+      const effect = citing([...provisions]);
+      expect(new CitedPaths([...paths]).cites(effect, 'affected')).toBe(expected);
+      expect(paths.some((p) => effectCites(effect, 'affected', p))).toBe(expected);
+    },
+  );
+
+  it('reads the side it is asked for', () => {
+    const paths = new CitedPaths(under(ITEM, ['section/45/2']));
+    const effect = citing([cite('section/45')], 'affecting');
+    expect(paths.cites(effect, 'affecting')).toBe(true);
+    expect(paths.cites(effect, 'affected')).toBe(false);
+  });
+
+  it('answers as effectCites over every path for fixed-seed random paths and references', () => {
+    /** mulberry32 with a fixed seed: the same paths and references on every run. */
+    let seed = 12345;
+    const rand = (n: number) => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n);
+    };
+    const pick = <T>(xs: readonly T[]) => xs[rand(xs.length)] as T;
+    const items = [
+      'ukpga/2006/46',
+      'ukpga/1955/18',
+      'ukpga/Eliz2/3-4/18',
+      'uksi/2019/419',
+      'wsi/2019/419',
+      'nisi/2019/419',
+      'ukpga/1963/2',
+      'ukpga/Eliz2/11-12/2',
+    ];
+    const kinds = ['section', 'Section', 'schedule', 'part', 'paragraph', 'crossheading', 'annex'];
+    const values = [
+      '1',
+      '01',
+      '2',
+      '10',
+      '45',
+      '45A',
+      '45a',
+      '045a',
+      'A1',
+      'a1',
+      'ZA1',
+      '45ZA',
+      '45za',
+      'i',
+      'ii',
+      'iii',
+      'iiii',
+      'iv',
+      'v',
+      'ix',
+      'x',
+      'a',
+      'b',
+      'aa',
+      'ma',
+      'm',
+      'n',
+      'z',
+      'za',
+      'I',
+      'IV',
+      'mid',
+      'body',
+      '1.2',
+      '99999999999999999999',
+      '99999999999999999998',
+    ];
+    const segments = () =>
+      Array.from({ length: 1 + rand(5) }, () => (rand(3) === 0 ? pick(kinds) : pick(values)));
+    const mismatches: unknown[] = [];
+    let matched = 0;
+    for (let round = 0; round < 400; round += 1) {
+      const item = pick(items);
+      const paths = Array.from({ length: 1 + rand(40) }, () =>
+        [rand(5) === 0 ? pick(items) : item, ...segments()].join('/'),
+      );
+      const index = new CitedPaths(paths);
+      for (let k = 0; k < 10; k += 1) {
+        const provisions = Array.from({ length: rand(4) }, () => {
+          const at = rand(4) === 0 ? pick(items) : item;
+          const from = segments();
+          const range = rand(3) === 0;
+          const upTo = range
+            ? rand(2) === 0
+              ? [...from.slice(0, -1), pick(values)]
+              : segments()
+            : [];
+          return {
+            label: 'x',
+            uri: id(rand(15) === 0 ? at : [at, ...from].join('/')),
+            ...(range ? { up_to: id([at, ...upTo].join('/')) } : {}),
+          };
+        });
+        const effect = citing(provisions);
+        const expected = paths.some((p) => effectCites(effect, 'affected', p));
+        if (expected) matched += 1;
+        if (index.cites(effect, 'affected') !== expected) mismatches.push({ paths, provisions });
+      }
+    }
+    expect(mismatches).toEqual([]);
+    /** The sample exercises both answers. */
+    expect(matched).toBeGreaterThan(400);
+    expect(matched).toBeLessThan(3_600);
+  });
+
+  /**
+   * The regular-expression calls one answer makes, counted rather than timed: every segment
+   * comparison `effectCites` makes parses both segments with one, so a count that stays flat as
+   * the paths double compares no path segment by segment.
+   */
+  function execCalls(run: () => void): number {
+    const exec = RegExp.prototype.exec;
+    let calls = 0;
+    RegExp.prototype.exec = function (this: RegExp, value: string) {
+      calls += 1;
+      return exec.call(this, value);
+    };
+    try {
+      run();
+    } finally {
+      RegExp.prototype.exec = exec;
+    }
+    return calls;
+  }
+
+  /** `n` sections, each with two subsections, three paragraphs under each, and a heading. */
+  const pathsOf = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      under(ITEM, [
+        `section/${i + 1}`,
+        `section/${i + 1}/heading`,
+        ...[1, 2].flatMap((s) => [
+          `section/${i + 1}/${s}`,
+          ...['a', 'b', 'c'].map((p) => `section/${i + 1}/${s}/${p}`),
+        ]),
+      ]),
+    ).flat();
+
+  /** References to one provision: the provision itself, an ancestor, a descendant, one absent, and a citation's target. */
+  const singles = [
+    citing([cite('section/3/2/b')]),
+    citing([cite('section/3')]),
+    citing([cite('section/3/2/b/iv')]),
+    citing([cite('section/999999/1')]),
+    citing([cite('schedule/10'), cite('schedule/10/paragraph/6/1/c')]),
+  ];
+  /** What `singles` cite in any index of {@link pathsOf} from 125 sections up. */
+  const SINGLE_ANSWERS = [true, true, true, false, false];
+
+  it('answers a reference to one provision with a fixed amount of segment work, however many paths it holds', () => {
+    const counts: number[] = [];
+    for (let n = 125; n <= 8_000; n *= 2) {
+      const index = new CitedPaths(pathsOf(n));
+      expect(singles.map((e) => index.cites(e, 'affected'))).toEqual(SINGLE_ANSWERS);
+      counts.push(
+        execCalls(() => {
+          for (const e of singles) index.cites(e, 'affected');
+        }),
+      );
+    }
+    expect(counts[0]).toBeGreaterThan(0);
+    expect(counts.every((c) => c === counts[0])).toBe(true);
+    /** The count sees per-path work: effectCites over every path grows with them. */
+    const absent = singles[3] as EffectRecord;
+    const [few, many] = [pathsOf(125), pathsOf(8_000)];
+    const small = execCalls(() => few.some((p) => effectCites(absent, 'affected', p)));
+    const large = execCalls(() => many.some((p) => effectCites(absent, 'affected', p)));
+    expect(large).toBeGreaterThan(32 * small);
+  });
+
+  /** Least thread CPU milliseconds per call of `run`, over `rounds` batches of `calls` calls. */
+  function leastCpuMs(run: () => unknown, calls: number, rounds: number): number {
+    let best = Number.POSITIVE_INFINITY;
+    for (let round = 0; round < rounds; round += 1) {
+      const started = process.threadCpuUsage();
+      for (let call = 0; call < calls; call += 1) run();
+      const elapsed = process.threadCpuUsage(started);
+      best = Math.min(best, (elapsed.user + elapsed.system) / 1_000 / calls);
+    }
+    return best;
+  }
+
+  /**
+   * The count above sees segment comparisons only; work over the paths done without a regular
+   * expression (a scan of the keys) leaves it flat, so the lookups are also timed. Each size's
+   * lookups take at most four times the thread CPU of the same lookups over 125 sections, by the
+   * least of three pairs with the 125-section index timed again beside each size, and the bound
+   * is checked before the next size runs; the paths grow 64-fold, which work done per path follows.
+   */
+  it('answers a reference to one provision in thread CPU under four times its cost over 125 sections, up to 8,000 sections', () => {
+    const lookups = (index: CitedPaths) => () => {
+      for (const e of singles) index.cites(e, 'affected');
+    };
+    const runBase = lookups(new CitedPaths(pathsOf(125)));
+    /** Calls that bring one batch over 125 sections to about 2 ms of CPU, above the timer's resolution. */
+    const calls = Math.ceil(2 / Math.max(leastCpuMs(runBase, 1, 3), 0.001));
+    for (let n = 250; n <= 8_000; n *= 2) {
+      const index = new CitedPaths(pathsOf(n));
+      expect(singles.map((e) => index.cites(e, 'affected'))).toEqual(SINGLE_ANSWERS);
+      const runSize = lookups(index);
+      let growth = Number.POSITIVE_INFINITY;
+      for (let pair = 0; pair < 3; pair += 1) {
+        const baseMs = leastCpuMs(runBase, calls, 1);
+        const sizeMs = leastCpuMs(runSize, calls, 1);
+        growth = Math.min(growth, sizeMs / Math.max(baseMs, 0.000_1));
+      }
+      expect(growth).toBeLessThan(4);
+    }
+  }, 0);
+});
+
 /**
  * The affecting-item match of a counterpart scanned over the affected side's own feed: the
  * UK SI series publishes Welsh SIs and NI Orders in Council under its numbers, and effects
@@ -1061,6 +1386,66 @@ describe('effectMadeBy', () => {
     ['a record naming no affecting item', 'uksi/1995/755', undefined],
   ])('leaves out %s', (_case, path, affecting) => {
     expect(effectMadeBy(madeBy(affecting), item(path))).toBe(false);
+  });
+});
+
+/**
+ * Welsh SIs carry UK SI numbers up to 2025; from 2026 they are numbered in their own
+ * W.S.I. series, so uksi/2026/N and wsi/2026/N are two instruments (legislation.gov.uk's
+ * `/changes/affecting/uksi/2026/2` lists none of the effects made by wsi/2026/2).
+ */
+describe('a UK SI number against the Welsh SI of that number', () => {
+  const affecting = (item: string, provision: string): EffectRecord => ({
+    effect_id: 'k',
+    type: 'amended',
+    outstanding: true,
+    affected: { item: 'ukpga/1978/23', provisions: [] },
+    affecting: {
+      item,
+      provisions: [
+        { label: provision, uri: `https://www.legislation.gov.uk/id/${item}/${provision}` },
+      ],
+    },
+    commencement_authority: [],
+    savings: [],
+    in_force: [],
+  });
+  const madeBy = (by: string, path: string) => {
+    const parsed = parseItemInput(path, { allowPartial: true });
+    if (!parsed) throw new Error(`unparsed ${path}`);
+    return effectMadeBy(affecting(by, 'regulation/2'), parsed.item);
+  };
+  /** Every matcher, each way round: cites, encloses, made by (full, partial and type-only uksi paths). */
+  const matches = (uksi: string, wsi: string) => [
+    effectCites(affecting(wsi, 'regulation/2'), 'affecting', `${uksi}/regulation/2`),
+    effectCites(affecting(uksi, 'regulation/2'), 'affecting', `${wsi}/regulation/2`),
+    effectEncloses(affecting(wsi, 'part/1'), 'affecting', `${uksi}/part/1`),
+    effectEncloses(affecting(uksi, 'part/1'), 'affecting', `${wsi}/part/1`),
+    madeBy(wsi, uksi),
+    madeBy(uksi, wsi),
+    madeBy(wsi, uksi.split('/').slice(0, 2).join('/')),
+    madeBy(wsi, 'uksi'),
+  ];
+
+  it.each([
+    ['uksi/2021/57', 'wsi/2021/57'],
+    ['uksi/2025/1371', 'wsi/2025/1371'],
+  ])('matches %s with %s, one instrument in the shared series', (uksi, wsi) => {
+    expect(matches(uksi, wsi)).toEqual(Array(8).fill(true));
+  });
+
+  it.each([
+    ['uksi/2026/26', 'wsi/2026/26'],
+    ['uksi/2026/2', 'wsi/2026/2'],
+  ])('keeps %s and %s apart, two instruments in two series', (uksi, wsi) => {
+    expect(matches(uksi, wsi)).toEqual(Array(8).fill(false));
+  });
+
+  it('still matches an NI Order in Council with the UK SI of its number after 2025', () => {
+    expect(
+      effectCites(affecting('nisi/2026/5', 'article/2'), 'affecting', 'uksi/2026/5/article/2'),
+    ).toBe(true);
+    expect(madeBy('nisi/2026/5', 'uksi/2026/5')).toBe(true);
   });
 });
 

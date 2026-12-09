@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:theme="http://www.legislation.gov.uk/namespaces/theme" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1954&amp;number=33</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1954&amp;number=33"/>
+			
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/search/data.csv?type=apni&amp;year=1954&amp;number=33"/>
+			<updated>2026-04-27T23:59:59Z</updated>
+			<title>Search Results</title>
+			<openSearch:Query role="request" leg:type="apni" leg:year="1954" leg:number="33"> </openSearch:Query>
+			<openSearch:itemsPerPage>20</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<leg:page>1</leg:page>
+			<leg:morePages>1</leg:morePages>
+			<leg:facets>
+								
+								<leg:facetTypes remove="http://www.legislation.gov.uk/1954/33/data.feed"><leg:facetType type="NorthernIrelandParliamentAct" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1954&amp;number=33" value="1"/></leg:facetTypes>
+								<leg:facetYears remove="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;number=33"><leg:facetYear year="1971" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1971&amp;number=33" total="1"/><leg:facetYear year="1969" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1969&amp;number=33" total="1"/><leg:facetYear year="1968" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1968&amp;number=33" total="1"/><leg:facetYear year="1964" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1964&amp;number=33" total="1"/><leg:facetYear year="1954" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1954&amp;number=33" total="1" value="1"/><leg:facetYear year="1936" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1936&amp;number=33" total="1"/></leg:facetYears>
+								<leg:facetHundreds/>
+								
+							</leg:facets>
+			
+			<openSearch:totalResults>1</openSearch:totalResults>
+			<link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/search/data.feed?type=apni&amp;year=1954&amp;number=33"/><entry>
+			<id>http://www.legislation.gov.uk/id/apni/1954/33</id>
+			<title>Interpretation Act (Northern Ireland) 1954</title>
+			<link rel="self" href="http://www.legislation.gov.uk/id/apni/1954/33"/>
+			<link href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01"/>
+			<link rel="alternate" type="application/xml" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.xml" title="XML"/><link rel="alternate" type="application/rdf+xml" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.rdf" title="RDF/XML"/><link rel="alternate" type="application/akn+xml" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.akn" title="AKN"/><link rel="alternate" type="application/xhtml+xml" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.xht" title="HTML snippet"/><link rel="alternate" type="application/akn+xhtml" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.html" title="HTML5"/><link rel="alternate" type="text/html" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.htm" title="Website (XHTML) Default View"/><link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.csv" title="CSV"/><link rel="alternate" type="application/pdf" href="http://www.legislation.gov.uk/apni/1954/33/2026-04-01/data.pdf" title="PDF"/>
+			<link rel="http://purl.org/dc/terms/tableOfContents" type="application/xml" href="http://www.legislation.gov.uk/apni/1954/33/contents" title="Table of Contents"/>
+			<author><name/></author>
+			<updated>2026-04-27T12:45:03Z</updated>
+			<published>1954-12-21T00:00:00Z</published>
+			<ukm:DocumentMainType Value="NorthernIrelandParliamentAct"/><ukm:Year Value="1954"/><ukm:Number Value="33"/><ukm:CreationDate Date="1954-12-21"/>
+			
+			
+			
+			<summary>An Act to make provision with respect to the operation, interpretation and citation of Acts of the Parliament of Northern Ireland and of instruments made thereunder.</summary>
+		</entry>
+		</feed>

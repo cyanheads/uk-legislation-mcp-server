@@ -22,6 +22,7 @@ import {
   parseXml,
   type XmlElement,
 } from '@/services/legislation/xml.js';
+import { countScans } from '../../../helpers/scan-work.js';
 import { fixture } from '../../../helpers/upstream.js';
 
 function load(name: string): XmlElement {
@@ -465,8 +466,7 @@ describe('chunkRendered', () => {
   /**
    * The work of a whole walk (`chunkRendered`, then every chunk), counted rather than timed so
    * it is the same on every machine and runtime: the characters its regular expressions scan
-   * (each `exec`, which `matchAll` also calls, from where it starts to the end of its match, or
-   * of the string when it finds none) per character of text, and its reads of the render's lines
+   * (`countScans`'s `exec` count) per character of text, and its reads of the render's lines
    * per line and chunk.
    */
   function walkWork(
@@ -480,22 +480,11 @@ describe('chunkRendered', () => {
         return Reflect.get(target, key, receiver);
       },
     });
-    const exec = RegExp.prototype.exec;
-    let scanned = 0;
-    RegExp.prototype.exec = function (this: RegExp, value: string) {
-      const from = this.global || this.sticky ? this.lastIndex : 0;
-      const match = exec.call(this, value);
-      scanned += (match ? match.index + match[0].length : value.length) - from;
-      return match;
-    };
-    let chunks = 0;
-    try {
+    const { result: chunks, exec: scanned } = countScans(() => {
       const walk = chunkRendered({ ...rendered, lines }, size);
-      chunks = walk.starts.length;
-      for (let i = 0; i < chunks; i += 1) walk.at(i);
-    } finally {
-      RegExp.prototype.exec = exec;
-    }
+      for (let i = 0; i < walk.starts.length; i += 1) walk.at(i);
+      return walk.starts.length;
+    });
     return {
       chunks,
       scan: scanned / rendered.text.length,

@@ -46,7 +46,7 @@ export const LEGISLATION_TYPES: readonly LegislationType[] = [
     category: 'primary',
     jurisdiction: 'United Kingdom',
     division: 'section',
-    numberForm: `${REGNAL}; older Local Acts use lower-case roman numerals`,
+    numberForm: `${REGNAL}; the path number is arabic, and the chapter printed after a Local Act's title is its lower-case roman form (c. ii is 2)`,
     enactedKeyword: 'enacted',
   },
   {
@@ -136,7 +136,7 @@ export const LEGISLATION_TYPES: readonly LegislationType[] = [
     category: 'primary',
     jurisdiction: 'Northern Ireland',
     division: 'section',
-    numberForm: REGNAL,
+    numberForm: 'integer within a calendar year (1921–1972)',
     enactedKeyword: 'enacted',
   },
   {
@@ -216,7 +216,7 @@ export const LEGISLATION_TYPES: readonly LegislationType[] = [
     category: 'secondary',
     jurisdiction: 'United Kingdom',
     division: 'regulation, article, or rule',
-    numberForm: 'integer (a uksi search also returns Welsh SIs)',
+    numberForm: 'integer (a uksi search also returns Welsh SIs up to 2025)',
     enactedKeyword: 'made',
   },
   {
@@ -226,7 +226,8 @@ export const LEGISLATION_TYPES: readonly LegislationType[] = [
     category: 'secondary',
     jurisdiction: 'Wales',
     division: 'regulation, article, or rule',
-    numberForm: 'integer (shares the UK SI number series, W. series as an alternative number)',
+    numberForm:
+      'integer (up to 2025 shares the UK SI number series, with a W. alternative number; from 2026 its own W.S.I. series)',
     enactedKeyword: 'made',
   },
   {
@@ -414,6 +415,7 @@ export const PROVISION_KEYWORDS: ReadonlySet<string> = new Set([
   'introduction',
   'body',
   'schedules',
+  'annexes',
   'signature',
   'note',
   'annex',
@@ -433,6 +435,7 @@ export const STANDALONE_PROVISIONS: ReadonlySet<string> = new Set([
   'introduction',
   'body',
   'schedules',
+  'annexes',
   'signature',
   'note',
   'attachments',
@@ -499,6 +502,14 @@ const CATEGORY_LABELS: Record<TypeCategory, string> = {
   draft: 'Draft',
 };
 
+/**
+ * The codes each group the search sends as a path segment holds on
+ * legislation.gov.uk, which files `nisi` under secondary although its
+ * `category` here is primary.
+ */
+const PRIMARY_GROUP_CODES = codesIn('primary').filter((code) => code !== 'nisi');
+const SECONDARY_GROUP_CODES = [...codesIn('secondary'), 'nisi'];
+
 const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
   types: LEGISLATION_TYPES.map((t) => ({
     key: t.code,
@@ -511,12 +522,17 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       division: t.division,
       number_form: t.numberForm,
       enacted_keyword: t.enactedKeyword,
-      ...(t.code === 'wsi' || t.code === 'nisi'
+      ...(t.code === 'nisi'
         ? { note: 'Shares the UK SI number series; a uksi search or citation also returns these.' }
+        : {}),
+      ...(t.code === 'wsi'
+        ? {
+            note: 'Up to 2025 shares the UK SI number series, and a uksi search or citation of those years also returns these; from 2026 Welsh SIs are numbered in their own W.S.I. series (W.S.I. 2026/2), and uksi/2026/N is a different instrument.',
+          }
         : {}),
       ...(t.code === 'uksi'
         ? {
-            note: 'A uksi search or numbered citation also returns Welsh SIs (wsi), which share the number series.',
+            note: 'A uksi search or numbered citation also returns Welsh SIs (wsi) up to 2025, which share the number series; from 2026 Welsh SIs have their own W.S.I. series.',
           }
         : {}),
     },
@@ -531,12 +547,12 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
     {
       key: 'primary',
       label: 'Primary legislation',
-      description: `Acts and Measures: ${codesIn('primary').join(', ')}.`,
+      description: `Acts and Measures: ${PRIMARY_GROUP_CODES.join(', ')}. The Northern Ireland Orders in Council (nisi) are not in this group.`,
     },
     {
       key: 'secondary',
       label: 'Secondary legislation',
-      description: `Statutory instruments and rules: ${codesIn('secondary').join(', ')}.`,
+      description: `Statutory instruments and rules: ${SECONDARY_GROUP_CODES.join(', ')}. legislation.gov.uk files the Northern Ireland Orders in Council (nisi) under secondary.`,
     },
     {
       key: 'eu-origin',
@@ -720,7 +736,7 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       key: 'article/28/3',
       label: 'Articles',
       description:
-        'EU-origin legislation, Orders and NI Orders in Council. Shorthand art. 28(3) or Article 28(3).',
+        'EU-origin legislation, Orders and NI Orders in Council. Shorthand art. 28(3) or Article 28(3); paragraph 3 of Article 28 reads as article/28/3.',
     },
     { key: 'rule/7', label: 'Rules', description: 'Shorthand r. 7.' },
     {
@@ -735,17 +751,45 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
         'Shorthand Pt. 3 Ch. 2 or Part 3 Chapter 2. EU chapters use roman numerals (chapter/IV).',
     },
     {
+      key: 'annex/XVII/appendix/3',
+      label: 'Annexes and appendices',
+      description:
+        'EU-origin annexes, numbered as the item numbers them (annex/1, annex/II, annex/IA; no numeral is converted). Shorthand Annex XVII, Appendix 3. A numbered paragraph of an annex is its bare number: Annex 1, para. 1 → annex/1/1.',
+    },
+    {
       key: 'introduction',
       label: 'Introduction',
-      description: 'Long title, preamble and enacting text.',
+      description:
+        'Long title, preamble and enacting text. uklaw_get_amendments refuses it for EU-origin legislation, whose recitals sit at division/N, which a uklaw_get_document read of introduction outlines.',
     },
-    { key: 'body', label: 'Body', description: 'The body without schedules.' },
-    { key: 'schedules', label: 'Schedules', description: 'All schedules.' },
+    {
+      key: 'body',
+      label: 'Body',
+      description:
+        "The body without schedules. uklaw_get_amendments refuses it as a filter: pass a provision inside it, from the item's outline.",
+    },
+    {
+      key: 'schedules',
+      label: 'Schedules',
+      description: 'All schedules. On uklaw_get_amendments, the effects inside any Schedule.',
+    },
+    {
+      key: 'annexes',
+      label: 'Annexes',
+      description:
+        'All annexes of an EU-origin item. On uklaw_get_amendments, the effects inside any Annex.',
+    },
+    {
+      key: 'attachment/1',
+      label: 'Attachments',
+      description:
+        "An EU-origin item's attachments, listed at the end of its outline. uklaw_get_amendments refuses attachments as a filter: pass attachment/N.",
+    },
     {
       key: 'shorthand',
       label: 'Shorthand table',
       description:
-        'Keywords are case-insensitive: s./section → section, reg. → regulation, art./Article → article, r. → rule, Sch. → schedule, para. → paragraph, Pt./Part → part, Ch./Chapter → chapter. A number may start with one or two capitals (s. A6 → section/A6, Sch. B1 para. 14 → schedule/B1/paragraph/14, Sch. ZA1, Sch. A1A) or be a roman numeral with a capital suffix (Pt XA → part/XA); those capitals are kept as written, as legislation.gov.uk serves them. Bracketed sub-levels become segments, and a dotted number stays one value (r. 3.4 → rule/3.4). Anything else is rejected.',
+        'Keywords are case-insensitive: s./section → section, reg. → regulation, art./Article → article, r. → rule, Sch. → schedule, para. → paragraph, Pt./Part → part, Ch./Chapter → chapter, and spelled out only Annex → annex, Appendix → appendix, Title → title. A number may start with one or two capitals (s. A6 → section/A6, Sch. B1 para. 14 → schedule/B1/paragraph/14, Sch. ZA1, Sch. A1A), be a roman numeral with a capital suffix (Pt XA → part/XA, Annex IC), or be a single capital (Pt A → part/A); those capitals are kept as written, as legislation.gov.uk serves them, and no numeral is converted (Annex 17 → annex/17, Annex I → annex/I). Bracketed sub-levels become segments, and a dotted number stays one value (r. 3.4 → rule/3.4). Components compose to the path legislation.gov.uk serves: a paragraph of an annex, article, regulation or rule is its bare number (Annex 1, para. 1 → annex/1/1); an article, regulation or rule, or a section under a Part or a Chapter of a Part, drops the divisions above it (Pt 3 s. 45 → section/45); nothing is dropped under a Schedule, an Annex or an Appendix. Anything else is rejected.',
     },
   ],
   citation_formats: [
@@ -756,15 +800,22 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
         'ukpga/2018/12. Before 1963 the calendar year is searched and regnal candidates are returned.',
     },
     {
+      key: '2007 c. ii',
+      label: 'UK Local Act by chapter',
+      description:
+        'A lower-case roman chapter reads as a UK Local Act: 2007 c. ii → ukla/2007/2. A numeral in no standard spelling (c. iiii) or in capitals is not read.',
+    },
+    {
       key: '2016 c. 5 (N.I.)',
-      label: 'Act of the Northern Ireland Assembly',
-      description: 'nia/2016/5.',
+      label: 'Northern Ireland Act',
+      description:
+        'Also 2016 c 5 (NI). The year picks the series: nia/2016/5 (Acts of the Northern Ireland Assembly, from 2000); 1954 c. 33 (N.I.) → apni/1954/33 (Acts of the Northern Ireland Parliament, 1921–1972). A year in neither range names no Northern Ireland Act: found false with guidance naming the two ranges, before any request (for 1973–1999 the guidance adds that Northern Ireland primary legislation was made by Order in Council, cited S.I. YYYY/N (N.I. M), and finds the Order by its N.I. number: uklaw_search_legislation with types nisi (nisi and mnia for 1974), that year and limit 100 lists it as an alternative number, NI N).',
     },
     {
       key: 'S.I. 2019/419',
       label: 'UK Statutory Instrument',
       description:
-        'Also SI 2019 No. 419 and S.I. 2002/808 (W. 89); alternative series numbers are ignored and upstream canonicalizes to wsi or nisi.',
+        'Also SI 2019 No. 419 and S.I. 2002/808 (W. 89); alternative series numbers are ignored, and upstream canonicalizes a Welsh SI of 2025 or earlier to wsi and an NI Order in Council to nisi. S.I. 2026/26 is uksi/2026/26: from 2026 Welsh SIs are cited W.S.I.',
     },
     {
       key: 'S.S.I. 2020/123',
@@ -775,6 +826,12 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       key: 'S.R. 2020/12',
       label: 'Northern Ireland Statutory Rule',
       description: 'Also S.R. 2020 No. 12; nisr/2020/12.',
+    },
+    {
+      key: 'W.S.I. 2026/2',
+      label: 'Welsh Statutory Instrument (2026 on)',
+      description:
+        'Also WSI 2026/2 and W.S.I. 2026 No. 2; wsi/2026/2. From 2026 Welsh SIs are numbered in their own series, not the UK SI one.',
     },
     {
       key: '2020 asp 13',
@@ -796,19 +853,20 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
     {
       key: 'URI',
       label: 'legislation.gov.uk URI',
-      description: 'Split into item, provision and version.',
+      description:
+        'Split into item, provision and version. A provision written beside a URI that carries a different one resolves nothing: the guidance names both.',
     },
     {
       key: 'provision tail',
       label: 'Provision',
       description:
-        'Any form above may end with a provision: s. 45(2)(f), section 45, reg. 5, art. 28(3), r. 7, r. 3.4, Sch. 2 para. 3, Sch. B1 para. 14, Pt 3, Pt XA, its parts optionally separated by commas (Data Protection Act 2018, Sch. 2, para. 3). Or it may start with one followed by "of" or "of the" (section 45 of the Data Protection Act 2018), or with a Schedule followed by "to" or "to the" (Schedule 2 to the Data Protection Act 2018); a provision "of" a Schedule "to" an item reads as part of that Schedule (paragraph 3 of Schedule 2 to the Data Protection Act 2018 → schedule/2/paragraph/3).',
+        'Any form above may end with a provision: s. 45(2)(f), section 45, reg. 5, art. 28(3), r. 7, r. 3.4, Sch. 2 para. 3, Sch. B1 para. 14, Pt 3, Pt XA, Annex II, Annex XVII, Appendix 3, Annex 1, para. 1, its parts optionally separated by commas (Data Protection Act 2018, Sch. 2, para. 3). Or it may start with one or more provisions joined by "of" (Chapter 2 of Part 3 of the Data Protection Act 2018), or by "to" after a Schedule, an Annex or an Appendix (Schedule 2 to the Data Protection Act 2018, Appendix 3 to Annex XVII to Regulation (EC) No 1907/2006); they compose to one path (paragraph 3 of Part 1 of Schedule 2 to the Data Protection Act 2018 → schedule/2/part/1/paragraph/3; section 45 of Part 3 of the Data Protection Act 2018 → section/45).',
     },
     {
       key: 'short title',
       label: 'Short title',
       description:
-        'Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). A trailing UK Act chapter, as in Human Rights Act 1998 (c. 42), is left out of the title lookup and resolves the Act by number when the title does not; a chapter naming a different Act than the title leaves the citation unresolved, with both Acts as candidates.',
+        "Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). The item's own number written in brackets after the title — a UK Act chapter, Human Rights Act 1998 (c. 42) or (c. 34, SIF 28:1); a Local Act's lower-case roman chapter, London Local Authorities Act 2007 (c. ii); a Northern Ireland Act's chapter marked (N.I.), Charities Act (Northern Ireland) 2008 (c. 12) (N.I.) or (c. 12 (N.I.)); or a series number, (S.I. 2018/625), (S.I. 2017/1098 (W. 278)), (S.S.I. 2026/355), (S.R. 1997 No. 195), (W.S.I. 2026/26), (asp 8), (2014 asp 8), (anaw 2), (asc 3), (nawm 1) — is left out of the title lookup, and resolves the item by that number when the title does not; a number naming a different item than the title leaves the citation unresolved, with both items as candidates. A year-less Act number takes the title's year; a title closing on no year of its own takes the year of a number that carries one, Children and Young People (Scotland) Act (2014 asp 8) being looked up as Children and Young People (Scotland) Act 2014. A Local Act's chapter is read as its arabic ukla number, and a Northern Ireland Act's in the series of the title's year (nia from 2000, apni 1921–1972): as a chapter after a title with no year, and left in the title when the year is in neither series. An instrument's (C. 24) is its commencement number and is not compared. A title written without its year (Human Rights Act) resolves to the one item of primary legislation with that title and a year; followed by its number (Criminal Justice Act (c. 44)), to the one carrying that number. When several or none do, the candidates list items with that title and a year first, then other primary legislation.",
     },
   ],
   publication_log: [

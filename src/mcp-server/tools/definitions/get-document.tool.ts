@@ -43,7 +43,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
   auth: ['tool:uklaw_get_document:read'],
   input: z.object({
     item: FullItemInput.describe(
-      'Item path {type}/{year}/{number} — ukpga/2018/12, uksi/2019/419, eur/2016/679, ukpga/Eliz2/3-4/19 — or any legislation.gov.uk URI (a URI carrying a provision, extent, version, or /welsh is split into those parts; a version or /welsh in the URI applies unless the version or language input is set). An extent segment after the provision (…/schedule/7/paragraph/15/ni, /england+wales) reads the text for that extent of a provision held as separate per-extent texts; an item-level read ignores it. Get it from uklaw_lookup_citation or uklaw_search_legislation. A path legislation.gov.uk serves at another path — a pre-1963 Act by calendar year (ukpga/1925/20 is ukpga/Geo5/15-16/20), a Welsh SI as uksi — is read there, and item.path reports the served path, with a notice.',
+      'Item path {type}/{year}/{number} — ukpga/2018/12, uksi/2019/419, eur/2016/679, ukpga/Eliz2/3-4/19 — or any legislation.gov.uk URI (a URI carrying a provision, extent, version, or /welsh is split into those parts; a version or /welsh in the URI applies unless the version or language input is set). An extent segment after the provision (…/schedule/7/paragraph/15/ni, /england+wales) reads the text for that extent of a provision held as separate per-extent texts; an item-level read ignores it. Get it from uklaw_lookup_citation or uklaw_search_legislation. A path legislation.gov.uk serves at another path — a pre-1963 Act by calendar year (ukpga/1925/20 is ukpga/Geo5/15-16/20), a Welsh SI of 2025 or earlier as uksi — is read there, and item.path reports the served path, with a notice.',
     ),
     provision: blankAsUnset(ProvisionInput.optional()).describe(
       'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
@@ -328,7 +328,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .string()
       .optional()
       .describe(
-        'How to read a provision from the outline, naming one to start with (past the outline’s end, its entry count), and, on an oversized provision’s outline, the text_offset that reads its whole text in chunks instead.',
+        'How to read a provision from the outline, naming one to start with (past the outline’s end, its entry count), and, on an oversized provision’s outline, the text_offset that reads its whole text instead, how many chunks it comes back in, and whether the listed provisions hold all of its text, all of it but its own heading, or not all of it.',
       ),
     associated_documents: z
       .array(
