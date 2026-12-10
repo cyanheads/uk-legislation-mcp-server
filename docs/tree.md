@@ -1,6 +1,6 @@
 # uk-legislation-mcp-server - Directory Structure
 
-Generated on: 2026-12-09 17:04:44
+Generated on: 2026-12-10 07:50:48
 
 ```text
 uk-legislation-mcp-server/
@@ -219,6 +219,8 @@ uk-legislation-mcp-server/
 │   │   │   ├── ukpga-2018-12-section-45-enacted.xml
 │   │   │   ├── ukpga-2018-12-section-45.xml
 │   │   │   ├── ukpga-2018-12-section-65.xml
+│   │   │   ├── ukpga-Eliz2-3-4-19-contents.xml
+│   │   │   ├── ukpga-Eliz2-3-4-19-schedule-FIRST.xml
 │   │   │   ├── ukpga-Eliz2-3-4-19-section-61.xml
 │   │   │   ├── ukpga-Eliz2-3-4-19-section-70.xml
 │   │   │   ├── ukpga-Geo5-15-16-20-contents.xml
@@ -236,6 +238,8 @@ uk-legislation-mcp-server/
 │   │   │   ├── uksi-1998-3132-rule-77.3.xml
 │   │   │   ├── uksi-2013-2033-schedule-7-paragraph-15-england.xml
 │   │   │   ├── uksi-2013-2033-schedule-7-paragraph-15-ni.xml
+│   │   │   ├── uksi-2013-2033-schedule-7-paragraph-15-scotland.xml
+│   │   │   ├── uksi-2013-2033-schedule-7-paragraph-15-wales.xml
 │   │   │   ├── uksi-2013-2033-schedule-7-paragraph-15.xml
 │   │   │   ├── uksi-2019-1434-regulation-2-made.xml
 │   │   │   ├── uksi-2019-419-contents-2020-12-31.xml

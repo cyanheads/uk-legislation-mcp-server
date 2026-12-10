@@ -39,7 +39,7 @@ await createApp({
 
   async setup(core) {
     const config = getServerConfig();
-    // Here, not at import: the definitions emit their schemas on import, before createApp() loads .env under Node.
+    // Here, not at import: an invalid value read at import exits on the raw stack instead of the startup banner.
     setStrictLimits(!config.clampLimits);
     setProvisionCommas(config.provisionCommas);
     const contact = config.contact ? `; ${config.contact}` : '';

@@ -46,7 +46,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       'Item path {type}/{year}/{number} — ukpga/2018/12, uksi/2019/419, eur/2016/679, ukpga/Eliz2/3-4/19 — or any legislation.gov.uk URI (a URI carrying a provision, extent, version, or /welsh is split into those parts; a version or /welsh in the URI applies unless the version or language input is set). An extent segment after the provision (…/schedule/7/paragraph/15/ni, /england+wales) reads the text for that extent of a provision held as separate per-extent texts; an item-level read ignores it. Get it from uklaw_lookup_citation or uklaw_search_legislation. A path legislation.gov.uk serves at another path — a pre-1963 Act by calendar year (ukpga/1925/20 is ukpga/Geo5/15-16/20), a Welsh SI of 2025 or earlier as uksi — is read there, and item.path reports the served path, with a notice.',
     ),
     provision: blankAsUnset(ProvisionInput.optional()).describe(
-      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
+      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. item may carry the same provision, not a different one, and another extent only when the text read at this one extends there too. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
     ),
     version: blankAsUnset(
       z
@@ -244,7 +244,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
         outstanding_effects: z
           .number()
           .describe(
-            'Effects requiring a text change not yet applied: at provision level those touching the provision, an element enclosing it (Part, Chapter, cross-heading) or a provision inside it; at item level every such effect on the item. The full count, beyond the 20 unapplied_effects lists and the effects inside an outlined provision, which it does not list.',
+            'Effects requiring a text change not yet applied: at provision level those touching the provision, an element enclosing it (Part, Chapter, cross-heading) or a provision inside it; at item level every such effect on the item. The full count, beyond the 20 unapplied_effects lists and the effects inside an outlined provision, which it does not list. A lower bound when caveat or a notice says effects were not checked: the item’s unapplied changes feed could not be read, or only its first 500 effects were.',
           ),
         caveat: z.string().describe('How far to rely on this text, given its status.'),
       })
@@ -291,7 +291,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .array(EffectRecordSchema)
       .optional()
       .describe(
-        'Recorded effects not yet applied to the revised text that touch this provision — whole-item effects, those on an element enclosing it (Part, Chapter, cross-heading), and when kind is full those on a provision inside it — or at item level the item’s: the first 20, outstanding first, with a notice when more exist; empty when none. An outlined provision does not list the effects inside it; a notice counts them. Absent on an item-level outline, where a notice gives the item’s count. uklaw_get_amendments with the item (for a pre-1963 Act, its calendar-year path, as the notices name it) and status "unapplied", without provision, lists them all.',
+        'Recorded effects not yet applied to the revised text that touch this provision — whole-item effects, those on an element enclosing it (Part, Chapter, cross-heading), and when kind is full those on a provision inside it — or at item level the item’s, with those its unapplied changes feed adds when the item’s document carries none outstanding: the first 20, outstanding first, with a notice when more exist; empty when none was found, and caveat or a notice says what was not checked. An outlined provision does not list the effects inside it; a notice counts them. Absent on an item-level outline, where a notice gives the item’s count. uklaw_get_amendments with the item (for a pre-1963 Act, its calendar-year path, as the notices name it) and status "unapplied", without provision, lists them all.',
       ),
     outline: z
       .array(
@@ -388,7 +388,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .string()
       .optional()
       .describe(
-        'Notices: the path an item or provision input is served at, the separate per-extent texts a provision holds (the one returned and the item URI that reads each other one), Welsh fallback, original text served for a dated read, a later version served for a date before the earliest revised version, an item.made_date outside the year in the item path, an omitted provision window, the unapplied effects an item outline or an outlined provision leaves out, unapplied effects on enclosing or contained provisions that could not be checked, how many effects of a multi-page unapplied changes feed were checked, truncated lists, an outline window with the outline_offset that continues it, an oversized provision returned whole or in chunks (its full size; for a chunk, its span, the next text_offset, every chunk start, and that the offsets hold while version.applied and editorial.modified are unchanged), how to continue, and last, any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
+        'Notices: the path an item or provision input is served at, the separate per-extent texts a provision holds (the one returned and the item URI that reads each other one), an extent in item that could not be checked against the text read at the one in provision, Welsh fallback, original text served for a dated read, a later version served for a date before the earliest revised version, an item.made_date outside the year in the item path, an omitted provision window, the unapplied effects an item outline or an outlined provision leaves out, unapplied effects in the item’s unapplied changes feed (on the item, or on the provision and its enclosing or contained provisions) that could not be checked, how many effects of a multi-page unapplied changes feed were checked, truncated lists, an outline window with the outline_offset that continues it, an oversized provision returned whole or in chunks (its full size; for a chunk, its span, the next text_offset, every chunk start, and that the offsets hold while version.applied and editorial.modified are unchanged), how to continue, and last, any expired cached copy the result uses because legislation.gov.uk refused its revalidation or the request queue shed it.',
       ),
   },
   errors: [
@@ -404,7 +404,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       reason: 'invalid_provision',
       code: JsonRpcErrorCode.ValidationError,
       severity: 'notice',
-      when: 'provision cannot be normalized, or conflicts with a provision embedded in item.',
+      when: 'provision cannot be normalized, carries more than one extent segment, or conflicts with a provision embedded in item; or item carries another extent than provision, and the text read at provision’s extent does not extend there.',
       recovery:
         'Pass a provision path such as section/45/2/f, regulation/5, article/28 or schedule/2/paragraph/3; uklaw_list_reference topic provision_paths lists the forms.',
     },
@@ -491,6 +491,8 @@ export const getDocumentTool = tool('uklaw_get_document', {
     }
     let provision = parsed.provision;
     let extent = parsed.extent;
+    /** Set when item carries another extent than provision: the text read is checked against it (Design Decision 93). */
+    let itemExtent: string | undefined;
     if (input.provision !== undefined) {
       const normalized = normalizeProvision(input.provision);
       if (!normalized) {
@@ -501,12 +503,25 @@ export const getDocumentTool = tool('uklaw_get_document', {
       }
       /** A trailing extent member names one of the provision's per-extent texts (Design Decision 93). */
       const own = splitProvisionExtent(normalized);
+      /** Checked first: a second extent segment left on the path would read as the provision itself. */
+      if (splitProvisionExtent(own.provision).extent) {
+        throw ctx.fail(
+          'invalid_provision',
+          `provision ${normalized} carries more than one extent segment; pass one of them.`,
+        );
+      }
       if (provision && provision !== own.provision) {
         throw ctx.fail(
           'invalid_provision',
           `item carries provision ${provision} but provision is ${own.provision}; pass one of them.`,
         );
       }
+      /**
+       * Two extent names can read one text or two, which only the text read can tell, so the
+       * provision's extent is read and the item's checked against that text's extent; both are
+       * normalized, so NI and ni agree.
+       */
+      if (extent && own.extent && extent !== own.extent) itemExtent = extent;
       provision = own.provision;
       extent = own.extent ?? extent;
     }
@@ -529,7 +544,9 @@ export const getDocumentTool = tool('uklaw_get_document', {
       {
         item: parsed.item,
         /** An item-level read ignores the extent: the table of contents is the same for every extent. */
-        ...(provision ? { provision, ...(extent ? { extent } : {}) } : {}),
+        ...(provision
+          ? { provision, ...(extent ? { extent } : {}), ...(itemExtent ? { itemExtent } : {}) }
+          : {}),
         version,
         language,
         ...(input.match_text !== undefined ? { matchText: input.match_text } : {}),
@@ -547,6 +564,12 @@ export const getDocumentTool = tool('uklaw_get_document', {
         'ambiguous_item',
         `legislation.gov.uk holds more than one item at ${parsed.item.path}${listed ? `: ${listed}` : ''}.${stale}`,
         { candidates: outcome.candidates },
+      );
+    }
+    if (outcome.kind === 'extent_conflict') {
+      throw ctx.fail(
+        'invalid_provision',
+        `item carries extent ${itemExtent} but provision carries extent ${extent}, and legislation.gov.uk serves the ${extent} text with extent ${outcome.served}, so it is not the ${itemExtent} text; pass one of them: drop the extent from item to read the ${extent} text, or from provision to read the ${itemExtent} text.${stale}`,
       );
     }
     if (outcome.kind === 'invalid_text_offset') {
@@ -691,15 +714,14 @@ export const getDocumentTool = tool('uklaw_get_document', {
     const effects = result.unapplied_effects;
     if (effects) {
       lines.push('', `### Unapplied effects (${effects.length} listed)`);
-      if (effects.length === 0) {
-        lines.push(`None recorded against this ${result.provision ? 'provision' : 'item'}.`);
-      }
+      /** Not "none recorded": the caveat says when effects in the item's unapplied changes feed were not checked. */
+      if (effects.length === 0) lines.push('None listed.');
       for (const e of effects) lines.push(renderEffect(e));
     } else {
       lines.push(
         '',
         '### Unapplied effects',
-        `Not listed on an item outline; call uklaw_get_amendments with ${unappliedArgs(item.path, item.year, 'item', (p) => `\`${uri(p)}\``)} for them.`,
+        `Not listed on an item outline; call uklaw_get_amendments with ${unappliedArgs(item.path, item.year, 'item', { code: (p) => `\`${uri(p)}\`` })} for them.`,
       );
     }
     const docs = result.associated_documents;

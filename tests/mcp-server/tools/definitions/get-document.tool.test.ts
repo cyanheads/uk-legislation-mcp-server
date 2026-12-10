@@ -2,7 +2,9 @@
  * @fileoverview Tests for uklaw_get_document over recorded CLML: provision
  * reads (current, enacted, dated, EU, Westlaw, Welsh and its English
  * fallback, repealed), unapplied effects filtered to the provision with
- * whole-item effects kept, the outline arms (oversized fragment, large item,
+ * whole-item effects kept, the item's unapplied changes feed read beside a
+ * provision or an item whose document carries no outstanding effect, the
+ * extent and provision conflicts refused before any request, the outline arms (oversized fragment, large item,
  * match_text), an oversized provision with no smaller children returned whole
  * up to the ceiling and cut past it, whole small items reached through an
  * unrevised 307, PDF-only items, the not-found disambiguation, every declared
@@ -18,7 +20,7 @@
 import type { z } from '@cyanheads/mcp-ts-core';
 import { JsonRpcErrorCode } from '@cyanheads/mcp-ts-core/errors';
 import { createMockContext, getEnrichment, runToolContract } from '@cyanheads/mcp-ts-core/testing';
-import type { Pacer, PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
+import { createPacer, type Pacer, type PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
 import MarkdownIt from 'markdown-it';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getDocumentTool } from '@/mcp-server/tools/definitions/get-document.tool.js';
@@ -68,6 +70,8 @@ afterEach(() => {
 
 const S45 = '/ukpga/2018/12/section/45/data.xml';
 const ID_DPA = '/id/ukpga/2018/12';
+const REVISED =
+  'Revised text: an editorial consolidation by legislation.gov.uk that can lag behind amendments; it is not the authoritative text.';
 /** The unapplied changes feed a provision read checks for effects on enclosing provisions (Design Decision 85). */
 const unappliedFeed = (item: string) =>
   `/changes/unapplied/affected/${item}/data.feed?results-count=500`;
@@ -589,7 +593,7 @@ describe('provision reads', () => {
   it('returns empty text for a fragment carrying metadata but no body', async () => {
     const recorded = fixture('clml/ukpga-2018-12-section-45.xml');
     const bodiless = recorded.replace(/<Primary>[\s\S]*<\/Primary>/, '');
-    createUpstream([{ path: S45, respond: ok(bodiless) }]);
+    createUpstream(routes([S45, ok(bodiless)], [DPA_FEED, noneUnapplied]));
     const { output } = await read({ item: 'ukpga/2018/12', provision: 'section/45' });
     expect(output).toMatchObject({ kind: 'full', text: '', annotations: [] });
     expect(output.unapplied_effects).toHaveLength(3);
@@ -744,6 +748,14 @@ describe('provision reads', () => {
         'an item URI extent with the provision input',
         { item: `https://www.legislation.gov.uk/${VMR}/ni`, provision: 'schedule/7/paragraph/15' },
       ],
+      [
+        'the same extent in both inputs, written in another case',
+        { item: `${P15_URI}/ni`, provision: 'schedule/7/paragraph/15/NI' },
+      ],
+      [
+        'the same extent in an item URI with no provision and in the provision input',
+        { item: `${VMR}/=ni`, provision: 'schedule/7/paragraph/15/ni' },
+      ],
     ])('reads %s as the extent URI does', async (_, input) => {
       createUpstream(routes([`${P15}/ni/data.xml`, niText()], [VMR_FEED, noneUnapplied]));
       const byUri = await runToolContract(getDocumentTool, { item: `${P15_URI}/ni` });
@@ -753,8 +765,34 @@ describe('provision reads', () => {
       const byPath = await runToolContract(getDocumentTool, input);
       expect(up.paths()).toEqual([`${P15}/ni/data.xml`, VMR_FEED]);
       expect(byPath.structuredContent).toEqual(byUri.structuredContent);
+      expect(contentText(byPath)).toBe(contentText(byUri));
       expect(byPath.structuredContent).toMatchObject({
         provision: { path: 'schedule/7/paragraph/15', label: 'Schedule 7 paragraph 15' },
+      });
+    });
+
+    it.each([
+      [
+        'a trailing extent on the provision path beside an item with none',
+        { item: VMR, provision: 'schedule/7/paragraph/15/england' },
+      ],
+      [
+        'an item URI extent beside a provision input with none',
+        { item: `${P15_URI}/england`, provision: 'schedule/7/paragraph/15' },
+      ],
+    ])('reads %s at the extent that input carries, as the /england URI does', async (_, input) => {
+      createUpstream(routes([`${P15}/england/data.xml`, gbText()], [VMR_FEED, noneUnapplied]));
+      const byUri = await runToolContract(getDocumentTool, { item: `${P15_URI}/england` });
+      const up = createUpstream(
+        routes([`${P15}/england/data.xml`, gbText()], [VMR_FEED, noneUnapplied]),
+      );
+      const byPath = await runToolContract(getDocumentTool, input);
+      expect(up.paths()).toEqual([`${P15}/england/data.xml`, VMR_FEED]);
+      expect(byPath.structuredContent).toEqual(byUri.structuredContent);
+      expect(contentText(byPath)).toBe(contentText(byUri));
+      expect(byPath.structuredContent).toMatchObject({
+        provision: { path: 'schedule/7/paragraph/15', extent: 'E+W+S' },
+        links: { xml: `${P15_URI}/england/data.xml` },
       });
     });
 
@@ -1345,8 +1383,9 @@ describe('unapplied effects on enclosing and contained provisions', () => {
   const cprFeed = () => feed('changes-unapplied-affected-uksi-1998-3132.feed');
   const NOT_CHECKED_S29 =
     'Unapplied effects on the provisions enclosing this one (part/3, part/3/chapter/3) were not checked: the item\'s unapplied changes feed could not be read within this call, so unapplied_effects lists only those legislation.gov.uk attaches to this provision. Call uklaw_get_amendments with item ukpga/2006/46 and status "unapplied", without provision, to list them.';
+  /** Never "No outstanding effects are recorded": the feed it could not read can record effects on the provision itself (Design Decision 101). */
   const UNCHECKED_CAVEAT =
-    'Revised text: an editorial consolidation by legislation.gov.uk that can lag behind amendments; it is not the authoritative text. No outstanding effects are recorded against this provision itself; effects on the provisions enclosing it were not checked.';
+    "Revised text: an editorial consolidation by legislation.gov.uk that can lag behind amendments; it is not the authoritative text. No outstanding effects are among those legislation.gov.uk attaches to this provision; effects the item's unapplied changes feed records on it and on the provisions enclosing it were not checked.";
 
   type Structured = {
     editorial: { caveat: string; outstanding_effects: number };
@@ -1426,7 +1465,7 @@ describe('unapplied effects on enclosing and contained provisions', () => {
     expect(labels(s)).toEqual(['s. 65 heading']);
     expect(s.editorial.outstanding_effects).toBe(1);
     const notice =
-      'The item\'s unapplied changes feed holds 309 effects; the first 3 were checked against the provisions enclosing this one (part/3, part/3/chapter/4, part/3/chapter/4/crossheading/general-obligations). Call uklaw_get_amendments with item ukpga/2018/12 and status "unapplied", without provision, for the rest.';
+      'The item\'s unapplied changes feed holds 309 effects; the first 3 were checked against the provisions enclosing this one (part/3, part/3/chapter/4, part/3/chapter/4/crossheading/general-obligations). Call uklaw_get_amendments with item ukpga/2018/12, status "unapplied" and limit 500, without provision, then with its next_cursor, for the rest.';
     expect(s.notice).toBe(notice);
     expect(markdownLines(contentText(result))).toContain(notice);
   });
@@ -1539,8 +1578,6 @@ describe('unapplied effects on enclosing and contained provisions', () => {
   });
 
   describe('the caveat on a container outline', () => {
-    const REVISED =
-      'Revised text: an editorial consolidation by legislation.gov.uk that can lag behind amendments; it is not the authoritative text.';
     /** Cross-heading 1 of Part 77, padded past the budget so the read answers with an outline. */
     const oversized = (xml = fixture('clml/uksi-1998-3132-part-77-crossheading-1.xml')) =>
       inflate(xml, 'http://www.legislation.gov.uk/id/uksi/1998/3132/rule/77.3', TEXT_BUDGET_CHARS);
@@ -1668,7 +1705,7 @@ describe('unapplied effects on enclosing and contained provisions', () => {
       'Act',
     ]);
     expect(notice).toBe(
-      'The item\'s unapplied changes feed holds 545 effects; the first 45 were checked against the provisions enclosing this one (part/3, part/3/chapter/3). Call uklaw_get_amendments with item ukpga/2006/46 and status "unapplied", without provision, for the rest.',
+      'The item\'s unapplied changes feed holds 545 effects; the first 45 were checked against the provisions enclosing this one (part/3, part/3/chapter/3). Call uklaw_get_amendments with item ukpga/2006/46, status "unapplied" and limit 500, without provision, then with its next_cursor, for the rest.',
     );
   });
 
@@ -1873,7 +1910,7 @@ describe('unapplied effects on enclosing and contained provisions', () => {
         provision: 'section/65',
       });
       const checked =
-        'The item\'s unapplied changes feed holds 309 effects; the first 3 were checked against the provisions enclosing this one (part/3, part/3/chapter/4, part/3/chapter/4/crossheading/general-obligations). Call uklaw_get_amendments with item ukpga/2018/12 and status "unapplied", without provision, for the rest.';
+        'The item\'s unapplied changes feed holds 309 effects; the first 3 were checked against the provisions enclosing this one (part/3, part/3/chapter/4, part/3/chapter/4/crossheading/general-obligations). Call uklaw_get_amendments with item ukpga/2018/12, status "unapplied" and limit 500, without provision, then with its next_cursor, for the rest.';
       expect((first.structuredContent as Structured).notice).toBe(checked);
       const notice = `${checked} ${one(FEED_REFUSED)}`;
       expect(result.structuredContent).toEqual({ ...(first.structuredContent as object), notice });
@@ -2151,6 +2188,128 @@ describe('unapplied effects on enclosing and contained provisions', () => {
         expect(rows(output.unapplied_effects as Listed[])).toEqual(ORDERS.toSorted());
       });
 
+      describe('when the feed cannot be read, or the provision has nothing enclosing it or inside it', () => {
+        const ARGS = `item ukpga/1955/19 and status "unapplied", without provision (an effect is on this Act when its affected.item is ${AFA} or its provision URIs sit under it; one naming only ukpga/1955/19 may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
+        const S61 = `/${AFA}/section/61/data.xml`;
+        /** The First Schedule: the Schedules element carries no IdURI, and each paragraph nests under the Schedule's path. */
+        const SCH1 = `/${AFA}/schedule/FIRST/data.xml`;
+
+        it('says the feed’s effects on s. 61 and its enclosing provisions were not checked, never that none are recorded, on both surfaces', async () => {
+          createUpstream(
+            routes(
+              [S61, clml('ukpga-Eliz2-3-4-19-section-61.xml')],
+              [FEED_1955, () => status(503)],
+            ),
+          );
+          const result = await runToolContract(getDocumentTool, {
+            item: AFA,
+            provision: 'section/61',
+          });
+          const s = result.structuredContent as Read;
+          expect(s.unapplied_effects).toEqual([]);
+          expect(s.editorial.outstanding_effects).toBe(0);
+          const caveat = `${REVISED} No outstanding effects are among those legislation.gov.uk attaches to this provision; effects the item's unapplied changes feed records on it and on the provisions enclosing it were not checked.`;
+          expect(s.editorial.caveat).toBe(caveat);
+          const text = contentText(result);
+          expect(markdownLines(text)).toContain(caveat);
+          expect(text).toContain('### Unapplied effects (0 listed)\nNone listed.');
+        });
+
+        it('lists the outstanding whole-item effects on a Schedule its fragment does not carry, on both surfaces', async () => {
+          const up = createUpstream(
+            routes([SCH1, clml('ukpga-Eliz2-3-4-19-schedule-FIRST.xml')], [FEED_1955, afaFeed]),
+          );
+          const result = await runToolContract(getDocumentTool, {
+            item: AFA,
+            provision: 'schedule/FIRST',
+          });
+          expect(up.paths()).toEqual([SCH1, FEED_1955]);
+          const s = result.structuredContent as Read & { provision: { enclosing: unknown[] } };
+          expect(s).not.toHaveProperty('notice');
+          expect(s.provision.enclosing).toEqual([]);
+          expect(rows(s.unapplied_effects)).toEqual(ORDERS.toSorted());
+          expect(s.editorial.outstanding_effects).toBe(2);
+          const count =
+            '2 outstanding effects are recorded against this provision but not yet applied (see unapplied_effects).';
+          expect(s.editorial.caveat).toContain(count);
+          const text = contentText(result);
+          expect(text).toContain('### Unapplied effects (2 listed)');
+          expect(markdownLines(text).join(' ')).toContain(count);
+        });
+
+        it('says the Schedule’s own effects in the feed were not checked when the feed cannot be read, on both surfaces', async () => {
+          createUpstream(
+            routes(
+              [SCH1, clml('ukpga-Eliz2-3-4-19-schedule-FIRST.xml')],
+              [FEED_1955, () => status(503)],
+            ),
+          );
+          const result = await runToolContract(getDocumentTool, {
+            item: AFA,
+            provision: 'schedule/FIRST',
+          });
+          const s = result.structuredContent as Read;
+          expect(s.editorial.outstanding_effects).toBe(0);
+          const caveat = `${REVISED} No outstanding effects are among those legislation.gov.uk attaches to this provision; effects the item's unapplied changes feed records on it were not checked.`;
+          expect(s.editorial.caveat).toBe(caveat);
+          const notice = `Unapplied effects on this provision were not checked: the item's unapplied changes feed could not be read within this call, so unapplied_effects lists only those legislation.gov.uk attaches to this provision. Call uklaw_get_amendments with ${ARGS}, to list them.`;
+          expect(s.notice).toBe(notice);
+          const lines = markdownLines(contentText(result));
+          expect(lines).toContain(caveat);
+          expect(lines).toContain(notice);
+        });
+
+        describe('a feed holding more than its first 500 effects', () => {
+          /** The recorded feed stated as 545 effects, with a next page: only its first page is matched. */
+          const paged = (xml = fixture('feeds/changes-unapplied-affected-ukpga-1955-19.feed')) =>
+            xml
+              .replace(
+                '<openSearch:totalResults>67</openSearch:totalResults>',
+                '<openSearch:totalResults>545</openSearch:totalResults>',
+              )
+              .replace(
+                '<link rel="first"',
+                '<link rel="next" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1955/19/data.feed?results-count=500&amp;page=2"/><link rel="first"',
+              );
+          const PAST =
+            "the first 67 effects of the item's unapplied changes feed; the effects past those were not checked.";
+
+          it('claims no outstanding effect beyond the effects checked when the first page holds none, on both surfaces', async () => {
+            const settled = paged().replaceAll('RequiresApplied="true"', 'RequiresApplied="false"');
+            expect(settled).toContain('page=2');
+            createUpstream(
+              routes(
+                [SCH1, clml('ukpga-Eliz2-3-4-19-schedule-FIRST.xml')],
+                [FEED_1955, () => ok(settled)],
+              ),
+            );
+            const result = await runToolContract(getDocumentTool, {
+              item: AFA,
+              provision: 'schedule/FIRST',
+            });
+            const s = result.structuredContent as Read;
+            expect(s.editorial.outstanding_effects).toBe(0);
+            const caveat = `${REVISED} No outstanding effects are among those legislation.gov.uk attaches to this provision or ${PAST}`;
+            expect(s.editorial.caveat).toBe(caveat);
+            expect(markdownLines(contentText(result))).toContain(caveat);
+          });
+
+          it('says the count covers the first page beside the outstanding effects it lists', async () => {
+            createUpstream(
+              routes(
+                [SCH1, clml('ukpga-Eliz2-3-4-19-schedule-FIRST.xml')],
+                [FEED_1955, () => ok(paged())],
+              ),
+            );
+            const { output } = await read({ item: AFA, provision: 'schedule/FIRST' });
+            expect(output.editorial.outstanding_effects).toBe(2);
+            expect(output.editorial.caveat).toBe(
+              `${REVISED} 2 outstanding effects are recorded against this provision but not yet applied (see unapplied_effects). The count covers those legislation.gov.uk attaches to this provision and ${PAST}`,
+            );
+          });
+        });
+      });
+
       describe('the Statutory Orders (Special Procedure) Act 1945, sharing ukpga/1945/18', () => {
         /** The feed records the outstanding s. 3(4A) omission at ukpga/1945/18; the Act's fragments carry it at the regnal path, with the same effect_id. */
         const SOSPA = 'ukpga/Geo6/9-10/18';
@@ -2179,10 +2338,12 @@ describe('unapplied effects on enclosing and contained provisions', () => {
 
         it('lists s. 3(4A) once on a read of s. 3, from the fragment', async () => {
           const S3 = `/${SOSPA}/section/3/data.xml`;
-          const up = createUpstream(routes([S3, clml('ukpga-Geo6-9-10-18-section-3.xml')]));
+          const up = createUpstream(
+            routes([S3, clml('ukpga-Geo6-9-10-18-section-3.xml')], [FEED_1945, sospaFeed]),
+          );
           const { output } = await read({ item: SOSPA, provision: 'section/3' });
-          /** No element encloses s. 3 and none inside it lies outside its path, so the read makes no feed check. */
-          expect(up.paths()).toEqual([S3]);
+          /** Nothing encloses s. 3 and nothing inside it lies outside its path; the feed is checked all the same, and its copy is the fragment's. */
+          expect(up.paths()).toEqual([S3, FEED_1945]);
           expect(output.unapplied_effects?.map((e) => [e.effect_id, e.affected.item])).toEqual([
             ['effect-01', SOSPA],
           ]);
@@ -2209,7 +2370,7 @@ describe('unapplied effects on enclosing and contained provisions', () => {
       const up = createUpstream(routes([S84, ok(xml)]));
       const result = await runToolContract(getDocumentTool, { item: LPA, provision: 'section/84' });
       expect(up.paths()).toEqual([S84]);
-      const notice = `Unapplied effects on the provisions enclosing this one (part/II, part/II/crossheading/covenants) were not checked: legislation.gov.uk's changes feeds index ${LPA} by calendar year, which this document does not record. Call uklaw_get_amendments with item ukpga/YYYY/20, where YYYY is the Act's calendar year, and status "unapplied", without provision (an effect is on this Act when its affected.item is ${LPA} or its provision URIs sit under it; one naming only ukpga/YYYY/20 may be on another Act, as two sessions sitting in one calendar year can share a chapter number), to list them.`;
+      const notice = `Unapplied effects on the provisions enclosing this one (part/II, part/II/crossheading/covenants) were not checked: legislation.gov.uk's changes feeds index ${LPA} by calendar year, which this document does not record. Call uklaw_get_amendments with item ukpga/YYYY/20 and status "unapplied", without provision (YYYY is the year uklaw_search_legislation reports for ${LPA} when called with title set to item.title and types ukpga; an effect is on this Act when its affected.item is ${LPA} or its provision URIs sit under it; one naming only ukpga/YYYY/20 may be on another Act, as two sessions sitting in one calendar year can share a chapter number), to list them.`;
       const s = result.structuredContent as Structured;
       expect(s.notice).toBe(notice);
       expect(s.editorial.caveat).toContain(
@@ -2478,7 +2639,7 @@ describe('oversized fragments', () => {
   it('serves a leafless provision with one line past the ceiling in chunks cut at a word, on both surfaces', async () => {
     /** The audit's single-cell Schedule: one table row of about a million characters. */
     const xml = `<Legislation><Primary><Schedules><Schedule DocumentURI="http://www.legislation.gov.uk/ukpga/2018/12/schedule/1" IdURI="http://www.legislation.gov.uk/id/ukpga/2018/12/schedule/1"><Tabular><table><tr><td>${'x '.repeat(500_000)}</td></tr></table></Tabular></Schedule></Schedules></Primary></Legislation>`;
-    createUpstream([{ path: SCH1, respond: ok(xml) }]);
+    createUpstream(routes([SCH1, ok(xml)], [DPA_FEED, noneUnapplied]));
     const input = { item: 'ukpga/2018/12', provision: 'schedule/1' };
     const result = await runToolContract(getDocumentTool, input);
     const structured = result.structuredContent as RenderedFields & {
@@ -2519,7 +2680,7 @@ describe('oversized fragments', () => {
     const table =
       '<Tabular><table><tr><th colspan="2">Merged head</th></tr><tr><td>a</td><td>b</td></tr></table></Tabular>';
     const xml = `<Legislation><Primary><Schedules><Schedule DocumentURI="http://www.legislation.gov.uk/ukpga/2018/12/schedule/1" IdURI="http://www.legislation.gov.uk/id/ukpga/2018/12/schedule/1">${paragraphs}${table}</Schedule></Schedules></Primary></Legislation>`;
-    createUpstream([{ path: SCH1, respond: ok(xml) }]);
+    createUpstream(routes([SCH1, ok(xml)], [DPA_FEED, noneUnapplied]));
     const input = { item: 'ukpga/2018/12', provision: 'schedule/1' };
     const SIMPLIFIED =
       'Tables with merged cells were simplified; the XML link carries the exact layout.';
@@ -2545,7 +2706,7 @@ describe('oversized fragments', () => {
   });
 
   it('serves a leafless table past the ceiling in chunks cut at a row, each with only the annotations its rows reference, on both surfaces', async () => {
-    createUpstream([{ path: SCH1, respond: ok(annotatedTable(2_000)) }]);
+    createUpstream(routes([SCH1, ok(annotatedTable(2_000))], [DPA_FEED, noneUnapplied]));
     const result = await runToolContract(getDocumentTool, {
       item: 'ukpga/2018/12',
       provision: 'schedule/1',
@@ -2709,7 +2870,7 @@ describe('oversized fragments', () => {
       expect(first.s.text?.startsWith(HEADER)).toBe(true);
     });
 
-    /** The annex encloses no provision with its own address and sits in none, so its reads make no feed check. */
+    /** The annex encloses no provision with its own address and sits in none; its first read checks the feed, which later chunks take from the cache while it is fresh. */
     describe('a walk reusing the state its first chunk kept on the cache entry', () => {
       const ANNEX_FEED = unappliedFeed('eur/2009/1223');
       const BODY = fixture('clml/eur-2009-1223-annex-II.xml');
@@ -2741,7 +2902,7 @@ describe('oversized fragments', () => {
         }
         expect(work.parses()).toEqual([1]);
         expect(work.renders()).toBe(1);
-        expect(up.paths()).toEqual([ANNEX_II]);
+        expect(up.paths()).toEqual([ANNEX_II, ANNEX_FEED]);
       });
 
       it('keeps no state when the annex and its state would pass the cache bound together: each chunk parses it again, unchanged', async () => {
@@ -2766,7 +2927,7 @@ describe('oversized fragments', () => {
           expect(content).toBe(fresh[i]?.content);
         }
         expect(work.parses()).toEqual([STARTS.length]);
-        expect(up.paths()).toEqual([ANNEX_II]);
+        expect(up.paths()).toEqual([ANNEX_II, ANNEX_FEED]);
       });
 
       it('reuses the state after the annex revalidates with a 304', async () => {
@@ -2795,8 +2956,9 @@ describe('oversized fragments', () => {
         const second = await readAt(STARTS[1]);
         expect(second.s).toEqual(fresh[1]?.s);
         expect(second.content).toBe(fresh[1]?.content);
-        expect(up.paths()).toEqual([ANNEX_II, ANNEX_II]);
-        expect(up.requests()[1]?.headers.get('if-modified-since')).toBe(modified);
+        /** The feed's hour-long max-age has passed too, so the second read fetches it again. */
+        expect(up.paths()).toEqual([ANNEX_II, ANNEX_FEED, ANNEX_II, ANNEX_FEED]);
+        expect(up.requests()[2]?.headers.get('if-modified-since')).toBe(modified);
         expect(work.parses()).toEqual([1]);
         expect(work.renders()).toBe(1);
       });
@@ -2823,7 +2985,7 @@ describe('oversized fragments', () => {
         expect(third.content).toBe(fresh[2]?.content);
         expect(third.s.text).toContain('999999-99-9');
         expect(third.s.text).not.toContain('101316-69-2');
-        expect(up.paths()).toEqual([ANNEX_II, ANNEX_II]);
+        expect(up.paths()).toEqual([ANNEX_II, ANNEX_FEED, ANNEX_II, ANNEX_FEED]);
         expect(work.parses()).toEqual([1, 1]);
         expect(work.renders()).toBe(2);
       });
@@ -3141,11 +3303,15 @@ describe('oversized fragments', () => {
 
 describe('item-level reads', () => {
   const SI419 = '/uksi/2019/419/contents/data.xml';
+  /** Its contents carry no outstanding effect, so an item read checks this feed too (Design Decision 101). */
+  const SI419_FEED = unappliedFeed('uksi/2019/419');
 
-  it('returns the outline of a large item from its table of contents in one request', async () => {
-    const up = createUpstream(routes([SI419, clml('uksi-2019-419-contents.xml')]));
+  it('returns the outline of a large item from its table of contents and the item’s unapplied changes feed', async () => {
+    const up = createUpstream(
+      routes([SI419, clml('uksi-2019-419-contents.xml')], [SI419_FEED, noneUnapplied]),
+    );
     const { output, notice } = await read({ item: 'uksi/2019/419' });
-    expect(up.paths()).toEqual([SI419]);
+    expect(up.paths()).toEqual([SI419, SI419_FEED]);
     expect(output.kind).toBe('outline');
     expect(output.provision).toBeUndefined();
     expect(output.outline?.[0]).toEqual({
@@ -3168,7 +3334,9 @@ describe('item-level reads', () => {
   });
 
   it('ignores text_offset at item level, on an outline and on a whole small item’s text', async () => {
-    createUpstream(routes([SI419, clml('uksi-2019-419-contents.xml')]));
+    createUpstream(
+      routes([SI419, clml('uksi-2019-419-contents.xml')], [SI419_FEED, noneUnapplied]),
+    );
     const outline = await read({ item: 'uksi/2019/419' });
     expect(await read({ item: 'uksi/2019/419', text_offset: 7 })).toEqual(outline);
     expect(outline.output.kind).toBe('outline');
@@ -3194,7 +3362,9 @@ describe('item-level reads', () => {
     expect(revised).not.toContain('unapplied_effects');
 
     const dated = '/uksi/2019/419/contents/2020-12-31/data.xml';
-    createUpstream(routes([dated, clml('uksi-2019-419-contents-2020-12-31.xml')]));
+    createUpstream(
+      routes([dated, clml('uksi-2019-419-contents-2020-12-31.xml')], [SI419_FEED, noneUnapplied]),
+    );
     const historical = (await read({ item: 'uksi/2019/419', version: '2020-12-31' })).output
       .editorial.caveat;
     expect(historical).toContain(
@@ -3251,7 +3421,9 @@ describe('item-level reads', () => {
 
   it('reads a dated table of contents with the version after contents', async () => {
     const path = '/uksi/2019/419/contents/2020-12-31/data.xml';
-    createUpstream(routes([path, clml('uksi-2019-419-contents-2020-12-31.xml')]));
+    createUpstream(
+      routes([path, clml('uksi-2019-419-contents-2020-12-31.xml')], [SI419_FEED, noneUnapplied]),
+    );
     const { output } = await read({ item: 'uksi/2019/419', version: '2020-12-31' });
     expect(output.version).toMatchObject({ requested: '2020-12-31', applied: '2020-12-31' });
     expect(output.version.document_uri).toBe(
@@ -3370,6 +3542,608 @@ describe('item-level reads', () => {
       { type: 'revoked', affected: { provisions: [] } },
     ]);
   });
+
+  describe('the item’s unapplied changes feed (Design Decision 101)', () => {
+    /**
+     * The Air Force Act 1955, repealed: its contents carry no unapplied effect, while the feed
+     * of its calendar-year path ukpga/1955/19 attributes 62 of its 67 effects to it, 2 outstanding.
+     */
+    const AFA = 'ukpga/Eliz2/3-4/19';
+    const AFA_CONTENTS = `/${AFA}/contents/data.xml`;
+    const FEED_1955 = unappliedFeed('ukpga/1955/19');
+    const afaContents = () => fixture('clml/ukpga-Eliz2-3-4-19-contents.xml');
+    const afaFeed = () => fixture('feeds/changes-unapplied-affected-ukpga-1955-19.feed');
+    const ARGS = `item ukpga/1955/19 and status "unapplied" (an effect is on this Act when its affected.item is ${AFA} or its provision URIs sit under it; one naming only ukpga/1955/19 may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
+    const COUNTED = `62 unapplied effects are recorded against this item (2 outstanding); an item outline does not list them. Call uklaw_get_amendments with ${ARGS} for the list.`;
+    const NOT_CHECKED = `The item's unapplied changes feed could not be read within this call, so the unapplied effects it records were not checked: editorial.outstanding_effects counts only those legislation.gov.uk attaches to this document. Call uklaw_get_amendments with ${ARGS} to list them.`;
+    const UNCHECKED_CAVEAT = `${REVISED} No outstanding effects are among those legislation.gov.uk attaches to this document; effects the item's unapplied changes feed records were not checked.`;
+    /** The record whose opening tag holds `attribute` in the recorded ukpga/1955/19 feed, as a document carries it. */
+    const asCarried = (attribute: string) => {
+      const xml = afaFeed();
+      const at = xml.indexOf(attribute);
+      expect(xml.indexOf(attribute, at + 1)).toBe(-1);
+      const start = xml.lastIndexOf('<ukm:Effect ', at);
+      const end = xml.indexOf('</ukm:Effect>', at) + '</ukm:Effect>'.length;
+      return xml
+        .slice(start, end)
+        .replace('<ukm:Effect ', '<ukm:UnappliedEffect ')
+        .replace('</ukm:Effect>', '</ukm:UnappliedEffect>');
+    };
+    /** The Air Force Act's contents carrying `records` as its own unapplied effects. */
+    const carrying = (...records: string[]) =>
+      afaContents().replace(
+        '</ukm:PrimaryMetadata>',
+        `<ukm:UnappliedEffects>${records.join('')}</ukm:UnappliedEffects></ukm:PrimaryMetadata>`,
+      );
+    /** The s. 19(1) repeal by ukpga/2003/44, not outstanding, recorded at ukpga/1955/19. */
+    const S19_REPEAL = 'AffectedProvisions="s. 19(1)"';
+    type Read = {
+      editorial: { caveat: string; outstanding_effects: number };
+      kind: string;
+      notice?: string;
+      unapplied_effects?: { affecting: { item?: string }; outstanding: boolean }[];
+    };
+
+    it('counts the outstanding effects the feed attributes to an Act whose contents carry none, in one more request, on both surfaces', async () => {
+      const up = createUpstream(
+        routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => ok(afaFeed())]),
+      );
+      const result = await runToolContract(getDocumentTool, { item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS, FEED_1955]);
+      const s = result.structuredContent as Read;
+      expect(s.kind).toBe('outline');
+      expect(s).not.toHaveProperty('unapplied_effects');
+      expect(s.editorial.outstanding_effects).toBe(2);
+      const caveat = `${REVISED} 2 outstanding effects are recorded against this item but not yet applied (uklaw_get_amendments lists them).`;
+      expect(s.editorial.caveat).toBe(caveat);
+      expect(s.notice).toBe(COUNTED);
+      const text = contentText(result);
+      expect(text).toContain('outstanding effects 2');
+      const lines = markdownLines(text);
+      expect(lines).toContain(caveat);
+      expect(lines).toContain(COUNTED);
+    });
+
+    it('reads the feed for a document carrying unapplied effects but none outstanding, counting a record both carry once', async () => {
+      /** The document's copy carries a Modified stamp the feed's lacks: the records match by effect_id alone. */
+      const own = asCarried(S19_REPEAL).replace(
+        'Modified="2022-07-19T15:34:59Z"',
+        'Modified="2026-07-01T09:00:00Z"',
+      );
+      expect(own).toContain('RequiresApplied="false"');
+      const up = createUpstream(
+        routes([AFA_CONTENTS, () => ok(carrying(own))], [FEED_1955, () => ok(afaFeed())]),
+      );
+      const { output, notice } = await read({ item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS, FEED_1955]);
+      expect(output.editorial.outstanding_effects).toBe(2);
+      expect(notice).toBe(COUNTED);
+    });
+
+    it('makes no feed request when the document carries an outstanding effect', async () => {
+      /** One of the two outstanding Commencement Orders, by uksi/2010/816. */
+      const own = asCarried('AffectingURI="http://www.legislation.gov.uk/id/uksi/2010/816"');
+      expect(own).toContain('RequiresApplied="true"');
+      const up = createUpstream(routes([AFA_CONTENTS, () => ok(carrying(own))]));
+      const { output, notice } = await read({ item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS]);
+      expect(output.editorial.outstanding_effects).toBe(1);
+      expect(notice).toBe(
+        `1 unapplied effect is recorded against this item (1 outstanding); an item outline does not list them. Call uklaw_get_amendments with ${ARGS} for the list.`,
+      );
+    });
+
+    it('says none are recorded when the document and the feed both carry none, on both surfaces', async () => {
+      const up = createUpstream(
+        routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, noneUnapplied]),
+      );
+      const result = await runToolContract(getDocumentTool, { item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS, FEED_1955]);
+      const s = result.structuredContent as Read;
+      expect(s).not.toHaveProperty('notice');
+      expect(s.editorial.outstanding_effects).toBe(0);
+      const caveat = `${REVISED} No outstanding effects are recorded against this item.`;
+      expect(s.editorial.caveat).toBe(caveat);
+      expect(markdownLines(contentText(result))).toContain(caveat);
+    });
+
+    it('lists the effects the feed adds on a PDF-only item with the document’s, outstanding first, the first 20, on both surfaces', async () => {
+      const MADE = '/uksi/1985/2081/contents/made/data.xml';
+      const FEED = unappliedFeed('uksi/1985/2081');
+      /** The instrument's own revocation, no longer outstanding; the feed is the recorded ukpga/1955/19 one moved to this item. */
+      const contents = fixture('clml/uksi-1985-2081-contents-made.xml').replace(
+        'RequiresApplied="true"',
+        'RequiresApplied="false"',
+      );
+      const moved = afaFeed()
+        .replaceAll(AFA, 'uksi/1985/2081')
+        .replaceAll('ukpga/1955/19', 'uksi/1985/2081');
+      const up = createUpstream(
+        routes(
+          ['/uksi/1985/2081/contents/data.xml', redirect(307, MADE)],
+          [MADE, () => ok(contents)],
+          [FEED, () => ok(moved)],
+        ),
+      );
+      const result = await runToolContract(getDocumentTool, { item: 'uksi/1985/2081' });
+      expect(up.paths()).toEqual(['/uksi/1985/2081/contents/data.xml', MADE, FEED]);
+      const s = result.structuredContent as Read;
+      expect(s.kind).toBe('pdf_only');
+      expect(s.unapplied_effects).toHaveLength(20);
+      expect(
+        s.unapplied_effects
+          ?.slice(0, 2)
+          .map((e) => [e.affecting.item, e.outstanding])
+          .toSorted(),
+      ).toEqual([
+        ['uksi/2010/145', true],
+        ['uksi/2010/816', true],
+      ]);
+      expect(s.unapplied_effects?.slice(2).some((e) => e.outstanding)).toBe(false);
+      expect(s.editorial.outstanding_effects).toBe(2);
+      const notice =
+        '68 unapplied effects are recorded against this item; the first 20 are listed. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" for the full list.';
+      expect(s.notice).toBe(notice);
+      const text = contentText(result);
+      expect(text).toContain('### Unapplied effects (20 listed)');
+      expect(markdownLines(text)).toContain(notice);
+    });
+
+    it('lists the effect the feed adds on a whole small item read as full text', async () => {
+      const CONTENTS = '/wsi/2024/1337/contents/data.xml';
+      const MADE = '/wsi/2024/1337/contents/made/data.xml';
+      const WHOLE = '/wsi/2024/1337/made/data.xml';
+      const FEED = unappliedFeed('wsi/2024/1337');
+      /** The recorded ukpga/1945/18 feed's one outstanding omission, moved to this instrument. */
+      const moved = fixture('feeds/changes-unapplied-affected-ukpga-1945-18.feed').replaceAll(
+        'ukpga/1945/18',
+        'wsi/2024/1337',
+      );
+      const up = createUpstream(
+        routes(
+          [CONTENTS, redirect(307, MADE)],
+          [MADE, clml('wsi-2024-1337-contents-made.xml')],
+          [WHOLE, clml('wsi-2024-1337-made.xml')],
+          [FEED, () => ok(moved)],
+        ),
+      );
+      const { output } = await read({ item: 'wsi/2024/1337' });
+      expect(up.paths()).toEqual([CONTENTS, MADE, WHOLE, FEED]);
+      expect(output.kind).toBe('full');
+      expect(output.unapplied_effects?.map((e) => [e.effect_id, e.outstanding])).toEqual([
+        ['effect-01', true],
+      ]);
+      expect(output.editorial.outstanding_effects).toBe(1);
+    });
+
+    /** A response that never arrives; it fails only when its request is aborted. */
+    const hangs = (request: Request) =>
+      new Promise<Response>((_, reject) => {
+        request.signal.addEventListener('abort', () => reject(request.signal.reason), {
+          once: true,
+        });
+      });
+
+    it.each([
+      ['a 404 (a feed filter refused)', () => notFound()],
+      ['a 403', () => status(403)],
+      ['a 429', () => status(429, { 'retry-after': '120' })],
+      ['a 500', () => status(500)],
+      ['a 503', () => status(503)],
+      ['an HTML page', () => ok('<!DOCTYPE html><html><body>Error</body></html>')],
+      ['a body that is not XML', () => ok('<feed xmlns="http://www.w3.org/2005/Atom"><entry>')],
+      ['a feed stating no total', () => ok('<feed xmlns="http://www.w3.org/2005/Atom"></feed>')],
+      ['a redirect off the feed path', () => redirect(301, '/changes/unapplied/affected')],
+      [
+        'a network error',
+        () => {
+          throw new TypeError('fetch failed');
+        },
+      ],
+      [
+        'a body over the response cap',
+        () =>
+          new Response(streamedBody(MAX_BODY_BYTES + 1).stream, {
+            status: 200,
+            headers: { 'content-type': 'application/atom+xml;charset=utf-8' },
+          }),
+      ],
+    ])(
+      'reads the item with the document’s count and a not-checked caveat when the feed answers %s, on both surfaces',
+      async (_case, respond) => {
+        createUpstream(routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, respond]));
+        const result = await runToolContract(getDocumentTool, { item: AFA });
+        expect(result.isError).toBeFalsy();
+        const s = result.structuredContent as Read;
+        expect(s.kind).toBe('outline');
+        expect(s.editorial.outstanding_effects).toBe(0);
+        expect(s.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+        expect(s.notice).toBe(NOT_CHECKED);
+        const lines = markdownLines(contentText(result));
+        expect(lines).toContain(UNCHECKED_CAVEAT);
+        expect(lines).toContain(NOT_CHECKED);
+      },
+    );
+
+    it('degrades with the not-checked caveat when the shared queue sheds the feed request', async () => {
+      const up = createUpstream(
+        routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => ok(afaFeed())]),
+        { pacer: await gatedPacer(1) },
+      );
+      const { output, notice } = await read({ item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS]);
+      expect(output.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+      expect(notice).toBe(NOT_CHECKED);
+    });
+
+    it('counts an expired cached feed whose revalidation is refused, naming that copy last, on both surfaces', async () => {
+      const clock = testClock();
+      const cache = new ResponseCache({ maxBytes: 64 * 1024 * 1024, now: clock.now });
+      createUpstream(
+        routes(
+          [AFA_CONTENTS, () => ok(afaContents())],
+          [FEED_1955, () => ok(afaFeed(), { maxAge: 1 })],
+        ),
+        { clock, cache },
+      );
+      const first = await runToolContract(getDocumentTool, { item: AFA });
+      clock.t += 2_000;
+      const up = createUpstream(routes([FEED_1955, status(429)]), { clock, cache });
+      const result = await runToolContract(getDocumentTool, { item: AFA });
+      expect(up.paths()).toEqual([FEED_1955]);
+      const notice = `${COUNTED} This result uses an expired cached copy that could not be revalidated, so it may be out of date: ${FEED_1955} (expired 2026-09-26T12:00:01Z; legislation.gov.uk answered HTTP 429). Call again later for a fresh copy.`;
+      expect((first.structuredContent as Read).notice).toBe(COUNTED);
+      expect(result.structuredContent).toEqual({ ...(first.structuredContent as object), notice });
+      expect((result.structuredContent as Read).editorial.outstanding_effects).toBe(2);
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('aborts the read when the caller cancels while the feed request waits in the queue', async () => {
+      /** A 2 s start gap holds the feed's request in the queue once the contents request has started. */
+      const inner = createPacer({ name: 'test-queued', minStartGapMs: 2_000 });
+      let feedQueued: () => void = () => undefined;
+      const queued = new Promise<void>((resolve) => {
+        feedQueued = resolve;
+      });
+      let runs = 0;
+      const pacer: Pacer = {
+        get cooldown() {
+          return inner.cooldown;
+        },
+        run<T>(task: (signal: AbortSignal) => Promise<T>, options?: PacerRunOptions): Promise<T> {
+          runs += 1;
+          const started = inner.run(task, options);
+          if (runs === 2) feedQueued();
+          return started;
+        },
+        dispose: () => inner.dispose(),
+        [Symbol.dispose]: () => inner.dispose(),
+      };
+      const up = createUpstream(
+        routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => ok(afaFeed())]),
+        { pacer },
+      );
+      const controller = new AbortController();
+      const ctx = createMockContext({ errors: getDocumentTool.errors, signal: controller.signal });
+      const pending = thrown(() =>
+        getDocumentTool.handler(getDocumentTool.input.parse({ item: AFA }), ctx),
+      );
+      await queued;
+      controller.abort();
+      const error = await pending;
+      pacer.dispose();
+      expect(error.name).toBe('AbortError');
+      expect(up.paths()).toEqual([AFA_CONTENTS]);
+      expect(getEnrichment(ctx).notice).toBeUndefined();
+    });
+
+    it('fails the read of a caller that cancels while the feed’s 503 comes back', async () => {
+      const controller = new AbortController();
+      const inner = openPacer();
+      /** The caller cancels after the feed's request failed, before the check decides to degrade. */
+      let runs = 0;
+      const cancelling: Pacer = {
+        get cooldown() {
+          return inner.cooldown;
+        },
+        run<T>(task: (signal: AbortSignal) => Promise<T>, options?: PacerRunOptions): Promise<T> {
+          runs += 1;
+          if (runs === 1) return inner.run(task, options);
+          return inner.run(task, options).catch((error: unknown) => {
+            controller.abort();
+            throw error;
+          });
+        },
+        dispose: () => inner.dispose(),
+        [Symbol.dispose]: () => inner.dispose(),
+      };
+      createUpstream(
+        routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => status(503)]),
+        { pacer: cancelling },
+      );
+      const ctx = createMockContext({ errors: getDocumentTool.errors, signal: controller.signal });
+      const error = await thrown(() =>
+        getDocumentTool.handler(getDocumentTool.input.parse({ item: AFA }), ctx),
+      );
+      expect(controller.signal.aborted).toBe(true);
+      expect(error).toMatchObject({
+        code: JsonRpcErrorCode.ServiceUnavailable,
+        message: `legislation.gov.uk answered HTTP 503 for ${FEED_1955}.`,
+      });
+      expect(getEnrichment(ctx).notice).toBeUndefined();
+    });
+
+    describe('within the read’s deadline', () => {
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      /**
+       * Headers that arrive and a body that never does: the body errors only when the request is
+       * aborted, as a real fetch's body stream does.
+       */
+      const stallsAfterHeaders = (request: Request) =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              request.signal.addEventListener(
+                'abort',
+                () => controller.error(request.signal.reason),
+                { once: true },
+              );
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/atom+xml;charset=utf-8' } },
+        );
+
+      it('gives a feed whose body stalls after its headers at most 10 s, then reads with the not-checked caveat', async () => {
+        vi.useFakeTimers();
+        createUpstream(
+          routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, stallsAfterHeaders]),
+        );
+        let settled = false;
+        const pending = runToolContract(getDocumentTool, { item: AFA }).finally(() => {
+          settled = true;
+        });
+        await vi.advanceTimersByTimeAsync(9_900);
+        expect(settled).toBe(false);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(settled).toBe(true);
+        const s = (await pending).structuredContent as Read;
+        expect(s.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+        expect(s.notice).toBe(NOT_CHECKED);
+      });
+
+      it('bounds the feed by what remains of the call’s 45 s when that is under 10 s', async () => {
+        vi.useFakeTimers();
+        /** The contents request's first attempt runs to its 30 s timeout; the retry answers 8 s after it starts, past 38 s. */
+        let attempts = 0;
+        const contents = (request: Request) => {
+          attempts += 1;
+          if (attempts === 1) return hangs(request);
+          return new Promise<Response>((resolve) => {
+            setTimeout(() => resolve(ok(afaContents())), 8_000);
+          });
+        };
+        const up = createUpstream(routes([AFA_CONTENTS, contents], [FEED_1955, hangs]));
+        let settled = false;
+        const pending = runToolContract(getDocumentTool, { item: AFA }).finally(() => {
+          settled = true;
+        });
+        await vi.advanceTimersByTimeAsync(44_900);
+        expect(up.paths()).toEqual([AFA_CONTENTS, AFA_CONTENTS, FEED_1955]);
+        expect(settled).toBe(false);
+        await vi.advanceTimersByTimeAsync(200);
+        expect(settled).toBe(true);
+        const s = (await pending).structuredContent as Read;
+        expect(s.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+        expect(s.notice).toBe(NOT_CHECKED);
+      });
+
+      it('gives a hanging feed at most 10 s, then reads with the not-checked caveat', async () => {
+        vi.useFakeTimers();
+        createUpstream(routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, hangs]));
+        let settled = false;
+        const pending = runToolContract(getDocumentTool, { item: AFA }).finally(() => {
+          settled = true;
+        });
+        await vi.advanceTimersByTimeAsync(9_900);
+        expect(settled).toBe(false);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(settled).toBe(true);
+        const s = (await pending).structuredContent as Read;
+        expect(s.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+        expect(s.notice).toBe(NOT_CHECKED);
+      });
+
+      it('aborts the read when the caller cancels while the feed is pending', async () => {
+        let feedAsked: () => void = () => undefined;
+        const asked = new Promise<void>((resolve) => {
+          feedAsked = resolve;
+        });
+        createUpstream(
+          routes(
+            [AFA_CONTENTS, () => ok(afaContents())],
+            [
+              FEED_1955,
+              (request) => {
+                feedAsked();
+                return hangs(request);
+              },
+            ],
+          ),
+        );
+        const controller = new AbortController();
+        const ctx = createMockContext({
+          errors: getDocumentTool.errors,
+          signal: controller.signal,
+        });
+        const pending = thrown(() =>
+          getDocumentTool.handler(getDocumentTool.input.parse({ item: AFA }), ctx),
+        );
+        await asked;
+        controller.abort();
+        const error = await pending;
+        expect(error.name).toBe('AbortError');
+        expect(getEnrichment(ctx).notice).toBeUndefined();
+      });
+    });
+
+    describe('a feed holding more than its first 500 effects', () => {
+      /** The recorded feed stated as 545 effects, with a next page. */
+      const paged = (xml = afaFeed()) =>
+        xml
+          .replace(
+            '<openSearch:totalResults>67</openSearch:totalResults>',
+            '<openSearch:totalResults>545</openSearch:totalResults>',
+          )
+          .replace(
+            '<link rel="first"',
+            '<link rel="next" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/unapplied/affected/ukpga/1955/19/data.feed?results-count=500&amp;page=2"/><link rel="first"',
+          );
+      /** The route a limit of 500 makes two calls: the page the read checked, then the rest. */
+      const REST = `The item's unapplied changes feed holds 545 effects; the first 67 were checked against this item. Call uklaw_get_amendments with item ukpga/1955/19, status "unapplied" and limit 500 (an effect is on this Act when its affected.item is ${AFA} or its provision URIs sit under it; one naming only ukpga/1955/19 may be on another Act, as two sessions sitting in one calendar year can share a chapter number), then with its next_cursor, for the rest.`;
+      /** The count notice names only the effects checked, as the caveat does. */
+      const AMONG_CHECKED = `62 unapplied effects are recorded against this item among this document and the first 67 effects of its unapplied changes feed (2 outstanding); an item outline does not list them. Call uklaw_get_amendments with ${ARGS} for the list.`;
+
+      it('counts the first page’s effects, says the count covers them, and gives the feed’s total, on both surfaces', async () => {
+        expect(paged()).toContain('page=2');
+        createUpstream(
+          routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => ok(paged())]),
+        );
+        const result = await runToolContract(getDocumentTool, { item: AFA });
+        const s = result.structuredContent as Read;
+        expect(s.editorial.outstanding_effects).toBe(2);
+        const caveat = `${REVISED} 2 outstanding effects are recorded against this item but not yet applied (uklaw_get_amendments lists them). The count covers this document and the first 67 effects of the item's unapplied changes feed; the effects past those were not checked.`;
+        expect(s.editorial.caveat).toBe(caveat);
+        expect(s.notice).toBe(`${AMONG_CHECKED} ${REST}`);
+        const lines = markdownLines(contentText(result));
+        expect(lines).toContain(caveat);
+        expect(lines).toContain(`${AMONG_CHECKED} ${REST}`);
+      });
+
+      it('says the over-20 notice of a listed item counts only the effects checked', async () => {
+        const MADE = '/uksi/1985/2081/contents/made/data.xml';
+        const FEED = unappliedFeed('uksi/1985/2081');
+        const contents = fixture('clml/uksi-1985-2081-contents-made.xml').replace(
+          'RequiresApplied="true"',
+          'RequiresApplied="false"',
+        );
+        const moved = paged()
+          .replaceAll(AFA, 'uksi/1985/2081')
+          .replaceAll('ukpga/1955/19', 'uksi/1985/2081');
+        createUpstream(
+          routes(
+            ['/uksi/1985/2081/contents/data.xml', redirect(307, MADE)],
+            [MADE, () => ok(contents)],
+            [FEED, () => ok(moved)],
+          ),
+        );
+        const result = await runToolContract(getDocumentTool, { item: 'uksi/1985/2081' });
+        const s = result.structuredContent as Read;
+        expect(s.unapplied_effects).toHaveLength(20);
+        const listed =
+          '68 unapplied effects are recorded against this item among this document and the first 67 effects of its unapplied changes feed; the first 20 are listed. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" for the full list.';
+        expect(
+          s.notice?.startsWith(`${listed} The item's unapplied changes feed holds 545 effects;`),
+        ).toBe(true);
+        expect(markdownLines(contentText(result)).some((l) => l.startsWith(listed))).toBe(true);
+      });
+
+      it('claims no outstanding effect beyond the effects checked when the first page holds none', async () => {
+        const settled = paged().replaceAll('RequiresApplied="true"', 'RequiresApplied="false"');
+        createUpstream(
+          routes([AFA_CONTENTS, () => ok(afaContents())], [FEED_1955, () => ok(settled)]),
+        );
+        const { output } = await read({ item: AFA });
+        expect(output.editorial.outstanding_effects).toBe(0);
+        expect(output.editorial.caveat).toBe(
+          `${REVISED} No outstanding effects are among those legislation.gov.uk attaches to this document or the first 67 effects of the item's unapplied changes feed; the effects past those were not checked.`,
+        );
+      });
+    });
+
+    it('makes no feed request for a regnal item whose document records no calendar year, on both surfaces', async () => {
+      const xml = afaContents().replace('<ukm:Year Value="1955"/>', '');
+      const up = createUpstream(routes([AFA_CONTENTS, () => ok(xml)]));
+      const result = await runToolContract(getDocumentTool, { item: AFA });
+      expect(up.paths()).toEqual([AFA_CONTENTS]);
+      const s = result.structuredContent as Read;
+      expect(s.editorial.outstanding_effects).toBe(0);
+      expect(s.editorial.caveat).toBe(UNCHECKED_CAVEAT);
+      const notice = `The item's unapplied changes feed was not read: legislation.gov.uk's changes feeds index ${AFA} by calendar year, which this document does not record, so the unapplied effects it records were not checked: editorial.outstanding_effects counts only those legislation.gov.uk attaches to this document. Call uklaw_get_amendments with item ukpga/YYYY/19 and status "unapplied" (YYYY is the year uklaw_search_legislation reports for ${AFA} when called with title set to item.title and types ukpga; an effect is on this Act when its affected.item is ${AFA} or its provision URIs sit under it; one naming only ukpga/YYYY/19 may be on another Act, as two sessions sitting in one calendar year can share a chapter number) to list them.`;
+      expect(s.notice).toBe(notice);
+      expect(markdownLines(contentText(result))).toContain(notice);
+    });
+
+    it('says the outline count covers only the document’s effects when the feed cannot be read', async () => {
+      const own = asCarried(S19_REPEAL);
+      createUpstream(
+        routes([AFA_CONTENTS, () => ok(carrying(own))], [FEED_1955, () => status(503)]),
+      );
+      const result = await runToolContract(getDocumentTool, { item: AFA });
+      const s = result.structuredContent as Read;
+      expect(s.editorial.outstanding_effects).toBe(0);
+      const counted = `1 unapplied effect is attached to this document (0 outstanding); an item outline does not list them. Call uklaw_get_amendments with ${ARGS} for the list.`;
+      expect(s.notice).toBe(`${counted} ${NOT_CHECKED}`);
+      expect(markdownLines(contentText(result))).toContain(`${counted} ${NOT_CHECKED}`);
+    });
+
+    it('says the over-20 notice of a listed item counts only the document’s effects when the feed cannot be read', async () => {
+      const MADE = '/uksi/1985/2081/contents/made/data.xml';
+      const FEED = unappliedFeed('uksi/1985/2081');
+      /** The instrument's own revocation, no longer outstanding, repeated to 25. */
+      const contents = cycleEffects(
+        fixture('clml/uksi-1985-2081-contents-made.xml').replace(
+          'RequiresApplied="true"',
+          'RequiresApplied="false"',
+        ),
+        25,
+      );
+      createUpstream(
+        routes(
+          ['/uksi/1985/2081/contents/data.xml', redirect(307, MADE)],
+          [MADE, () => ok(contents)],
+          [FEED, () => status(503)],
+        ),
+      );
+      const { output, notice } = await read({ item: 'uksi/1985/2081' });
+      expect(output.kind).toBe('pdf_only');
+      expect(output.unapplied_effects).toHaveLength(20);
+      expect(notice).toBe(
+        '25 unapplied effects are attached to this document; the first 20 are listed. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" for the full list. The item\'s unapplied changes feed could not be read within this call, so the unapplied effects it records were not checked: editorial.outstanding_effects counts only those legislation.gov.uk attaches to this document. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" to list them.',
+      );
+    });
+
+    it('makes no feed request for a draft', async () => {
+      const path = '/ukdsi/2026/9780348288018/contents/data.xml';
+      /** The whole draft 404s, so the read answers with its outline; the strict fake fails any feed request. */
+      const whole = '/ukdsi/2026/9780348288018/data.xml';
+      const up = createUpstream(
+        routes([path, clml('ukdsi-2026-9780348288018-contents.xml')], [whole, notFound()]),
+      );
+      const { output, notice } = await read({ item: 'ukdsi/2026/9780348288018' });
+      expect(up.paths()).toEqual([path, whole]);
+      expect(output.kind).toBe('outline');
+      expect(output.editorial.outstanding_effects).toBe(0);
+      expect(notice).toBeUndefined();
+    });
+
+    it('serves a later provision read of the item from the feed the item read cached', async () => {
+      const S61 = `/${AFA}/section/61/data.xml`;
+      const up = createUpstream(
+        routes(
+          [AFA_CONTENTS, () => ok(afaContents())],
+          [FEED_1955, () => ok(afaFeed())],
+          [S61, clml('ukpga-Eliz2-3-4-19-section-61.xml')],
+        ),
+      );
+      await read({ item: AFA });
+      const { output } = await read({ item: AFA, provision: 'section/61' });
+      expect(up.paths()).toEqual([AFA_CONTENTS, FEED_1955, S61]);
+      expect(output.editorial.outstanding_effects).toBe(2);
+    });
+  });
 });
 
 describe('item metadata: dates, associated documents and links', () => {
@@ -3379,10 +4153,16 @@ describe('item metadata: dates, associated documents and links', () => {
   const SI1156 = {
     contents: '/uksi/2026/1156/contents/data.xml',
     made: '/uksi/2026/1156/contents/made/data.xml',
+    feed: unappliedFeed('uksi/2026/1156'),
   };
 
   it('reports the item identity and links of an item read and a provision read', async () => {
-    createUpstream(routes([SI419, clml('uksi-2019-419-contents.xml')]));
+    createUpstream(
+      routes(
+        [SI419, clml('uksi-2019-419-contents.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
+    );
     const item = (await read({ item: 'uksi/2019/419' })).output;
     expect(item.item).toMatchObject({
       path: 'uksi/2019/419',
@@ -3421,11 +4201,12 @@ describe('item metadata: dates, associated documents and links', () => {
       routes(
         [SI1156.contents, redirect(307, SI1156.made)],
         [SI1156.made, clml('uksi-2026-1156-contents-made.xml')],
+        [SI1156.feed, noneUnapplied],
       ),
     );
     const result = await runToolContract(getDocumentTool, { item: 'uksi/2026/1156' });
     expect(result.isError).toBeFalsy();
-    expect(up.paths()).toEqual([SI1156.contents, SI1156.made]);
+    expect(up.paths()).toEqual([SI1156.contents, SI1156.made, SI1156.feed]);
     const structured = result.structuredContent as {
       associated_documents: unknown[];
       item: Record<string, unknown>;
@@ -3540,14 +4321,17 @@ describe('item metadata: dates, associated documents and links', () => {
   it('keeps a made_date recorded outside the year in the item path and says so in the notice, on both surfaces', async () => {
     /** The Consolidated Fund (No. 2) Act 1986's enacted document (live, 2026-11-29) records 1988-12-18. */
     const INTRO = '/ukpga/1986/67/introduction/enacted/data.xml';
-    const up = createUpstream(routes([INTRO, clml('ukpga-1986-67-introduction-enacted.xml')]));
+    const FEED = unappliedFeed('ukpga/1986/67');
+    const up = createUpstream(
+      routes([INTRO, clml('ukpga-1986-67-introduction-enacted.xml')], [FEED, noneUnapplied]),
+    );
     const result = await runToolContract(getDocumentTool, {
       item: 'ukpga/1986/67',
       provision: 'introduction',
       version: 'enacted',
     });
     expect(result.isError).toBeFalsy();
-    expect(up.paths()).toEqual([INTRO]);
+    expect(up.paths()).toEqual([INTRO, FEED]);
     const structured = result.structuredContent as {
       item: Record<string, unknown>;
       notice?: string;
@@ -3569,7 +4353,10 @@ describe('item metadata: dates, associated documents and links', () => {
   it('renders no dates, an empty document list and no notes link for an item that records none, on both surfaces', async () => {
     const ACT = 'ukla/Eliz2/4-5/1';
     createUpstream(
-      routes([`/${ACT}/contents/enacted/data.xml`, clml('ukla-Eliz2-4-5-1-contents-enacted.xml')]),
+      routes(
+        [`/${ACT}/contents/enacted/data.xml`, clml('ukla-Eliz2-4-5-1-contents-enacted.xml')],
+        [unappliedFeed('ukla/1955/1'), noneUnapplied],
+      ),
     );
     const result = await runToolContract(getDocumentTool, { item: ACT, version: 'enacted' });
     expect(result.isError).toBeFalsy();
@@ -3637,7 +4424,11 @@ describe('item metadata: dates, associated documents and links', () => {
         'href="http://www.legislation.gov.uk/uksi/2026/1156/memorandum&#10;## Notes"',
       );
     createUpstream(
-      routes([SI1156.contents, redirect(307, SI1156.made)], [SI1156.made, ok(injected)]),
+      routes(
+        [SI1156.contents, redirect(307, SI1156.made)],
+        [SI1156.made, ok(injected)],
+        [SI1156.feed, noneUnapplied],
+      ),
     );
     const result = await runToolContract(getDocumentTool, { item: 'uksi/2026/1156' });
     expect(result.isError).toBeFalsy();
@@ -3700,7 +4491,12 @@ describe('match_text', () => {
 
   it('says so when nothing matches', async () => {
     const path = '/uksi/2019/419/contents/data.xml?text=zzqx';
-    createUpstream(routes([path, clml('uksi-2019-419-contents.xml')]));
+    createUpstream(
+      routes(
+        [path, clml('uksi-2019-419-contents.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
+    );
     const { output, notice } = await read({ item: 'uksi/2019/419', match_text: 'zzqx' });
     expect(output.outline).toEqual([]);
     expect(output.outline_notice).toBe('No provisions are listed for this item at this version.');
@@ -3713,7 +4509,12 @@ describe('match_text', () => {
     ['a line break', 'zz\n# q'],
   ])('quotes a term holding %s exactly on both surfaces when nothing matches', async (_, term) => {
     const path = `/uksi/2019/419/contents/data.xml?text=${encodeURIComponent(term)}`;
-    createUpstream(routes([path, clml('uksi-2019-419-contents.xml')]));
+    createUpstream(
+      routes(
+        [path, clml('uksi-2019-419-contents.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
+    );
     const result = await runToolContract(getDocumentTool, {
       item: 'uksi/2019/419',
       match_text: term,
@@ -3983,7 +4784,12 @@ describe('outline_offset', () => {
 describe('item extent and version window', () => {
   it('reports the extent and window of a dated item version, on both surfaces', async () => {
     const path = '/uksi/2019/419/contents/2020-12-31/data.xml';
-    createUpstream(routes([path, clml('uksi-2019-419-contents-2020-12-31.xml')]));
+    createUpstream(
+      routes(
+        [path, clml('uksi-2019-419-contents-2020-12-31.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
+    );
     const result = await runToolContract(getDocumentTool, {
       item: 'uksi/2019/419',
       version: '2020-12-31',
@@ -4067,7 +4873,12 @@ describe('item extent and version window', () => {
 
   it('takes a provision window from one element: a start with no end stays open, never ending at the root’s end', async () => {
     const path = '/uksi/2019/419/regulation/5/2019-03-01/data.xml';
-    createUpstream(routes([path, clml('uksi-2019-419-regulation-5-2019-03-01.xml')]));
+    createUpstream(
+      routes(
+        [path, clml('uksi-2019-419-regulation-5-2019-03-01.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
+    );
     const result = await runToolContract(getDocumentTool, {
       item: 'uksi/2019/419',
       provision: 'regulation/5',
@@ -4474,7 +5285,10 @@ describe('redirected item paths', () => {
   });
 
   it('outlines a Welsh SI read as uksi from the wsi table of contents it is served at', async () => {
-    createUpstream(routes([WSI_CONTENTS, clml('wsi-2002-808-contents.xml')]));
+    const WSI_FEED = unappliedFeed('wsi/2002/808');
+    createUpstream(
+      routes([WSI_CONTENTS, clml('wsi-2002-808-contents.xml')], [WSI_FEED, noneUnapplied]),
+    );
     const direct = await runToolContract(getDocumentTool, { item: 'wsi/2002/808' });
     const wsi = direct.structuredContent as Structured & { outline: unknown[] };
     expect(wsi.kind).toBe('outline');
@@ -4485,10 +5299,11 @@ describe('redirected item paths', () => {
       routes(
         ['/uksi/2002/808/contents/data.xml', redirect(301, WSI_CONTENTS)],
         [WSI_CONTENTS, clml('wsi-2002-808-contents.xml')],
+        [WSI_FEED, noneUnapplied],
       ),
     );
     const result = await runToolContract(getDocumentTool, { item: 'uksi/2002/808' });
-    expect(up.paths()).toEqual(['/uksi/2002/808/contents/data.xml', WSI_CONTENTS]);
+    expect(up.paths()).toEqual(['/uksi/2002/808/contents/data.xml', WSI_CONTENTS, WSI_FEED]);
     const structured = result.structuredContent as Structured;
     expect(servedFields(structured)).toEqual(servedFields(wsi));
     expect(structured.item).toEqual(wsi.item);
@@ -4511,12 +5326,12 @@ describe('redirected item paths', () => {
      * calendar-year path and which of its effects are the Act's, since upstream records some at
      * the calendar-year path, which another Act can share.
      */
-    const onAct = (calendar: string) =>
-      `(an effect is on this Act when its affected.item is ${LPA} or its provision URIs sit under it; one naming only ${calendar} may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
-    const outlineNotice = (asked: string, calendar = asked) =>
-      `4 unapplied effects are recorded against this item (4 outstanding); an item outline does not list them. Call uklaw_get_amendments with item ${asked} and status "unapplied" ${onAct(calendar)} for the list.`;
-    const formatLine = (asked: string, calendar = asked) =>
-      `Not listed on an item outline; call uklaw_get_amendments with item ${asked} and status "unapplied" ${onAct(calendar)} for them.`;
+    const onAct = (calendar: string, source = '') =>
+      `(${source}an effect is on this Act when its affected.item is ${LPA} or its provision URIs sit under it; one naming only ${calendar} may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
+    const outlineNotice = (calendar: string, source?: string) =>
+      `4 unapplied effects are recorded against this item (4 outstanding); an item outline does not list them. Call uklaw_get_amendments with item ${calendar} and status "unapplied" ${onAct(calendar, source)} for the list.`;
+    const formatLine = (calendar: string, source?: string) =>
+      `Not listed on an item outline; call uklaw_get_amendments with item ${calendar} and status "unapplied" ${onAct(calendar, source)} for them.`;
     /** The code spans of the content[] paragraph that opens `Not listed on an item outline`, from a CommonMark parse. */
     const routeCodeSpans = (text: string) =>
       new MarkdownIt('commonmark')
@@ -4564,23 +5379,24 @@ describe('redirected item paths', () => {
       expect(routeCodeSpans(text)).toEqual(['ukpga/1925/20', LPA, 'ukpga/1925/20']);
     });
 
-    it('names {type}/YYYY/{number} when the regnal item records no ukm:Year', async () => {
+    /** uklaw_get_amendments refuses YYYY as a regnal path, so the route names the call that reports the year. */
+    it('names {type}/YYYY/{number} and where YYYY is reported when the regnal item records no ukm:Year', async () => {
       createUpstream(
         routes([LPA_CONTENTS, ok(lpaContents().replace('<ukm:Year Value="1925"/>', ''))]),
       );
       const result = await runToolContract(getDocumentTool, { item: LPA });
       const structured = result.structuredContent as Structured;
       expect(structured.item).not.toHaveProperty('year');
-      const asked = "ukpga/YYYY/20, where YYYY is the Act's calendar year,";
-      expect(structured.notice).toBe(outlineNotice(asked, 'ukpga/YYYY/20'));
+      const source = `YYYY is the year uklaw_search_legislation reports for ${LPA} when called with title set to item.title and types ukpga; `;
+      expect(structured.notice).toBe(outlineNotice('ukpga/YYYY/20', source));
       const text = contentText(result);
       expect(markdownLines(text)).toEqual(
         expect.arrayContaining([
-          outlineNotice(asked, 'ukpga/YYYY/20'),
-          formatLine(asked, 'ukpga/YYYY/20'),
+          outlineNotice('ukpga/YYYY/20', source),
+          formatLine('ukpga/YYYY/20', source),
         ]),
       );
-      expect(routeCodeSpans(text)).toEqual(['ukpga/YYYY/20', LPA, 'ukpga/YYYY/20']);
+      expect(routeCodeSpans(text)).toEqual(['ukpga/YYYY/20', LPA, LPA, 'ukpga/YYYY/20']);
     });
 
     it('routes the over-20 notice of a listed regnal item to the calendar-year path', async () => {
@@ -4620,7 +5436,10 @@ describe('redirected item paths', () => {
       expect(markdownLines(contentText(listed))).toContain(notice);
 
       createUpstream(
-        routes(['/uksi/2019/419/contents/data.xml', clml('uksi-2019-419-contents.xml')]),
+        routes(
+          ['/uksi/2019/419/contents/data.xml', clml('uksi-2019-419-contents.xml')],
+          [unappliedFeed('uksi/2019/419'), noneUnapplied],
+        ),
       );
       const outline = await runToolContract(getDocumentTool, { item: 'uksi/2019/419' });
       const { outstanding_effects } = (
@@ -4775,6 +5594,7 @@ describe('redirected item paths', () => {
         ['/id/wsi/2019/1434', redirect(303, '/wsi/2019/1434/contents/made')],
         ['/id/uksi/2019/1434', redirect(301, '/id/wsi/2019/1434')],
         ['/wsi/2019/1434/regulation/2/made/data.xml', ok(made)],
+        [unappliedFeed('wsi/2019/1434'), noneUnapplied],
       ),
     );
     const result = await runToolContract(getDocumentTool, {
@@ -4788,6 +5608,7 @@ describe('redirected item paths', () => {
       '/wsi/2019/1434/regulation/2/2020-01-01/data.xml',
       '/id/wsi/2019/1434',
       '/wsi/2019/1434/regulation/2/made/data.xml',
+      unappliedFeed('wsi/2019/1434'),
     ]);
     const structured = result.structuredContent as Structured;
     expect(structured).toMatchObject({
@@ -4906,6 +5727,7 @@ describe('dated reads of an item held only as made', () => {
         [SI_1434.dated(date), notFound()],
         [SI_1434.id, redirect(303, '/uksi/2019/1434/contents/made')],
         [SI_1434.made, made],
+        [unappliedFeed('uksi/2019/1434'), noneUnapplied],
       ),
     );
   }
@@ -4918,7 +5740,12 @@ describe('dated reads of an item held only as made', () => {
       version: '2020-01-01',
     });
     expect(result.isError).toBeFalsy();
-    expect(up.paths()).toEqual([SI_1434.dated('2020-01-01'), SI_1434.id, SI_1434.made]);
+    expect(up.paths()).toEqual([
+      SI_1434.dated('2020-01-01'),
+      SI_1434.id,
+      SI_1434.made,
+      unappliedFeed('uksi/2019/1434'),
+    ]);
     expect(result.structuredContent).toMatchObject({
       kind: 'full',
       item: { path: 'uksi/2019/1434' },
@@ -5074,6 +5901,7 @@ describe('dated reads of an item held only as made', () => {
           [a.intro(date), notFound()],
           [a.id, redirect(303, a.enacted)],
           [a.intro('enacted'), clml(`ukpga-1986-${number}-introduction-enacted.xml`)],
+          [unappliedFeed(`ukpga/1986/${number}`), noneUnapplied],
         ),
       );
     }
@@ -5086,7 +5914,12 @@ describe('dated reads of an item held only as made', () => {
         version: '1987-06-01',
       });
       expect(result.isError).toBeFalsy();
-      expect(up.paths()).toEqual([A67.intro('1987-06-01'), A67.id, A67.intro('enacted')]);
+      expect(up.paths()).toEqual([
+        A67.intro('1987-06-01'),
+        A67.id,
+        A67.intro('enacted'),
+        unappliedFeed('ukpga/1986/67'),
+      ]);
       const structured = result.structuredContent as { notice?: string };
       expect(structured).toMatchObject({
         item: { path: 'ukpga/1986/67', made_date: '1988-12-18' },
@@ -5152,6 +5985,7 @@ describe('dated reads of an item held only as made', () => {
           [A67.contents(date), notFound()],
           [A67.id, redirect(303, A67.enacted)],
           [A67.contents('enacted'), clml('ukpga-1986-67-contents-enacted.xml')],
+          [unappliedFeed('ukpga/1986/67'), noneUnapplied],
         ),
       );
     }
@@ -5163,7 +5997,12 @@ describe('dated reads of an item held only as made', () => {
         version: '1987-06-01',
       });
       expect(result.isError).toBeFalsy();
-      expect(up.paths()).toEqual([A67.contents('1987-06-01'), A67.id, A67.contents('enacted')]);
+      expect(up.paths()).toEqual([
+        A67.contents('1987-06-01'),
+        A67.id,
+        A67.contents('enacted'),
+        unappliedFeed('ukpga/1986/67'),
+      ]);
       const structured = result.structuredContent as { notice?: string };
       expect(structured).toMatchObject({
         kind: 'pdf_only',
@@ -5251,12 +6090,14 @@ describe('dated reads of an item held only as made', () => {
     const ORIGINAL_CAVEAT =
       'Original text as enacted or made: later amendments are not reflected. No revised version is held for this document, so the original text is served; check unapplied_effects and uklaw_get_amendments for changes made since.';
 
+    const WSI_FEED = unappliedFeed('wsi/2024/1337');
     /** The provision read answered by a 307 to the made text. */
     const by307 = (date: string) =>
       createUpstream(
         routes(
           [WSI.a1(date), redirect(307, WSI.a1('made'))],
           [WSI.a1('made'), clml('wsi-2024-1337-article-1-made.xml')],
+          [WSI_FEED, noneUnapplied],
         ),
       );
     /** The same read answered as Design Decision 55's 404 route answers it. */
@@ -5266,6 +6107,7 @@ describe('dated reads of an item held only as made', () => {
           [WSI.a1(date), notFound()],
           [WSI.id, redirect(303, '/wsi/2024/1337/contents/made')],
           [WSI.a1('made'), clml('wsi-2024-1337-article-1-made.xml')],
+          [WSI_FEED, noneUnapplied],
         ),
       );
 
@@ -5273,7 +6115,7 @@ describe('dated reads of an item held only as made', () => {
       const input = { item: 'wsi/2024/1337', provision: 'article/1', version: '2025-06-01' };
       const up = by307('2025-06-01');
       const result = await runToolContract(getDocumentTool, input);
-      expect(up.paths()).toEqual([WSI.a1('2025-06-01'), WSI.a1('made')]);
+      expect(up.paths()).toEqual([WSI.a1('2025-06-01'), WSI.a1('made'), WSI_FEED]);
       const s = result.structuredContent as {
         editorial: { caveat: string };
         notice?: string;
@@ -5314,10 +6156,16 @@ describe('dated reads of an item held only as made', () => {
           [WSI.contents('2025-06-01'), redirect(307, WSI.contents('made'))],
           [WSI.contents('made'), clml('wsi-2024-1337-contents-made.xml')],
           [WSI.whole, clml('wsi-2024-1337-made.xml')],
+          [WSI_FEED, noneUnapplied],
         ),
       );
       const result = await runToolContract(getDocumentTool, input);
-      expect(up.paths()).toEqual([WSI.contents('2025-06-01'), WSI.contents('made'), WSI.whole]);
+      expect(up.paths()).toEqual([
+        WSI.contents('2025-06-01'),
+        WSI.contents('made'),
+        WSI.whole,
+        WSI_FEED,
+      ]);
       expect(result.structuredContent).toMatchObject({
         kind: 'full',
         version: { requested: '2025-06-01', applied: 'made' },
@@ -5331,6 +6179,7 @@ describe('dated reads of an item held only as made', () => {
           [WSI.id, redirect(303, '/wsi/2024/1337/contents/made')],
           [WSI.contents('made'), clml('wsi-2024-1337-contents-made.xml')],
           [WSI.whole, clml('wsi-2024-1337-made.xml')],
+          [WSI_FEED, noneUnapplied],
         ),
       );
       const reread = await runToolContract(getDocumentTool, input);
@@ -5361,7 +6210,9 @@ describe('dated reads of an item held only as made', () => {
         .replace('<dc:language>en', '<dc:language>cy');
       const dated = '/wsi/2024/1337/article/1/2025-06-01/welsh/data.xml';
       const made = '/wsi/2024/1337/article/1/made/welsh/data.xml';
-      createUpstream(routes([dated, redirect(307, made)], [made, ok(welsh)]));
+      createUpstream(
+        routes([dated, redirect(307, made)], [made, ok(welsh)], [WSI_FEED, noneUnapplied]),
+      );
       const { output, notice } = await read({
         item: 'wsi/2024/1337',
         provision: 'article/1',
@@ -5382,6 +6233,7 @@ describe('dated reads of an item held only as made', () => {
           ['/uksi/2024/1337/article/1/2025-06-01/data.xml', redirect(301, WSI.a1('2025-06-01'))],
           [WSI.a1('2025-06-01'), redirect(307, WSI.a1('made'))],
           [WSI.a1('made'), clml('wsi-2024-1337-article-1-made.xml')],
+          [WSI_FEED, noneUnapplied],
         ),
       );
       const { output, notice } = await read({
@@ -5389,7 +6241,7 @@ describe('dated reads of an item held only as made', () => {
         provision: 'article/1',
         version: '2025-06-01',
       });
-      expect(up.paths()).toHaveLength(3);
+      expect(up.paths()).toHaveLength(4);
       expect(output).toMatchObject({
         item: { path: 'wsi/2024/1337' },
         version: { requested: '2025-06-01', applied: 'made' },
@@ -5433,6 +6285,8 @@ describe('dated reads of an item held only as made', () => {
     )?.[1] as string;
     const PDF_NOTICE = (date: string) =>
       `legislation.gov.uk holds no revised versions of ${ACT}, only its enacted text (its enacted date is not recorded), so that text is returned for ${date}.`;
+    /** The feeds index the regnal Act by the calendar year its document records (`ukm:Year` 1955). */
+    const ACT_FEED = unappliedFeed('ukla/1955/1');
 
     it('answers a dated read of the calendar-year path with the PDF-only original text, on both surfaces', async () => {
       expect(recordedLocation).toBe(`/${ACT}/enacted`);
@@ -5442,6 +6296,7 @@ describe('dated reads of an item held only as made', () => {
           [dated('2000-01-01'), notFound()],
           [ID, redirect(303, recordedLocation)],
           [ENACTED, clml('ukla-Eliz2-4-5-1-contents-enacted.xml')],
+          [ACT_FEED, noneUnapplied],
         ),
       );
       const result = await runToolContract(getDocumentTool, {
@@ -5454,6 +6309,7 @@ describe('dated reads of an item held only as made', () => {
         dated('2000-01-01'),
         ID,
         ENACTED,
+        ACT_FEED,
       ]);
       const s = result.structuredContent as {
         editorial: { caveat: string };
@@ -5489,6 +6345,7 @@ describe('dated reads of an item held only as made', () => {
           [dated('2001-06-30'), notFound()],
           [ID, redirect(303, location)],
           [ENACTED, clml('ukla-Eliz2-4-5-1-contents-enacted.xml')],
+          [ACT_FEED, noneUnapplied],
         ),
       );
       if (original) {
@@ -5759,6 +6616,221 @@ describe('input validation', () => {
     expect(up.unhandled).toEqual([]);
   });
 
+  /**
+   * Schedule 7 paragraph 15 of SI 2013/2033: legislation.gov.uk serves one E+W+S text at
+   * england, wales and scotland (each recorded with RestrictExtent E+W+S on the paragraph) and
+   * another at ni (N.I.), so two extent names can read one text or two (Design Decision 93).
+   */
+  describe('an extent in item beside another in provision (Design Decision 93)', () => {
+    const VMR = 'uksi/2013/2033';
+    const P15 = `${VMR}/schedule/7/paragraph/15`;
+    const VMR_FEED = unappliedFeed(VMR);
+    const textAt = (extent: string) => `/${P15}/${extent}/data.xml`;
+    /** The recorded text served at each single extent a provision input can carry. */
+    const recorded = (extent: string) =>
+      fixture(`clml/uksi-2013-2033-schedule-7-paragraph-15-${extent}.xml`);
+    /** The extent a provision input ends in, as the request sends it. */
+    const splitExtent = (provision: string) =>
+      provision.slice(provision.lastIndexOf('/') + 1).toLowerCase();
+    /** A read of `provision` alone, with `item` carrying no extent: the answer a pair serving one text must equal. */
+    async function alone(provision: string, body: string) {
+      createUpstream(
+        routes([textAt(splitExtent(provision)), () => ok(body)], [VMR_FEED, noneUnapplied]),
+      );
+      return runToolContract(getDocumentTool, { item: VMR, provision });
+    }
+    const GB = ['england', 'wales', 'scotland'];
+    /** Every pair whose item extent lies inside the E+W+S text the provision's extent reads. */
+    const SAME_TEXT = GB.flatMap((given) =>
+      [...GB.filter((carried) => carried !== given), 'england+wales', 'england+wales+scotland'].map(
+        (carried) => [`${P15}/${carried}`, `schedule/7/paragraph/15/${given}`],
+      ),
+    );
+
+    it.each([
+      ...SAME_TEXT,
+      [
+        `https://www.legislation.gov.uk/${P15}/=Wales+England/data.xml`,
+        'schedule/7/paragraph/15/Scotland',
+      ],
+    ])(
+      'item %s beside provision %s reads the one text both name, as the provision alone does, on both surfaces',
+      async (item, provision) => {
+        const given = splitExtent(provision);
+        const byProvision = await alone(provision, recorded(given));
+        const up = createUpstream(
+          routes([textAt(given), () => ok(recorded(given))], [VMR_FEED, noneUnapplied]),
+        );
+        const result = await runToolContract(getDocumentTool, { item, provision });
+        expect(up.paths()).toEqual([textAt(given), VMR_FEED]);
+        expect(result.isError).toBeFalsy();
+        expect(result.structuredContent).toEqual(byProvision.structuredContent);
+        expect(contentText(result)).toBe(contentText(byProvision));
+        expect(result.structuredContent).toMatchObject({
+          provision: { path: 'schedule/7/paragraph/15', extent: 'E+W+S' },
+          links: { xml: `https://www.legislation.gov.uk${textAt(given)}` },
+        });
+      },
+    );
+
+    const differentText = (carried: string, given: string, served: string) =>
+      `item carries extent ${carried} but provision carries extent ${given}, and legislation.gov.uk serves the ${given} text with extent ${served}, so it is not the ${carried} text; pass one of them: drop the extent from item to read the ${given} text, or from provision to read the ${carried} text.`;
+
+    it.each([
+      ...['england', 'wales', 'scotland', 'england+wales', 'england+wales+scotland'].map(
+        (carried) => [
+          `${P15}/${carried}`,
+          'schedule/7/paragraph/15/ni',
+          differentText(carried, 'ni', 'N.I.'),
+        ],
+      ),
+      ...GB.map((given) => [
+        `${P15}/ni`,
+        `schedule/7/paragraph/15/${given}`,
+        differentText('ni', given, 'E+W+S'),
+      ]),
+      [`${VMR}/ni`, 'schedule/7/paragraph/15/england', differentText('ni', 'england', 'E+W+S')],
+      [
+        `https://www.legislation.gov.uk/${P15}/=NI/data.xml`,
+        'schedule/7/paragraph/15/England',
+        differentText('ni', 'england', 'E+W+S'),
+      ],
+      /** The E+W+S text extends to England but not Northern Ireland, so it is not the text for both. */
+      [
+        `${P15}/ni+england`,
+        'schedule/7/paragraph/15/england',
+        differentText('england+ni', 'england', 'E+W+S'),
+      ],
+    ])(
+      'item %s beside provision %s fails invalid_provision after the one read, before the feed, on both surfaces',
+      async (item, provision, message) => {
+        const given = splitExtent(provision);
+        const up = createUpstream(
+          routes([textAt(given), () => ok(recorded(given))], [VMR_FEED, noneUnapplied]),
+        );
+        const result = await runToolContract(getDocumentTool, { item, provision });
+        expect(up.paths()).toEqual([textAt(given)]);
+        const error = errorOf(result);
+        expect(error).toMatchObject({
+          code: JsonRpcErrorCode.ValidationError,
+          message,
+          data: { reason: 'invalid_provision' },
+        });
+        expect(error.data?.recovery).toEqual({
+          hint: getDocumentTool.errors?.find((e) => e.reason === 'invalid_provision')?.recovery,
+        });
+        expect(contentText(result)).toContain(message);
+      },
+    );
+
+    it.each([
+      [
+        'no extent',
+        (xml: string) => xml.replaceAll(/ RestrictExtent="[^"]*"/g, ''),
+        'legislation.gov.uk records no extent for it',
+      ],
+      [
+        'an extent not written in extent codes',
+        (xml: string) =>
+          xml.replace(
+            '<P1group Concurrent="true" RestrictExtent="E+W+S"',
+            '<P1group Concurrent="true" RestrictExtent="E+W+X"',
+          ),
+        'its extent, provision.extent, is not written in the codes E, W, S and N.I.',
+      ],
+    ])(
+      'returns the provision’s text with a notice when the text read records %s, on both surfaces',
+      async (_, edit, why) => {
+        const body = edit(recorded('england'));
+        expect(body).not.toBe(recorded('england'));
+        const byProvision = await alone('schedule/7/paragraph/15/england', body);
+        expect(byProvision.structuredContent).not.toHaveProperty('notice');
+        const up = createUpstream(
+          routes([textAt('england'), () => ok(body)], [VMR_FEED, noneUnapplied]),
+        );
+        const result = await runToolContract(getDocumentTool, {
+          item: `${P15}/ni`,
+          provision: 'schedule/7/paragraph/15/england',
+        });
+        expect(up.paths()).toEqual([textAt('england'), VMR_FEED]);
+        const notice = `item carries extent ni but provision carries extent england; the england text is returned, and whether it is also the ni text could not be checked: ${why}. Drop the extent from provision to read the ni text.`;
+        expect(result.structuredContent).toEqual({
+          ...(byProvision.structuredContent as object),
+          notice,
+        });
+        expect(markdownLines(contentText(result))).toContain(notice);
+      },
+    );
+
+    it('reads N.I. spelled NI in the text’s extent', async () => {
+      const body = recorded('england').replace(
+        '<P1group Concurrent="true" RestrictExtent="E+W+S"',
+        '<P1group Concurrent="true" RestrictExtent="E+W+S+NI"',
+      );
+      expect(body).not.toBe(recorded('england'));
+      const byProvision = await alone('schedule/7/paragraph/15/england', body);
+      const up = createUpstream(
+        routes([textAt('england'), () => ok(body)], [VMR_FEED, noneUnapplied]),
+      );
+      const result = await runToolContract(getDocumentTool, {
+        item: `${P15}/ni`,
+        provision: 'schedule/7/paragraph/15/england',
+      });
+      expect(up.paths()).toEqual([textAt('england'), VMR_FEED]);
+      expect(result.structuredContent).toEqual(byProvision.structuredContent);
+      expect(result.structuredContent).toMatchObject({ provision: { extent: 'E+W+S+NI' } });
+    });
+
+    it('reports the provision conflict before any request when the extents differ as well', async () => {
+      const up = createUpstream([]);
+      const result = await runToolContract(getDocumentTool, {
+        item: `${P15}/ni`,
+        provision: 'schedule/7/paragraph/16/england',
+      });
+      expect(up.paths()).toEqual([]);
+      expect(errorOf(result)).toMatchObject({
+        code: JsonRpcErrorCode.ValidationError,
+        message:
+          'item carries provision schedule/7/paragraph/15 but provision is schedule/7/paragraph/16; pass one of them.',
+        data: { reason: 'invalid_provision' },
+      });
+    });
+
+    it('declares the extent conflict under invalid_provision', () => {
+      expect(getDocumentTool.errors?.find((e) => e.reason === 'invalid_provision')?.when).toBe(
+        'provision cannot be normalized, carries more than one extent segment, or conflicts with a provision embedded in item; or item carries another extent than provision, and the text read at provision’s extent does not extend there.',
+      );
+    });
+  });
+
+  describe('a provision carrying more than one extent segment', () => {
+    const twoExtents = (provision: string) =>
+      `provision ${provision} carries more than one extent segment; pass one of them.`;
+
+    it.each([
+      ['uksi/2013/2033', 'schedule/7/paragraph/15/ni/england'],
+      /** Refused before the provision check, which would name schedule/7/paragraph/15/ni as the provision given. */
+      ['uksi/2013/2033/schedule/7/paragraph/15/ni', 'schedule/7/paragraph/15/ni/england'],
+      /** Refused before the extent check, which would compare the item's england with the last segment alone. */
+      ['uksi/2013/2033/england', 'schedule/7/paragraph/15/NI/England/wales'],
+    ])(
+      'item %s beside provision %s fails invalid_provision before any request, on both surfaces',
+      async (item, provision) => {
+        const up = createUpstream([]);
+        const result = await runToolContract(getDocumentTool, { item, provision });
+        expect(up.paths()).toEqual([]);
+        expect(up.unhandled).toEqual([]);
+        const message = twoExtents(provision);
+        expect(errorOf(result)).toMatchObject({
+          code: JsonRpcErrorCode.ValidationError,
+          message,
+          data: { reason: 'invalid_provision' },
+        });
+        expect(contentText(result)).toContain(message);
+      },
+    );
+  });
+
   it.each([
     { item: 'Data Protection Act 2018' },
     { item: 'ukpga/2018' },
@@ -5819,7 +6891,10 @@ describe('input validation', () => {
 
   it('treats blank optional strings as unset', async () => {
     const up = createUpstream(
-      routes(['/uksi/2019/419/contents/data.xml', clml('uksi-2019-419-contents.xml')]),
+      routes(
+        ['/uksi/2019/419/contents/data.xml', clml('uksi-2019-419-contents.xml')],
+        [unappliedFeed('uksi/2019/419'), noneUnapplied],
+      ),
     );
     const { output } = await read({
       item: ' uksi/2019/419 ',
@@ -5829,7 +6904,10 @@ describe('input validation', () => {
       match_text: '',
       text_offset: '',
     });
-    expect(up.paths()).toEqual(['/uksi/2019/419/contents/data.xml']);
+    expect(up.paths()).toEqual([
+      '/uksi/2019/419/contents/data.xml',
+      unappliedFeed('uksi/2019/419'),
+    ]);
     expect(output.version.requested).toBe('current');
     expect(output.language).toBe('en');
   });

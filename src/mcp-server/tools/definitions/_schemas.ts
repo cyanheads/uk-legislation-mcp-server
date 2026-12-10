@@ -87,8 +87,10 @@ const PROVISION_MAX_CHARS = 200;
 
 /**
  * Comma shorthand rewriting, on until `setup()` reads
- * `UK_LEGISLATION_PROVISION_COMMAS`: the definitions build their schemas at
- * import, before `.env` loads under Node, so the switch is set, never read here.
+ * `UK_LEGISLATION_PROVISION_COMMAS`. The definitions build their schemas at
+ * import, and a config read there exits on the raw stack when the value is
+ * invalid instead of the startup banner `setup()` gets, so the switch is set,
+ * never read here.
  */
 let provisionCommas = true;
 
@@ -144,8 +146,9 @@ export const ProvisionInput = z
 
 /**
  * Strict `limit` mode, off until `setup()` reads `UK_LEGISLATION_CLAMP_LIMITS`.
- * Every definition emits its input schema when its module is imported, before
- * `createApp()` loads `.env` under Node, so nothing here may read config.
+ * Every definition emits its input schema when its module is imported, where a
+ * config read exits on the raw stack when the value is invalid instead of the
+ * startup banner `setup()` gets, so nothing here may read config.
  */
 let strictLimits = false;
 

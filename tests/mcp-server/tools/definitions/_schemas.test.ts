@@ -96,7 +96,7 @@ describe('ProvisionInput', () => {
   it.each([
     [
       getDocumentTool,
-      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
+      'Provision path — section/45/2/f, regulation/5, article/28/3, schedule/2/paragraph/3, part/3/chapter/2, introduction — or citation shorthand (s. 45(2)(f), reg. 5, art. 28(3), Sch. 2 para. 3), normalized before the request. A trailing england, wales, scotland or ni segment (schedule/7/paragraph/15/ni) is the extent, as in an item URI. item may carry the same provision, not a different one, and another extent only when the text read at this one extends there too. A provision legislation.gov.uk serves at another path (article/14 of an Act it holds as section/14) is read there, and provision.path reports the served path, with a notice. Omit to read the item; an item-level outline lists the paths.',
     ],
     [
       getAmendmentsTool,

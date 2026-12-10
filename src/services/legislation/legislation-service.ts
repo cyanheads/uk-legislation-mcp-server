@@ -89,7 +89,7 @@ export const SCAN_PAGE_SIZE = 500;
 /** Publication Log page size, fixed upstream; a track cursor's offset lies below it. */
 export const LOG_PAGE_SIZE = 20;
 const SCAN_MAX_PAGES = 3;
-/** Longest wait on the unapplied changes feed a provision read checks, inside what remains of the read's deadline (Design Decision 85). */
+/** Longest wait on the unapplied changes feed a document read checks, inside what remains of the read's deadline (Design Decisions 85 and 101). */
 const ITEM_CHECK_DEADLINE_MS = 10_000;
 const LOG_MAX_REQUESTS = 4;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -125,6 +125,11 @@ export interface DocumentQuery {
   /** Provision level: the normalized extent segment selecting one of a provision's per-extent texts (Design Decision 93). */
   extent?: string;
   item: ItemPath;
+  /**
+   * The extent the item input carried when the provision input carried another (`extent`): the
+   * text read at `extent` is returned only when its extent covers this one too (Design Decision 93).
+   */
+  itemExtent?: string;
   language: 'en' | 'cy';
   matchText?: string;
   /** Index of the first outline entry to return when the read answers with an outline. */
@@ -199,16 +204,46 @@ export interface DocumentOutput {
   };
 }
 
-/** What a provision read's item check adds beyond the fragment's own effects (Design Decision 85). */
-interface ItemCheck {
-  /** Effects on the provision or an element enclosing it that the fragment does not carry. */
+/**
+ * What a read's check of the item's unapplied changes feed left unchecked, for
+ * the caveat (Design Decisions 85 and 101).
+ */
+type Unchecked =
+  /** A provision read whose feed was not read; `near` names the enclosing or contained provisions it would have matched, when any. */
+  | { kind: 'provision'; near?: string }
+  /** A provision read whose feed holds more than its first page: only the `checked` effects on that page were matched. */
+  | { kind: 'provision_rest'; checked: number }
+  /** An item read whose feed was not read. */
+  | { kind: 'item' }
+  /** An item read whose feed holds more than its first page: only the `checked` effects on that page were matched. */
+  | { kind: 'item_rest'; checked: number };
+
+/** What an item read's check adds beyond its document's own effects (Design Decision 101). */
+interface ItemFeedCheck {
+  /** The served item's effects the feed records and the document does not carry. */
   added: EffectRecord[];
+  notice?: string;
+  /** Set when the feed was not read, or read only in part, for the caveat. */
+  unchecked?: Unchecked;
+}
+
+/** What a provision read's item check adds beyond the fragment's own effects (Design Decision 85): `added` is the effects on the provision or an element enclosing it. */
+interface ItemCheck extends ItemFeedCheck {
   /** Effects on a provision inside it that its path does not nest. */
   inside: EffectRecord[];
-  notice?: string;
-  /** Set when the check could not run: the provisions it left unchecked, for the caveat. */
-  unchecked?: string;
 }
+
+/**
+ * The first page of an item's unapplied changes feed, read for a document's
+ * effects check: its effects, the path it was read at (`feedItem`), and the
+ * notice naming how many were matched when the feed holds more. `no_year`
+ * when a regnal path's document records no calendar year to read the feed at,
+ * `unread` when the feed could not be read within the call.
+ */
+type FeedPage =
+  | { kind: 'read'; effects: EffectRecord[]; feedItem: string; notice?: string }
+  | { kind: 'no_year' }
+  | { kind: 'unread' };
 
 /** An upstream answer holding a body. */
 type Served = Extract<UpstreamResult, { kind: 'ok' }>;
@@ -245,7 +280,9 @@ type DocumentRefusal =
       /** False when the item-existence check could not run within the call's budget. */
       checkRan: boolean;
       which: 'document' | 'provision' | 'version';
-    };
+    }
+  /** The text read at the query's `extent` does not extend to its `itemExtent`; `served` is that text's extent, in extent codes. */
+  | { kind: 'extent_conflict'; served: string };
 
 /**
  * Outcome of a document read. A found read names the expired cached copies it
@@ -406,6 +443,28 @@ function extentCodes(extent: string): string {
 }
 
 /**
+ * The extent segment member each `RestrictExtent` code names; upstream writes
+ * Northern Ireland both `N.I.` and `NI` (`E+W+S+NI` on the root of
+ * `uksi/2013/2033`). A `Map`, because the key is upstream text.
+ */
+const EXTENT_MEMBERS: ReadonlyMap<string, string> = new Map([
+  ...Object.entries(EXTENT_CODES).map(([member, code]): [string, string] => [code, member]),
+  ['NI', 'ni'],
+]);
+
+/**
+ * Whether a provision text whose `RestrictExtent` is `restrictExtent` extends
+ * to every member of the normalized segment `extent` (`wales` in `E+W+S`);
+ * undefined when `restrictExtent` is absent or holds a code naming no extent,
+ * so the two cannot be compared (Design Decision 93).
+ */
+function extentCovers(restrictExtent: string | undefined, extent: string): boolean | undefined {
+  const members = restrictExtent?.split('+').map((code) => EXTENT_MEMBERS.get(code.trim()));
+  if (!members || members.includes(undefined)) return;
+  return extent.split('+').every((member) => members.includes(member));
+}
+
+/**
  * The notice for a provision held as separate per-extent texts, which a read
  * without an extent answers with the first alone: the fragment links each text
  * with `dct:hasPart`, and `documentUri` (the rendered element's `DocumentURI`)
@@ -525,14 +584,64 @@ function newerThan(page: PublicationLogPage, endDate: string): boolean {
 }
 
 /**
+ * The caveat's count sentence when no outstanding effect was found and the
+ * read's feed check left some effects unchecked: it claims none only among the
+ * effects checked, never against the provision or item.
+ */
+function noneChecked(unchecked: Unchecked): string {
+  switch (unchecked.kind) {
+    case 'provision':
+      return `No outstanding effects are among those legislation.gov.uk attaches to this provision; effects the item's unapplied changes feed records on it${unchecked.near ? ` and on ${unchecked.near}` : ''} were not checked.`;
+    case 'provision_rest':
+      return `No outstanding effects are among those legislation.gov.uk attaches to this provision or the first ${unchecked.checked} effects of the item's unapplied changes feed; the effects past those were not checked.`;
+    case 'item':
+      return "No outstanding effects are among those legislation.gov.uk attaches to this document; effects the item's unapplied changes feed records were not checked.";
+    case 'item_rest':
+      return `No outstanding effects are among those legislation.gov.uk attaches to this document or the first ${unchecked.checked} effects of the item's unapplied changes feed; the effects past those were not checked.`;
+  }
+}
+
+/**
+ * Where an item read's count notices took their count: the item's record when
+ * its feed check read the whole feed or had no need to, else only the effects
+ * that check reached, as the caveat says (Design Decision 101).
+ */
+function itemCounted(unchecked: Unchecked | undefined): string {
+  switch (unchecked?.kind) {
+    case 'item':
+      return 'attached to this document';
+    case 'item_rest':
+      return `recorded against this item among this document and the first ${unchecked.checked} effects of its unapplied changes feed`;
+    default:
+      return 'recorded against this item';
+  }
+}
+
+/** The caveat's sentence after a count of outstanding effects, naming what the read's feed check left unchecked. */
+function partlyChecked(unchecked: Unchecked): string {
+  switch (unchecked.kind) {
+    case 'provision':
+      return unchecked.near
+        ? `Effects on ${unchecked.near} were not checked.`
+        : "Effects the item's unapplied changes feed records on it were not checked.";
+    case 'provision_rest':
+      return `The count covers those legislation.gov.uk attaches to this provision and the first ${unchecked.checked} effects of the item's unapplied changes feed; the effects past those were not checked.`;
+    case 'item':
+      return "Effects the item's unapplied changes feed records were not checked.";
+    case 'item_rest':
+      return `The count covers this document and the first ${unchecked.checked} effects of the item's unapplied changes feed; the effects past those were not checked.`;
+  }
+}
+
+/**
  * Builds the fixed caveat sentence for a document's editorial status.
  * `listedOutstanding` is how many of the `outstanding` effects `unapplied_effects`
  * lists, undefined when the output omits the field (an item outline): the
  * sentence sends the caller to the list only for what it holds, and to
  * uklaw_get_amendments for the rest (the effects past the first 20, or inside an
- * outlined provision). `unchecked` names the provisions whose effects a
- * provision read could not check, so a zero count claims none only against the
- * provision itself.
+ * outlined provision). `unchecked` says what the read's check of the item's
+ * unapplied changes feed left unchecked: a count is then a lower bound, so a
+ * zero claims none only among the effects checked (Design Decision 101).
  */
 function caveatFor(
   status: string | undefined,
@@ -540,7 +649,7 @@ function caveatFor(
   version: string,
   scope: 'provision' | 'item',
   listedOutstanding: number | undefined,
-  unchecked?: string,
+  unchecked?: Unchecked,
 ): string {
   const listed = listedOutstanding !== undefined;
   const historical =
@@ -556,9 +665,9 @@ function caveatFor(
     const count =
       outstanding === 0
         ? unchecked
-          ? `No outstanding effects are recorded against this ${scope} itself; effects on ${unchecked} were not checked.`
+          ? noneChecked(unchecked)
           : `No outstanding effects are recorded against this ${scope}.`
-        : `${outstanding} outstanding effect${outstanding === 1 ? ' is' : 's are'} recorded against this ${scope} but not yet applied (${route}).${unchecked ? ` Effects on ${unchecked} were not checked.` : ''}`;
+        : `${outstanding} outstanding effect${outstanding === 1 ? ' is' : 's are'} recorded against this ${scope} but not yet applied (${route}).${unchecked ? ` ${partlyChecked(unchecked)}` : ''}`;
     return `Revised text: an editorial consolidation by legislation.gov.uk that can lag behind amendments; it is not the authoritative text. ${count}${historical}`;
   }
   if (status === 'final') {
@@ -580,24 +689,31 @@ function caveatFor(
  * 64), so a regnal `path` is asked for at the calendar-year path `year` (its
  * `ukm:Year`) gives, with a parenthesis on which of that path's effects are
  * the Act's: upstream records some at the calendar-year path, which another
- * Act can share. The caller's ", to …" or " for …" follows either form. `code`
- * renders each path (format() sets code spans).
+ * Act can share. Without `year` the path is `{type}/YYYY/{number}`, and the
+ * parenthesis names the search that reports YYYY, since uklaw_get_amendments
+ * refuses the placeholder as a regnal path. The caller's ", to …" or " for …"
+ * follows either form. `code` renders each path (format() sets code spans);
+ * `limit` adds that input.
  */
 export function unappliedArgs(
   path: string,
   year: number | undefined,
   scope: 'provision' | 'item',
-  code: (path: string) => string = (p) => p,
+  { code = (p: string) => p, limit }: { code?: (path: string) => string; limit?: number } = {},
 ): string {
   const without = scope === 'provision' ? ', without provision' : '';
+  const inputs = (item: string) =>
+    limit
+      ? `item ${item}, status "unapplied" and limit ${limit}${without}`
+      : `item ${item} and status "unapplied"${without}`;
   const item = parseItemInput(path)?.item;
-  if (!item?.regnal) return `item ${code(path)} and status "unapplied"${without}`;
+  if (!item?.regnal) return inputs(code(path));
   const calendar = code(`${item.type}/${year ?? 'YYYY'}/${item.number}`);
-  const asked =
-    year !== undefined
-      ? `item ${calendar}`
-      : `item ${calendar}, where YYYY is the Act's calendar year,`;
-  return `${asked} and status "unapplied"${without} (an effect is on this Act when its affected.item is ${code(path)} or its provision URIs sit under it; one naming only ${calendar} may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
+  const source =
+    year === undefined
+      ? `YYYY is the year uklaw_search_legislation reports for ${code(path)} when called with title set to item.title and types ${item.type}; `
+      : '';
+  return `${inputs(calendar)} (${source}an effect is on this Act when its affected.item is ${code(path)} or its provision URIs sit under it; one naming only ${calendar} may be on another Act, as two sessions sitting in one calendar year can share a chapter number)`;
 }
 
 /** The `effect_id`s of `effects`; an effect recorded without one matches nothing. */
@@ -610,8 +726,9 @@ function effectIds(effects: EffectRecord[]): Set<string> {
  * served `item`'s: its `affected.item` is `item`. A pre-1963 Act read at its
  * regnal path is checked against its calendar-year path, which the Acts of two
  * sessions can share, and upstream records some of its effects there (Design
- * Decision 64): such a record is the Act's when the fragment carries its
- * `effect_id`, or when every provision URI it names sits under `item`. That
+ * Decision 64): such a record is the Act's when the document read (a
+ * provision's fragment or the item's) carries its `effect_id`, or when every
+ * provision URI it names sits under `item`. That
  * prefix compares exactly, since a URI under the calendar path cites either
  * Act. A record naming another item is left out, and so is one at the
  * calendar path that neither test attributes.
@@ -949,7 +1066,8 @@ export class LegislationService {
     const notices: string[] = [];
 
     if (!toc && md.numberOfProvisions === 0) {
-      return { kind: 'found', notices, output: this.itemOutput(query, md, 'pdf_only', notices) };
+      const output = await this.itemOutput(query, md, 'pdf_only', notices, budget, ctx);
+      return { kind: 'found', notices, output };
     }
     const outline = toc
       ? tocOutline(
@@ -980,7 +1098,14 @@ export class LegislationService {
         const rendered = body ? renderNodes(root, [body]) : undefined;
         if (rendered && rendered.chars <= TEXT_BUDGET_CHARS) {
           if (rendered.simplifiedTable) notices.push(SIMPLIFIED_TABLE_NOTICE);
-          const output = this.itemOutput(query, readMetadata(root), 'full', notices);
+          const output = await this.itemOutput(
+            query,
+            readMetadata(root),
+            'full',
+            notices,
+            budget,
+            ctx,
+          );
           return {
             kind: 'found',
             notices,
@@ -1013,7 +1138,7 @@ export class LegislationService {
       notices.push(
         `No provision of ${item} matches "${escapeMarkdownInline(query.matchText)}" at this version. Try another term, or drop match_text to list the item's provisions.`,
       );
-    const output = this.itemOutput(query, md, 'outline', notices);
+    const output = await this.itemOutput(query, md, 'outline', notices, budget, ctx);
     const example = outline.entries.find((e) => e.level === 1) ?? outline.entries[0];
     return {
       kind: 'found',
@@ -1031,33 +1156,43 @@ export class LegislationService {
   }
 
   /**
-   * Assembles the item-level output (no provision). An outline omits
+   * Assembles the item-level output (no provision), with the effects the
+   * item's unapplied changes feed adds when the document carries no
+   * outstanding one (Design Decision 101). An outline omits
    * `unapplied_effects` and notes the item's count instead (Design Decision
    * 58); a full or PDF-only read lists them as `baseOutput` caps them.
    */
-  private itemOutput(
+  private async itemOutput(
     query: DocumentQuery,
     md: DocumentMetadata,
     kind: DocumentOutput['kind'],
     notices: string[],
-  ): DocumentOutput {
-    const sorted = sortOutstandingFirst(md.unappliedEffects);
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<DocumentOutput> {
+    const check = await this.checkItemFeed(query, md, budget, ctx);
+    const sorted = sortOutstandingFirst([...md.unappliedEffects, ...check.added]);
     if (kind === 'outline' && sorted.length > 0) {
       const outstanding = sorted.filter((e) => e.outstanding).length;
       notices.push(
-        `${sorted.length} unapplied effect${sorted.length === 1 ? ' is' : 's are'} recorded against this item (${outstanding} outstanding); an item outline does not list them. Call uklaw_get_amendments with ${unappliedArgs(query.item.path, md.year, 'item')} for the list.`,
+        `${sorted.length} unapplied effect${sorted.length === 1 ? ' is' : 's are'} ${itemCounted(check.unchecked)} (${outstanding} outstanding); an item outline does not list them. Call uklaw_get_amendments with ${unappliedArgs(query.item.path, md.year, 'item')} for the list.`,
       );
     }
-    return this.baseOutput(query, md, kind, sorted, kind !== 'outline', notices, 'item');
+    const output = this.baseOutput(query, md, kind, sorted, kind !== 'outline', notices, 'item', {
+      unlisted: [],
+      ...(check.unchecked ? { unchecked: check.unchecked } : {}),
+    });
+    if (check.notice) notices.push(check.notice);
+    return output;
   }
 
   /**
    * The output fields every document read shares. `effects` is the whole
    * sorted list, which `editorial.outstanding_effects` counts; when `listed`,
    * the first `EFFECTS_LISTED_MAX` become `unapplied_effects`, with a notice
-   * when more exist (Design Decision 73). A provision read's item check adds
-   * the effects it counts without listing and what it left unchecked (Design
-   * Decision 85).
+   * when more exist (Design Decision 73). A read's feed check adds what it
+   * left unchecked, and a provision read's the effects it counts without
+   * listing (Design Decisions 85 and 101).
    */
   private baseOutput(
     query: DocumentQuery,
@@ -1067,7 +1202,7 @@ export class LegislationService {
     listed: boolean,
     notices: string[],
     scope: 'provision' | 'item',
-    check: { unchecked?: string; unlisted: EffectRecord[] } = { unlisted: [] },
+    check: { unchecked?: Unchecked; unlisted: EffectRecord[] } = { unlisted: [] },
   ): DocumentOutput {
     const item = query.item;
     if (listed && effects.length > EFFECTS_LISTED_MAX) {
@@ -1075,7 +1210,7 @@ export class LegislationService {
       const args = unappliedArgs(item.path, md.year, scope);
       notices.push(
         scope === 'item'
-          ? `${effects.length} unapplied effects are recorded against this item; the first ${EFFECTS_LISTED_MAX} are listed. Call uklaw_get_amendments with ${args} for the full list.`
+          ? `${effects.length} unapplied effects are ${itemCounted(check.unchecked)}; the first ${EFFECTS_LISTED_MAX} are listed. Call uklaw_get_amendments with ${args} for the full list.`
           : `${effects.length} unapplied effects touch this provision, whole-item effects included; the first ${EFFECTS_LISTED_MAX} are listed. Call uklaw_get_amendments with ${args}, for the item's full list.`,
       );
     }
@@ -1185,60 +1320,35 @@ export class LegislationService {
   }
 
   /**
-   * Checks the item's unapplied changes feed for the effects a read does not
-   * list from its fragment (Design Decision 85): those on the provision itself
-   * and on the elements enclosing it (one-way), and those on the provisions
-   * inside it (two-way). A feed record counts when it is the served item's
-   * ({@link servedItemEffect}) and the read does not already list its
-   * `effect_id` from the fragment (`own`). The check runs on every read, since
-   * the feed is its own cache entry; the paths inside the provision come
-   * indexed from the fragment's state. Runs on its own one-request budget,
-   * bounded by the read's remaining deadline, and never fails the read: when
-   * the feed cannot be read the check reports what it left unchecked. A draft
-   * (the feeds index none) and a fragment with nothing to check skip it
-   * silently. A regnal path is checked against the feed of the calendar-year
-   * path its `ukm:Year` gives, since the feeds index Acts by calendar year
-   * (Design Decision 64), and skips the check before any request when that
-   * year is not recorded.
+   * Reads the first page of the item's unapplied changes feed for a read's
+   * effects check (Design Decisions 85 and 101): the URL a `provision` scan of
+   * uklaw_get_amendments, and a call with `limit` 500, read first, so one
+   * cached fetch serves them all. It runs on its own one-request budget whose
+   * deadline is the shorter of `ITEM_CHECK_DEADLINE_MS` and what remains of the
+   * read's, so a slow feed cannot fail or starve the read. A regnal path is
+   * read at the calendar-year path `year` (its document's `ukm:Year`) gives,
+   * since the feeds index Acts by calendar year (Design Decision 64), and is
+   * `no_year` before any request without one. Every typed failure leaves the
+   * feed `unread`; the caller's cancellation propagates. A feed holding more
+   * than its first page carries a notice naming the effects checked against
+   * `scope`, and the uklaw_get_amendments call (its `args` scope, at `limit`
+   * 500) whose first page is the one checked and whose next_cursor reads the
+   * rest.
    */
-  private async checkItemEffects(
-    query: DocumentQuery,
-    md: DocumentMetadata,
-    own: EffectRecord[],
-    enclosing: string[],
-    inside: CitedPaths,
+  private async readUnappliedFeed(
+    item: ItemPath,
+    year: number | undefined,
+    scope: string,
+    args: 'provision' | 'item',
     budget: CallBudget,
     ctx: Context,
-  ): Promise<ItemCheck> {
-    const item = query.item;
-    const none: ItemCheck = { added: [], inside: [] };
-    if (enclosing.length === 0 && inside.size === 0) return none;
-    if (typeByCode(item.type)?.category === 'draft') return none;
-    /** Upstream element paths, escaped: the framework renders a notice as authored Markdown. */
-    const shown = enclosing.map((p) => escapeMarkdownInline(p.slice(item.path.length + 1)));
-    const scope =
-      enclosing.length === 0
-        ? 'the provisions inside this one'
-        : `the provisions enclosing this one (${shown.join(', ')})${inside.size > 0 ? ' and those inside it' : ''}`;
-    const unchecked =
-      enclosing.length === 0
-        ? 'the provisions inside it'
-        : `the provisions enclosing it${inside.size > 0 ? ' or inside it' : ''}`;
-    const route = `Call uklaw_get_amendments with ${unappliedArgs(item.path, md.year, 'provision')}`;
-    /** The feeds index a regnal path's Act by the calendar year its fragment records (Design Decision 64). */
+  ): Promise<FeedPage> {
     const feedItem = !item.regnal
       ? item.path
-      : md.year !== undefined
-        ? `${item.type}/${md.year}/${item.number}`
+      : year !== undefined
+        ? `${item.type}/${year}/${item.number}`
         : undefined;
-    if (!feedItem) {
-      return {
-        ...none,
-        unchecked,
-        notice: `Unapplied effects on ${scope} were not checked: legislation.gov.uk's changes feeds index ${item.path} by calendar year, which this document does not record. ${route}, to list them.`,
-      };
-    }
-
+    if (!feedItem) return { kind: 'no_year' };
     let feed: (ChangesFeed & { total: number }) | undefined;
     try {
       const result = await this.client.get(
@@ -1259,7 +1369,119 @@ export class LegislationService {
     } catch (error) {
       if (ctx.signal.aborted || !(error instanceof McpError)) throw error;
     }
-    if (!feed) {
+    if (!feed) return { kind: 'unread' };
+    return {
+      kind: 'read',
+      effects: feed.effects,
+      feedItem,
+      ...(feed.hasMore
+        ? {
+            notice: `The item's unapplied changes feed holds ${feed.total} effects; the first ${feed.effects.length} were checked against ${scope}. Call uklaw_get_amendments with ${unappliedArgs(item.path, year, args, { limit: SCAN_PAGE_SIZE })}, then with its next_cursor, for the rest.`,
+          }
+        : {}),
+    };
+  }
+
+  /**
+   * Checks the item's unapplied changes feed on an item read whose document
+   * carries no outstanding effect (Design Decision 101): upstream attaches
+   * none to a repealed Act's documents and only some of an item's to others,
+   * so a document's count alone can read zero against a feed that records
+   * outstanding effects (`ukpga/Eliz2/3-4/19`). A feed record counts when it is
+   * the served item's ({@link servedItemEffect}) and the document does not
+   * carry its `effect_id`, whatever field the feed's copy differs in. A
+   * document carrying an outstanding effect, and a draft (the feeds index
+   * none), skip the check without a request. A feed that cannot be read
+   * leaves the document's count, which the caveat then calls unchecked.
+   */
+  private async checkItemFeed(
+    query: DocumentQuery,
+    md: DocumentMetadata,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<ItemFeedCheck> {
+    const item = query.item;
+    if (md.unappliedEffects.some((e) => e.outstanding)) return { added: [] };
+    if (typeByCode(item.type)?.category === 'draft') return { added: [] };
+    const page = await this.readUnappliedFeed(item, md.year, 'this item', 'item', budget, ctx);
+    if (page.kind !== 'read') {
+      const args = unappliedArgs(item.path, md.year, 'item');
+      const why =
+        page.kind === 'no_year'
+          ? `The item's unapplied changes feed was not read: legislation.gov.uk's changes feeds index ${item.path} by calendar year, which this document does not record`
+          : "The item's unapplied changes feed could not be read within this call";
+      return {
+        added: [],
+        unchecked: { kind: 'item' },
+        notice: `${why}, so the unapplied effects it records were not checked: editorial.outstanding_effects counts only those legislation.gov.uk attaches to this document. Call uklaw_get_amendments with ${args} to list them.`,
+      };
+    }
+    const carried = effectIds(md.unappliedEffects);
+    const added = page.effects.filter(
+      (effect) =>
+        servedItemEffect(effect, item.path, page.feedItem, carried) &&
+        !carried.has(effect.effect_id),
+    );
+    if (!page.notice) return { added };
+    return {
+      added,
+      notice: page.notice,
+      unchecked: { kind: 'item_rest', checked: page.effects.length },
+    };
+  }
+
+  /**
+   * Checks the item's unapplied changes feed for the effects a read does not
+   * list from its fragment (Design Decision 85): those on the provision itself
+   * and on the elements enclosing it (one-way), and those on the provisions
+   * inside it (two-way). A feed record counts when it is the served item's
+   * ({@link servedItemEffect}) and the read does not already list its
+   * `effect_id` from the fragment (`own`). The check runs on every read, a
+   * provision with nothing enclosing it or inside it included, since the
+   * fragment of a repealed Act carries none of the effects on it; the feed is
+   * its own cache entry, and the paths inside the provision come indexed from
+   * the fragment's state. It never fails the read: when the feed cannot be read
+   * ({@link readUnappliedFeed}), or a regnal path's fragment records no
+   * calendar year to read it at, the check reports what it left unchecked. A
+   * draft (the feeds index none) skips it silently.
+   */
+  private async checkItemEffects(
+    query: DocumentQuery,
+    md: DocumentMetadata,
+    own: EffectRecord[],
+    enclosing: string[],
+    inside: CitedPaths,
+    budget: CallBudget,
+    ctx: Context,
+  ): Promise<ItemCheck> {
+    const item = query.item;
+    const none: ItemCheck = { added: [], inside: [] };
+    if (typeByCode(item.type)?.category === 'draft') return none;
+    /** Upstream element paths, escaped: the framework renders a notice as authored Markdown. */
+    const shown = enclosing.map((p) => escapeMarkdownInline(p.slice(item.path.length + 1)));
+    const scope =
+      enclosing.length > 0
+        ? `the provisions enclosing this one (${shown.join(', ')})${inside.size > 0 ? ' and those inside it' : ''}`
+        : inside.size > 0
+          ? 'the provisions inside this one'
+          : 'this provision';
+    const near =
+      enclosing.length > 0
+        ? `the provisions enclosing it${inside.size > 0 ? ' or inside it' : ''}`
+        : inside.size > 0
+          ? 'the provisions inside it'
+          : undefined;
+    const unchecked: Unchecked = { kind: 'provision', ...(near ? { near } : {}) };
+    const route = `Call uklaw_get_amendments with ${unappliedArgs(item.path, md.year, 'provision')}`;
+    const page = await this.readUnappliedFeed(item, md.year, scope, 'provision', budget, ctx);
+    if (page.kind === 'no_year') {
+      return {
+        ...none,
+        unchecked,
+        notice: `Unapplied effects on ${scope} were not checked: legislation.gov.uk's changes feeds index ${item.path} by calendar year, which this document does not record. ${route}, to list them.`,
+      };
+    }
+    if (page.kind === 'unread') {
       return {
         ...none,
         unchecked,
@@ -1272,9 +1494,12 @@ export class LegislationService {
     const carried = effectIds(md.unappliedEffects);
     const listed = effectIds(own);
     const check: ItemCheck = { added: [], inside: [] };
-    for (const effect of feed.effects) {
+    for (const effect of page.effects) {
       /** The read lists the fragment's copy, whatever field the feed's differs in (a `Modified` stamp, cache skew). */
-      if (!servedItemEffect(effect, item.path, feedItem, carried) || listed.has(effect.effect_id))
+      if (
+        !servedItemEffect(effect, item.path, page.feedItem, carried) ||
+        listed.has(effect.effect_id)
+      )
         continue;
       // One on the provision itself can be missing from the fragment: a repealed Act's carry none.
       if (
@@ -1284,8 +1509,10 @@ export class LegislationService {
         check.added.push(effect);
       else if (inside.cites(effect, 'affected')) check.inside.push(effect);
     }
-    if (feed.hasMore) {
-      check.notice = `The item's unapplied changes feed holds ${feed.total} effects; the first ${feed.effects.length} were checked against ${scope}. ${route}, for the rest.`;
+    /** Past the first page, a count of none claims none only among the effects checked, as an item read's does. */
+    if (page.notice) {
+      check.notice = page.notice;
+      check.unchecked = { kind: 'provision_rest', checked: page.effects.length };
     }
     return check;
   }
@@ -1331,6 +1558,24 @@ export class LegislationService {
       return { kind: 'not_found', which: 'provision', checkRan: true };
     const { root, state } = this.provisionStateOf(fragment, item, provision);
     const notices: string[] = [];
+    if (query.itemExtent && query.extent) {
+      /**
+       * Two extent names can read one text (`wales` and `england` both read the E+W+S text of
+       * `uksi/2013/2033` Sch. 7 para. 15), which only the text read can tell: checked before the
+       * item check's request, so a refusal costs one request (Design Decision 93).
+       */
+      const served = state.extent;
+      const covers = extentCovers(served, query.itemExtent);
+      if (covers === false && served) return { kind: 'extent_conflict', served };
+      if (covers === undefined) {
+        const why = served
+          ? 'its extent, provision.extent, is not written in the codes E, W, S and N.I.'
+          : 'legislation.gov.uk records no extent for it';
+        notices.push(
+          `item carries extent ${query.itemExtent} but provision carries extent ${query.extent}; the ${query.extent} text is returned, and whether it is also the ${query.itemExtent} text could not be checked: ${why}. Drop the extent from provision to read the ${query.itemExtent} text.`,
+        );
+      }
+    }
     const parts = perExtentNotice(query, md, state.documentUri);
     if (parts) notices.push(parts);
     let { validFrom, validTo } = state;
