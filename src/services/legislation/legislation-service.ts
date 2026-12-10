@@ -621,9 +621,7 @@ function itemCounted(unchecked: Unchecked | undefined): string {
 function partlyChecked(unchecked: Unchecked): string {
   switch (unchecked.kind) {
     case 'provision':
-      return unchecked.near
-        ? `Effects on ${unchecked.near} were not checked.`
-        : "Effects the item's unapplied changes feed records on it were not checked.";
+      return `Effects the item's unapplied changes feed records on it${unchecked.near ? ` and on ${unchecked.near}` : ''} were not checked.`;
     case 'provision_rest':
       return `The count covers those legislation.gov.uk attaches to this provision and the first ${unchecked.checked} effects of the item's unapplied changes feed; the effects past those were not checked.`;
     case 'item':
@@ -1202,7 +1200,7 @@ export class LegislationService {
     listed: boolean,
     notices: string[],
     scope: 'provision' | 'item',
-    check: { unchecked?: Unchecked; unlisted: EffectRecord[] } = { unlisted: [] },
+    check: { unchecked?: Unchecked; unlisted: EffectRecord[] },
   ): DocumentOutput {
     const item = query.item;
     if (listed && effects.length > EFFECTS_LISTED_MAX) {

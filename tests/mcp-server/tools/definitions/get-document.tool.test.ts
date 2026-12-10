@@ -3,8 +3,9 @@
  * reads (current, enacted, dated, EU, Westlaw, Welsh and its English
  * fallback, repealed), unapplied effects filtered to the provision with
  * whole-item effects kept, the item's unapplied changes feed read beside a
- * provision or an item whose document carries no outstanding effect, the
- * extent and provision conflicts refused before any request, the outline arms (oversized fragment, large item,
+ * provision or an item whose document carries no outstanding effect, a
+ * provision conflict refused before any request and an extent conflict after
+ * the one read, the outline arms (oversized fragment, large item,
  * match_text), an oversized provision with no smaller children returned whole
  * up to the ceiling and cut past it, whole small items reached through an
  * unrevised 307, PDF-only items, the not-found disambiguation, every declared
@@ -2373,8 +2374,9 @@ describe('unapplied effects on enclosing and contained provisions', () => {
       const notice = `Unapplied effects on the provisions enclosing this one (part/II, part/II/crossheading/covenants) were not checked: legislation.gov.uk's changes feeds index ${LPA} by calendar year, which this document does not record. Call uklaw_get_amendments with item ukpga/YYYY/20 and status "unapplied", without provision (YYYY is the year uklaw_search_legislation reports for ${LPA} when called with title set to item.title and types ukpga; an effect is on this Act when its affected.item is ${LPA} or its provision URIs sit under it; one naming only ukpga/YYYY/20 may be on another Act, as two sessions sitting in one calendar year can share a chapter number), to list them.`;
       const s = result.structuredContent as Structured;
       expect(s.notice).toBe(notice);
+      /** Unread, the feed could hold effects on s. 84 itself as well as on what encloses it. */
       expect(s.editorial.caveat).toContain(
-        'Effects on the provisions enclosing it were not checked.',
+        "Effects the item's unapplied changes feed records on it and on the provisions enclosing it were not checked.",
       );
       expect(markdownLines(contentText(result))).toContain(notice);
     });
