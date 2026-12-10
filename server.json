@@ -6,7 +6,7 @@
     "url": "https://github.com/cyanheads/uk-legislation-mcp-server",
     "source": "github"
   },
-  "version": "0.2.4",
+  "version": "0.2.5",
   "remotes": [
     {
       "type": "streamable-http",
@@ -19,7 +19,7 @@
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@cyanheads/uk-legislation-mcp-server",
       "runtimeHint": "npx",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "environmentVariables": [
         {
           "name": "UK_LEGISLATION_CONTACT",
@@ -72,7 +72,7 @@
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@cyanheads/uk-legislation-mcp-server",
       "runtimeHint": "npx",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "environmentVariables": [
         {
           "name": "MCP_TRANSPORT_TYPE",

@@ -2,6 +2,10 @@
 
 All notable changes to this project. Each entry links to its full per-version file in [changelog/](changelog/).
 
+## [0.2.5](changelog/0.2.x/0.2.5.md) — 2026-12-10
+
+uklaw_get_document checks an extent in item against the text read at a different extent in provision, and an item read counts the effects its unapplied changes feed records when its document carries none outstanding (ukpga/Eliz2/3-4/19 reports 2 outstanding, 0.2.4: 0).
+
 ## [0.2.4](changelog/0.2.x/0.2.4.md) — 2026-12-09
 
 uklaw_lookup_citation reads the number printed after a title, resolves a year-less title that one Act carries, and reads W.S.I. numbers and provisions chained with of; Annex and Appendix shorthand is read in provision inputs and citations; unapplied effects recorded at a shared calendar path reach pre-1963 Acts; usage reports are opt-in.
