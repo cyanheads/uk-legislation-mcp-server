@@ -1289,7 +1289,9 @@ describe('CitedPaths', () => {
     }
     expect(counts[0]).toBeGreaterThan(0);
     expect(counts.every((c) => c === counts[0])).toBe(true);
-    /** The count sees per-path work: effectCites over every path grows with them. */
+  });
+
+  it('detects per-path work when effectCites scans every path for a missing reference', () => {
     const absent = singles[3] as EffectRecord;
     const [few, many] = [pathsOf(125), pathsOf(8_000)];
     const small = execCalls(() => few.some((p) => effectCites(absent, 'affected', p)));
