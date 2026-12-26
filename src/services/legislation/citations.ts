@@ -26,8 +26,7 @@ import type { ItemPath } from './types.js';
 export type TitleSuffix =
   /**
    * `(c. 42)`: a chapter number, in the series of the primary legislation the
-   * title resolves to. An instrument's `(C. 24)` is its commencement number,
-   * read the same way and never compared (Design Decision 70).
+   * title resolves to. An instrument's commencement number is omitted.
    */
   | { kind: 'chapter'; number: string }
   /**
@@ -375,6 +374,30 @@ export function titleYear(parsed: Extract<ParsedCitation, { kind: 'title' }>): n
   return suffix?.kind === 'series' ? (suffix.year ?? parsed.year) : parsed.year;
 }
 
+/**
+ * The last legislative form governs: Public Order Act and Order Confirmation
+ * Act are Acts, but an Act's Commencement Order is an instrument. Case does
+ * not distinguish a commencement number from an Act chapter.
+ */
+function instrumentTitle(title: string): boolean {
+  let depth = 0;
+  let instrument = false;
+  let lastInstrument = false;
+  for (const token of title
+    .toLowerCase()
+    .match(
+      /[()]|\b(?:act|measure|commencement|orders?|regulations?|rules?|directions?|schemes?|instruments?|regs?)\b/g,
+    ) ?? []) {
+    if (token === '(') depth++;
+    else if (token === ')') depth = Math.max(0, depth - 1);
+    else {
+      lastInstrument = token !== 'act' && token !== 'measure';
+      if (!depth || token === 'commencement') instrument = lastInstrument;
+    }
+  }
+  return depth ? lastInstrument : instrument;
+}
+
 /** Parses a citation, URI, or short title. */
 export function parseCitation(raw: string): ParsedCitation {
   const input = raw.trim().replace(/\s+/g, ' ');
@@ -428,9 +451,98 @@ export function parseCitation(raw: string): ParsedCitation {
     kind: 'title',
     title,
     ...(year !== undefined ? { year } : {}),
-    ...(suffix ? { suffix } : {}),
+    ...(suffix && !(suffix.kind === 'chapter' && instrumentTitle(title)) ? { suffix } : {}),
     ...tail,
   };
+}
+
+const JURISDICTIONS = new Set([
+  'england',
+  'wales',
+  'scotland',
+  'northern',
+  'ireland',
+  'britain',
+  'kingdom',
+  'cymru',
+]);
+
+/**
+ * Preserve jurisdictions, numbers and abbreviations. For short words allow
+ * omissions and adjacent swaps, but no substitutions (Road vs Roam).
+ */
+function spellingSlip(a: string, b: string): boolean {
+  if (a.length > b.length) return spellingSlip(b, a);
+  if (
+    a.length < 3 ||
+    b.length < 4 ||
+    b.length - a.length > 1 ||
+    JURISDICTIONS.has(a) ||
+    JURISDICTIONS.has(b) ||
+    !/^\p{L}+$/u.test(a) ||
+    !/^\p{L}+$/u.test(b)
+  ) {
+    return false;
+  }
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+  return (
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) ||
+    (a.length >= 6 && i > 0 && i < a.length - 1 && a.slice(i + 1) === b.slice(i + 1))
+  );
+}
+
+const NI_IN_TITLE = new RegExp(String.raw`\b${NI}\b`, 'gi');
+
+/** Expand citation shorthand only for comparison, preserving the publisher's spelling on the wire. */
+function titleWords(normalized: string): string[] {
+  return (
+    normalized
+      .replaceAll(NI_IN_TITLE, 'northern ireland')
+      .replaceAll('&', ' and ')
+      .replaceAll(/\b(?:no\.?|number) *(?=\d)/g, 'no ')
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
+
+/**
+ * Evidence for a unique number hit after a title miss. Keep every word and
+ * numeral in order, allowing a single spelling slip in a longer word. A
+ * citation may omit "Act" before the year. Expand a bare (Commencement)
+ * only when the title lookup also listed this instrument.
+ */
+export function corroboratesTitle(wanted: string, listed: string, inChoices: boolean): boolean {
+  let actual = normalizeTitle(listed);
+  if (actual === wanted) return true;
+  if (inChoices && wanted.includes('(commencement)')) {
+    actual = actual.replace(/\(commencement no\.? \d+[^()]*\)/, '(commencement)');
+  }
+  const cited = titleWords(wanted);
+  const words = titleWords(actual);
+  const year = words.at(-1);
+  if (words.at(-2) === 'act' && year && /^\d{4}$/.test(year)) {
+    // A printed chapter can corroborate an initialism only with every initial and the same year.
+    const initials = wanted.replaceAll('.', '');
+    if (/^[a-z]{2,} \d{4}$/.test(initials)) {
+      const name = words.slice(0, -1);
+      if (
+        name.every((word) => /^[a-z]+$/.test(word)) &&
+        initials === `${name.map((word) => word[0]).join('')} ${year}`
+      )
+        return true;
+    }
+    if (words.length === cited.length + 1) words.splice(-2, 1);
+  }
+  if (!cited.length || words.length !== cited.length) return false;
+  let corrected = false;
+  for (const [i, word] of words.entries()) {
+    const input = cited[i] as string;
+    if (input === word) continue;
+    if (corrected || !spellingSlip(input, word)) return false;
+    corrected = true;
+  }
+  return true;
 }
 
 /** One candidate from a Multiple Choices (300) page. */
@@ -462,6 +574,8 @@ function decodeHtml(value: string): string {
   });
 }
 
+/** Maximum choices returned across title, chapter and series lookups. */
+export const MAX_CANDIDATES = 20;
 /** Longest stretch of the 300 page read, from its `id="content"` marker. */
 const CANDIDATE_REGION_CHARS = 200_000;
 /** Longest anchor text read as a candidate title; a longer anchor is skipped. */
@@ -477,7 +591,7 @@ const MAX_CANDIDATE_TITLE_CHARS = 2_000;
  * sought after it, the first anchor with no `</a>` after it ends the scan, and
  * an anchor text too long to be a title is skipped unread.
  */
-export function extractTitleCandidates(html: string, max = 20): TitleCandidate[] {
+export function extractTitleCandidates(html: string, max = MAX_CANDIDATES): TitleCandidate[] {
   const start = html.indexOf('id="content"');
   if (start === -1) return [];
   const footer = html.indexOf('id="footerNav"', start);

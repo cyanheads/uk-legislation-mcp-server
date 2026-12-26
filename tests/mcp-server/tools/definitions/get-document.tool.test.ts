@@ -23,7 +23,7 @@ import { JsonRpcErrorCode } from '@cyanheads/mcp-ts-core/errors';
 import { createMockContext, getEnrichment, runToolContract } from '@cyanheads/mcp-ts-core/testing';
 import { createPacer, type Pacer, type PacerRunOptions } from '@cyanheads/mcp-ts-core/utils';
 import MarkdownIt from 'markdown-it';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getDocumentTool } from '@/mcp-server/tools/definitions/get-document.tool.js';
 import { renderNodes } from '@/services/legislation/clml/render.js';
 import { TEXT_BUDGET_CHARS, TEXT_CEILING_CHARS } from '@/services/legislation/fragment-state.js';
@@ -2883,18 +2883,29 @@ describe('oversized fragments', () => {
       });
 
       /** Every chunk of the annex as a read without reuse returns it: each from a fresh cache. */
-      async function freshChunks(body = BODY) {
+      async function freshChunks(body: string) {
         const chunks: Awaited<ReturnType<typeof readAt>>[] = [];
         for (const start of STARTS) {
-          createUpstream(routes([ANNEX_II, ok(body)], [ANNEX_FEED, noneUnapplied]));
+          const up = wireUpstream(routes([ANNEX_II, ok(body)], [ANNEX_FEED, noneUnapplied]));
           chunks.push(await readAt(start));
+          expect(up.unhandled).toEqual([]);
         }
         expect(new Set(chunks.map((c) => c.content)).size).toBe(STARTS.length);
         return chunks;
       }
 
+      // One CAS number in the third chunk changes without moving any chunk start.
+      const changed = BODY.replace('101316-69-2', '999999-99-9');
+      // Share the cold reference outputs only. Each cache scenario still builds its own service.
+      let fresh: Awaited<ReturnType<typeof freshChunks>>;
+      let changedChunks: Awaited<ReturnType<typeof freshChunks>>;
+      beforeAll(async () => {
+        expect(changed).not.toBe(BODY);
+        fresh = await freshChunks(BODY);
+        changedChunks = await freshChunks(changed);
+      });
+
       it('parses and renders the annex once over every chunk, each chunk as a read without reuse returns it, on both surfaces', async () => {
-        const fresh = await freshChunks();
         const up = wire();
         work = await countWork([BODY]);
         for (const [i, start] of STARTS.entries()) {
@@ -2908,7 +2919,6 @@ describe('oversized fragments', () => {
       });
 
       it('keeps no state when the annex and its state would pass the cache bound together: each chunk parses it again, unchanged', async () => {
-        const fresh = await freshChunks();
         /** Room for the annex and the feed entries, 256 bytes of overhead each, and never for the state as well. */
         const cache = new ResponseCache({
           maxBytes:
@@ -2933,7 +2943,6 @@ describe('oversized fragments', () => {
       });
 
       it('reuses the state after the annex revalidates with a 304', async () => {
-        const fresh = await freshChunks();
         const clock = testClock();
         const modified = 'Wed, 19 Aug 2026 10:00:00 GMT';
         const up = createUpstream(
@@ -2966,10 +2975,6 @@ describe('oversized fragments', () => {
       });
 
       it('rebuilds the state from the changed annex a refetch returns', async () => {
-        /** One CAS number in the third chunk, changed to another of the same length: the chunk starts hold. */
-        const changed = BODY.replace('101316-69-2', '999999-99-9');
-        expect(changed).not.toBe(BODY);
-        const fresh = await freshChunks(changed);
         const clock = testClock();
         const up = createUpstream(
           [
@@ -2983,8 +2988,8 @@ describe('oversized fragments', () => {
         await readAt(STARTS[0]);
         clock.t += 3_601_000;
         const third = await readAt(STARTS[2]);
-        expect(third.s).toEqual(fresh[2]?.s);
-        expect(third.content).toBe(fresh[2]?.content);
+        expect(third.s).toEqual(changedChunks[2]?.s);
+        expect(third.content).toBe(changedChunks[2]?.content);
         expect(third.s.text).toContain('999999-99-9');
         expect(third.s.text).not.toContain('101316-69-2');
         expect(up.paths()).toEqual([ANNEX_II, ANNEX_FEED, ANNEX_II, ANNEX_FEED]);
@@ -2993,7 +2998,6 @@ describe('oversized fragments', () => {
       });
 
       it('rebuilds the state once the annex’s entry is evicted', async () => {
-        const fresh = await freshChunks();
         /** The annex entry and its state fit with room to spare; the Act's body and its state then push the annex out. */
         const cache = new ResponseCache({
           maxBytes: 256 + stringBytes(ANNEX_II) + stringBytes(BODY) + 2.5 * 1024 * 1024,
@@ -4116,6 +4120,77 @@ describe('item-level reads', () => {
         '25 unapplied effects are attached to this document; the first 20 are listed. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" for the full list. The item\'s unapplied changes feed could not be read within this call, so the unapplied effects it records were not checked: editorial.outstanding_effects counts only those legislation.gov.uk attaches to this document. Call uklaw_get_amendments with item uksi/1985/2081 and status "unapplied" to list them.',
       );
     });
+
+    it.each([
+      ['uksro/1947/2662', 'contents', 'uksro-1947-2662-contents-made.xml', 'pdf_only'],
+      ['ukci/2016/1', 'section/1', 'ukci-2016-1-section-1.xml', 'full'],
+    ])(
+      'limits coverage to the document for %s without a failed check',
+      async (item, part, file, kind) => {
+        const path = `/${item}/${part}/data.xml`;
+        const up = createUpstream(routes([path, clml(file)], [unappliedFeed(item), status(404)]));
+        const result = await runToolContract(getDocumentTool, {
+          item,
+          ...(part === 'contents' ? {} : { provision: part }),
+        });
+        expect(up.paths()).toEqual([path]);
+        expect(result.structuredContent).toMatchObject({
+          kind,
+          editorial: {
+            outstanding_effects: 0,
+            caveat: expect.stringContaining('no affected feed'),
+          },
+          unapplied_effects: [],
+        });
+        expect(result.structuredContent).not.toHaveProperty('notice');
+        expect(contentText(result)).toContain('no affected feed');
+        expect(contentText(result)).not.toMatch(
+          /uklaw_get_amendments|annotations|could not be read/i,
+        );
+      },
+    );
+
+    it.each(['outline', 'pdf_only'])(
+      'keeps attached effects on a %s without a feed route',
+      async (kind) => {
+        const outline = kind === 'outline';
+        const source = outline
+          ? contents1984(26)
+          : fixture('clml/uksi-1985-2081-contents-made.xml');
+        const item = outline ? 'ukci/1984/458' : 'ukmo/1985/2081';
+        const xml = cycleEffects(
+          source.replaceAll(outline ? 'uksi/1984/458' : 'uksi/1985/2081', item),
+          21,
+        );
+        const path = `/${item}/contents/data.xml`;
+        const up = createUpstream(routes([path, ok(xml)]));
+        const result = await runToolContract(getDocumentTool, {
+          item,
+          outline_offset: outline ? 100 : 0,
+        });
+        expect(up.paths()).toEqual([path]);
+        expect(result.structuredContent).toMatchObject({
+          kind,
+          editorial: {
+            outstanding_effects: 21,
+            caveat: expect.stringContaining('no affected feed'),
+          },
+          notice: expect.stringContaining('21 unapplied effects are attached to this document'),
+        });
+        const read = result.structuredContent as Read;
+        if (outline) {
+          expect(read.unapplied_effects).toBeUndefined();
+          expect(read).toMatchObject({ outline: [] });
+        } else {
+          expect(read.unapplied_effects).toHaveLength(20);
+          expect(contentText(result)).toContain('uksi/1988/2256');
+        }
+        for (const surface of [JSON.stringify(read), contentText(result)]) {
+          expect(surface).toContain('21 unapplied effects are attached to this document');
+          expect(surface).not.toContain('uklaw_get_amendments');
+        }
+      },
+    );
 
     it('makes no feed request for a draft', async () => {
       const path = '/ukdsi/2026/9780348288018/contents/data.xml';

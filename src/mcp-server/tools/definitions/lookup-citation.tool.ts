@@ -74,7 +74,7 @@ export const lookupCitationTool = tool('uklaw_lookup_citation', {
           .string()
           .optional()
           .describe(
-            'Type code the citation maps to, e.g. ukpga, uksi, eur; for a title, present only when its number follows it, such as (c. 42) or (S.I. 2018/625).',
+            'Type code the citation maps to, e.g. ukpga, uksi, eur. A title includes a type only for a following chapter or series number. A commencement number such as (C. 24) on an instrument supplies neither type nor item number.',
           ),
         year: z
           .string()
@@ -162,7 +162,7 @@ export const lookupCitationTool = tool('uklaw_lookup_citation', {
       )
       .optional()
       .describe(
-        'Candidate items (at most 20) when the citation is ambiguous. For a short title written without its year, items with that title and a year come first, led by those carrying the number written after the title when one is, then other primary legislation, then the rest. Also present when such a title is found, the one item of primary legislation with that title and a year (and carrying that number, when one is written), listing the other items the title matches.',
+        'Candidate items (at most 20) when the citation is ambiguous, including items named by a number that disagrees with the title. For a short title written without its year, items with that title and a year come first, led by those carrying the number written after the title when one is, then other primary legislation, then the rest. Also present when such a title is found, the one item of primary legislation with that title and a year (and carrying that number, when one is written), listing the other items the title matches.',
       ),
     guidance: z
       .string()

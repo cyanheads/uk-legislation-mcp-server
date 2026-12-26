@@ -95,6 +95,43 @@ const PAGED = '/changes/unapplied/affected/ukpga/2018/12/data.feed?results-count
 const CURSOR_0_2_1 = 'eyJrIjoiOGRmZjgwMjciLCJwIjoyfQ';
 
 describe('listing effects', () => {
+  it('pages effects made by Church Instruments on both surfaces', async () => {
+    const path = '/changes/affecting/ukci/data.feed?results-count=1';
+    // The recorded feed uses a fixture ID in all three references to the same effect.
+    const up = createUpstream(routes([path, feed('changes-affecting-ukci.feed')]));
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukci',
+      direction: 'affecting',
+      limit: 1,
+    });
+    expect(up.paths()).toEqual([path]);
+    expect(result.structuredContent).toMatchObject({
+      total: 1200,
+      effects: [{ affecting: { item: 'ukci/2006/2' } }],
+      next_cursor: expect.any(String),
+    });
+    expect(contentText(result)).toContain('ukci/2006/2');
+  });
+
+  it.each([
+    [{ item: 'ukmo', direction: 'affecting' }, '/changes/affecting/ukmo'],
+    [
+      { item: 'ukpga/1968/60', counterpart: 'ukci/2016/1' },
+      '/changes/affected/ukpga/1968/60/affecting/ukci/2016/1',
+    ],
+    [
+      { item: 'ukmo/2026/2', direction: 'affecting', counterpart: 'ukpga/1968/60' },
+      '/changes/affected/ukpga/1968/60/affecting/ukmo/2026/2',
+    ],
+  ] as [AmendmentsInput, string][])('keeps a valid empty feed for %j', async (input, prefix) => {
+    const path = `${prefix}/data.feed?results-count=20`;
+    const up = createUpstream(routes([path, feed('changes-empty.feed')]));
+    const result = await runToolContract(getAmendmentsTool, input);
+    expect(up.paths()).toEqual([path]);
+    expect(result.structuredContent).toMatchObject({ total: 0, effects: [] });
+    expect(contentText(result)).toContain('No effects matched.');
+  });
+
   it('lists one page of effects with total, has_more and a cursor', async () => {
     const up = createUpstream(routes([AFFECTED, feed('changes-affected-ukpga-2018-12.feed')]));
     const { output, enrichment } = await amendments({ item: 'ukpga/2018/12', limit: 3 });
@@ -926,6 +963,21 @@ describe('provision scan', () => {
 describe('an affecting item dated 2001 or earlier', () => {
   const RTA_FEED = '/changes/affected/ukpga/1968/60/data.feed?results-count=500';
   const rtaRoutes = () => routes([RTA_FEED, feed('changes-affected-ukpga-1968-60.feed')]);
+
+  it.each([
+    { item: 'ukpga/1968/60', counterpart: 'uksro/1947/2662' },
+    { item: 'uksro/1947/2662', direction: 'affecting', counterpart: 'ukpga/1968/60' },
+  ] as const)('matches %j locally even when the affecting type has no feed', async (input) => {
+    const up = createUpstream(rtaRoutes());
+    const result = await runToolContract(getAmendmentsTool, input);
+    expect(up.paths()).toEqual([RTA_FEED]);
+    expect(result.structuredContent).toMatchObject({
+      effects: [],
+      scan: { effects_scanned: 73 },
+      notice: expect.stringContaining('Matched locally'),
+    });
+    expect(contentText(result)).toContain('Matched locally');
+  });
   const matchedLocally = (scanned: string, madeBy: string) =>
     `Matched locally: legislation.gov.uk refuses a changes feed filtered by an affecting item dated before 2002, so this call read the effects on ${scanned} and kept those made by ${madeBy}. total and scan count the effects on ${scanned}; limit caps the matches returned.`;
   type Structured = z.output<typeof getAmendmentsTool.output> & { notice?: string };
@@ -1221,6 +1273,33 @@ describe('an affecting item dated 2001 or earlier', () => {
     expect(contentText(second)).toContain(complete);
   });
 
+  it('keeps the affecting provision advice through the end of a local scan', async () => {
+    const up = createUpstream(scanRoutes());
+    const input = {
+      item: 'uksro/1947/2662',
+      direction: 'affecting',
+      counterpart: 'ukpga/2018/12',
+      status: 'unapplied',
+      provision: 'article/1',
+    } as const;
+    const first = await runToolContract(getAmendmentsTool, input);
+    const page = first.structuredContent as Structured;
+    expect(page).toMatchObject({ effects: [], has_more: true, next_cursor: expect.any(String) });
+    const last = await runToolContract(getAmendmentsTool, {
+      ...input,
+      cursor: page.next_cursor as string,
+    });
+    expect(up.paths()).toEqual([SCAN, `${SCAN}&page=2`, `${SCAN}&page=3`, `${SCAN}&page=4`]);
+    expect(last.structuredContent).toMatchObject({ effects: [], has_more: false });
+    for (const result of [first, last]) {
+      for (const surface of [JSON.stringify(result.structuredContent), contentText(result)]) {
+        expect(surface).toContain('Matched locally');
+        expect(surface).toContain(result === first ? 'cursor to continue' : 'without provision');
+        expect(surface).not.toContain('annotations');
+      }
+    }
+  });
+
   it('keeps the counterpart route for a type-only counterpart, which names no year', async () => {
     const path = '/changes/affected/ukpga/1968/60/affecting/uksi/data.feed?results-count=20';
     const up = createUpstream(routes([path, feed('changes-affected-ukpga-1968-60.feed')]));
@@ -1242,6 +1321,59 @@ describe('an affecting item dated 2001 or earlier', () => {
 });
 
 describe('errors', () => {
+  it.each([
+    [{ item: 'uksro/1947/2662', status: 'unapplied' }, 'Read uksro/1947/2662'],
+    [{ item: 'ukci/2016', status: 'applied' }, 'and year 2016'],
+    [{ item: 'ukmo' }, 'uklaw_search_legislation'],
+    [{ item: 'eut' }, 'legislation.gov.uk/eut'],
+    [{ item: 'eut', direction: 'affecting' }, 'starts with eut/'],
+    [{ item: 'uksro/1947/2662', direction: 'affecting' }, 'match uksro/1947/2662 locally'],
+    [{ item: 'ukpga/1968/60', counterpart: 'uksro' }, 'starts with uksro/'],
+    [{ item: 'ukpga/1968/60', counterpart: 'eut/2020/1' }, 'affecting.item is eut/2020/1'],
+    [
+      { item: 'ukpga/1996/62', direction: 'affecting', counterpart: 'ukci' },
+      'uklaw_search_legislation',
+    ],
+    [
+      { item: 'ukmo/2026/2', direction: 'affecting', counterpart: 'ukci/2016/1' },
+      'Read ukci/2016/1',
+    ],
+  ] as [AmendmentsInput, string][])(
+    'refuses %j before requesting an unsupported feed',
+    async (input, hint) => {
+      const up = createUpstream([]);
+      const result = await runToolContract(getAmendmentsTool, input);
+      expect(up.paths()).toEqual([]);
+      expect(errorOf(result)).toMatchObject({
+        code: JsonRpcErrorCode.ValidationError,
+        data: {
+          reason: 'unsupported_feed',
+          retryable: false,
+          recovery: { hint: expect.stringContaining(hint) },
+        },
+      });
+      expect(contentText(result)).toContain(hint);
+      expect(contentText(result)).toContain('unsupported_feed');
+      expect(contentText(result)).not.toContain('annotations');
+    },
+  );
+
+  it('does not promise provision annotations on a PDF-only Ministerial Order', async () => {
+    const path = '/changes/affecting/ukmo/2026/2/data.feed?results-count=500';
+    const up = createUpstream(routes([path, feed('changes-empty.feed')]));
+    const result = await runToolContract(getAmendmentsTool, {
+      item: 'ukmo/2026/2',
+      direction: 'affecting',
+      provision: 'article/1',
+    });
+    expect(up.paths()).toEqual([path]);
+    expect(result.structuredContent).toMatchObject({ effects: [], total: 0 });
+    for (const surface of [JSON.stringify(result.structuredContent), contentText(result)]) {
+      expect(surface).not.toContain('annotations');
+      expect(surface).toContain('without provision');
+    }
+  });
+
   it.each([
     [{ item: 'xyz/2018/12' }, 'invalid_item'],
     [{ item: 'ukpga/2018/12/foo' }, 'invalid_item'],

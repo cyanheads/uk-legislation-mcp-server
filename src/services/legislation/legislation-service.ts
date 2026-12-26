@@ -18,7 +18,9 @@ import {
 import { parseSearchFeed, type SearchFacets, type SearchResult } from './atom/search-feed.js';
 import { buildAttribution } from './attribution.js';
 import {
+  corroboratesTitle,
   extractTitleCandidates,
+  MAX_CANDIDATES,
   normalizeTitle,
   type ParsedCitation,
   type TitleCandidate,
@@ -61,7 +63,7 @@ import {
   provisionLabel,
   versionSegment,
 } from './provision-path.js';
-import { typeByCode, typeLabel } from './reference-data.js';
+import { supportsChangesFeed, typeByCode, typeLabel } from './reference-data.js';
 import type { EffectRecord, ItemPath, ParsedItemInput } from './types.js';
 import {
   changesUrl,
@@ -397,6 +399,10 @@ function idUriFor(path: string): string {
   return `${ORIGIN}/id/${path}`;
 }
 
+function asCandidate({ item, id_uri, title }: SearchResult) {
+  return { item, id_uri, title };
+}
+
 /**
  * The query rebound to the item a served document or a redirect target names,
  * when that differs from the item asked for: legislation.gov.uk serves a
@@ -642,6 +648,7 @@ function partlyChecked(unchecked: Unchecked): string {
  * zero claims none only among the effects checked (Design Decision 101).
  */
 function caveatFor(
+  type: string,
   status: string | undefined,
   outstanding: number,
   version: string,
@@ -654,6 +661,16 @@ function caveatFor(
     version !== 'current'
       ? ` ${listed ? 'unapplied_effects describes' : 'editorial.outstanding_effects counts'} the outstanding work on the current revised text, not the history of the version shown.`
       : '';
+  if (status === 'draft') return `Draft legislation: not made law.${historical}`;
+  if (!supportsChangesFeed(type, 'affected')) {
+    const source =
+      status === 'final'
+        ? 'Original text as published. Later amendments are not reflected.'
+        : status === 'revised'
+          ? 'Revised text may lag behind amendments and is not authoritative.'
+          : 'Editorial status unknown. Treat the text as unverified.';
+    return `${source} legislation.gov.uk has no affected feed for ${type}. Only effects attached to this ${scope === 'item' ? 'document' : 'provision'} are counted. A zero count does not rule out changes.${historical}`;
+  }
   if (status === 'revised') {
     const route = !listedOutstanding
       ? 'uklaw_get_amendments lists them'
@@ -675,7 +692,6 @@ function caveatFor(
         : 'Read version current for the revised text.';
     return `Original text as enacted or made: later amendments are not reflected. ${read}${historical}`;
   }
-  if (status === 'draft') return `Draft legislation: not made law.${historical}`;
   return `legislation.gov.uk did not report an editorial status for this document; treat the text as unverified.${historical}`;
 }
 
@@ -1170,12 +1186,6 @@ export class LegislationService {
   ): Promise<DocumentOutput> {
     const check = await this.checkItemFeed(query, md, budget, ctx);
     const sorted = sortOutstandingFirst([...md.unappliedEffects, ...check.added]);
-    if (kind === 'outline' && sorted.length > 0) {
-      const outstanding = sorted.filter((e) => e.outstanding).length;
-      notices.push(
-        `${sorted.length} unapplied effect${sorted.length === 1 ? ' is' : 's are'} ${itemCounted(check.unchecked)} (${outstanding} outstanding); an item outline does not list them. Call uklaw_get_amendments with ${unappliedArgs(query.item.path, md.year, 'item')} for the list.`,
-      );
-    }
     const output = this.baseOutput(query, md, kind, sorted, kind !== 'outline', notices, 'item', {
       unlisted: [],
       ...(check.unchecked ? { unchecked: check.unchecked } : {}),
@@ -1203,13 +1213,21 @@ export class LegislationService {
     check: { unchecked?: Unchecked; unlisted: EffectRecord[] },
   ): DocumentOutput {
     const item = query.item;
-    if (listed && effects.length > EFFECTS_LISTED_MAX) {
-      /** No provision in the route: the provision scan matches neither enclosing nor contained provisions. */
-      const args = unappliedArgs(item.path, md.year, scope);
+    const outstanding = [...effects, ...check.unlisted].filter((e) => e.outstanding).length;
+    if (effects.length > (listed ? EFFECTS_LISTED_MAX : 0)) {
+      const supported = supportsChangesFeed(item.type, 'affected');
+      const counted = supported ? itemCounted(check.unchecked) : 'attached to this document';
+      // A provision scan would miss enclosing and contained provisions.
+      const route = (suffix: string) =>
+        supported
+          ? ` Call uklaw_get_amendments with ${unappliedArgs(item.path, md.year, scope)}${suffix}`
+          : '';
       notices.push(
-        scope === 'item'
-          ? `${effects.length} unapplied effects are ${itemCounted(check.unchecked)}; the first ${EFFECTS_LISTED_MAX} are listed. Call uklaw_get_amendments with ${args} for the full list.`
-          : `${effects.length} unapplied effects touch this provision, whole-item effects included; the first ${EFFECTS_LISTED_MAX} are listed. Call uklaw_get_amendments with ${args}, for the item's full list.`,
+        !listed
+          ? `${effects.length} unapplied effect${effects.length === 1 ? ' is' : 's are'} ${counted} (${outstanding} outstanding); an item outline does not list them.${route(' for the list.')}`
+          : scope === 'item'
+            ? `${effects.length} unapplied effects are ${counted}; the first ${EFFECTS_LISTED_MAX} are listed.${route(' for the full list.')}`
+            : `${effects.length} unapplied effects touch this provision, whole-item effects included; the first ${EFFECTS_LISTED_MAX} are listed.${route(", for the item's full list.")}`,
       );
     }
     const version = versionSegment(query.version, item.type);
@@ -1253,7 +1271,6 @@ export class LegislationService {
         `item.made_date ${md.madeDate} falls outside ${offYear}, the year in the item path. ${OFF_YEAR_CAVEAT}`,
       );
     }
-    const outstanding = [...effects, ...check.unlisted].filter((e) => e.outstanding).length;
     const shown = listed ? effects.slice(0, EFFECTS_LISTED_MAX) : undefined;
     const web = `${ORIGIN}${documentPath({ item: item.path, ...(query.provision ? { provision: query.provision } : {}), ...(query.provision && query.extent ? { extent: query.extent } : {}), ...(version ? { version } : {}), welsh: language === 'cy' })}`;
     const documentUri = query.provision
@@ -1292,6 +1309,7 @@ export class LegislationService {
         outstanding_effects: outstanding,
         /** An original-only item's text is its current text, so it takes the current-read caveat. */
         caveat: caveatFor(
+          item.type,
           md.status,
           outstanding,
           query.asOf ? 'current' : query.version,
@@ -1388,8 +1406,8 @@ export class LegislationService {
    * outstanding effects (`ukpga/Eliz2/3-4/19`). A feed record counts when it is
    * the served item's ({@link servedItemEffect}) and the document does not
    * carry its `effect_id`, whatever field the feed's copy differs in. A
-   * document carrying an outstanding effect, and a draft (the feeds index
-   * none), skip the check without a request. A feed that cannot be read
+   * document carrying an outstanding effect, and a type with no affected
+   * feed, skip the check without a request. A feed that cannot be read
    * leaves the document's count, which the caveat then calls unchecked.
    */
   private async checkItemFeed(
@@ -1400,7 +1418,7 @@ export class LegislationService {
   ): Promise<ItemFeedCheck> {
     const item = query.item;
     if (md.unappliedEffects.some((e) => e.outstanding)) return { added: [] };
-    if (typeByCode(item.type)?.category === 'draft') return { added: [] };
+    if (!supportsChangesFeed(item.type, 'affected')) return { added: [] };
     const page = await this.readUnappliedFeed(item, md.year, 'this item', 'item', budget, ctx);
     if (page.kind !== 'read') {
       const args = unappliedArgs(item.path, md.year, 'item');
@@ -1441,7 +1459,7 @@ export class LegislationService {
    * the fragment's state. It never fails the read: when the feed cannot be read
    * ({@link readUnappliedFeed}), or a regnal path's fragment records no
    * calendar year to read it at, the check reports what it left unchecked. A
-   * draft (the feeds index none) skips it silently.
+   * type with no affected feed skips the request.
    */
   private async checkItemEffects(
     query: DocumentQuery,
@@ -1454,7 +1472,7 @@ export class LegislationService {
   ): Promise<ItemCheck> {
     const item = query.item;
     const none: ItemCheck = { added: [], inside: [] };
-    if (typeByCode(item.type)?.category === 'draft') return none;
+    if (!supportsChangesFeed(item.type, 'affected')) return none;
     /** Upstream element paths, escaped: the framework renders a notice as authored Markdown. */
     const shown = enclosing.map((p) => escapeMarkdownInline(p.slice(item.path.length + 1)));
     const scope =
@@ -2293,10 +2311,7 @@ export class LegislationService {
       };
     }
     const others = entries.filter((e) => e.item !== item.path);
-    const candidates = [
-      titled,
-      ...others.slice(0, 19).map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
-    ];
+    const candidates = [titled, ...others.slice(0, MAX_CANDIDATES - 1).map(asCandidate)];
     const [only] = others;
     if (!only) {
       return {
@@ -2380,7 +2395,7 @@ export class LegislationService {
     for (const candidate of listed)
       place(candidate.item, candidate.title, idUriFor(candidate.item));
     for (const entry of primary) place(entry.item, entry.title, entry.id_uri);
-    return tiers.flat().slice(0, 20);
+    return tiers.flat().slice(0, MAX_CANDIDATES);
   }
 
   /**
@@ -2459,9 +2474,9 @@ export class LegislationService {
     );
     const ranked = (lead: readonly SearchResult[], except: readonly string[]) =>
       [
-        ...lead.map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
+        ...lead.map(asCandidate),
         ...LegislationService.rankTitleCandidates(wanted, listed, results, except),
-      ].slice(0, 20);
+      ].slice(0, MAX_CANDIDATES);
     const [only] = matching;
     const item = only ? parseItemInput(only.item)?.item : undefined;
     if (only && item?.full && matching.length === 1 && !hasMore) {
@@ -2476,7 +2491,7 @@ export class LegislationService {
       };
     }
     const count = matching.length;
-    const listedFirst = `listed first in candidates${count > 20 ? ' (the first 20 of them)' : ''}`;
+    const listedFirst = `listed first in candidates${count > MAX_CANDIDATES ? ` (the first ${MAX_CANDIDATES} of them)` : ''}`;
     let guidance: string;
     if (hasMore) {
       guidance = `"${title}" carries no year, and more than 100 items of primary legislation${named ? ` carrying ${named.cited}` : ''} match it, so not all were checked for that title with a year${count > 0 ? `; ${count} on the first page ${count === 1 ? 'has' : 'have'} it, ${listedFirst}` : ''}. Add the year to the title, or ${route}.`;
@@ -2551,7 +2566,7 @@ export class LegislationService {
       } else if (entries.length > 1) {
         return miss(
           `${entries.length} items carry this number; pick one and call uklaw_get_document with its item path.`,
-          entries.slice(0, 20).map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
+          entries.slice(0, MAX_CANDIDATES).map(asCandidate),
         );
       } else {
         return miss(
@@ -2640,10 +2655,8 @@ export class LegislationService {
           guidance: `legislation.gov.uk could not resolve "${title}". Call uklaw_search_legislation with title set to its distinctive words.`,
         };
         /**
-         * The number written after the title names the item outright once its
-         * year is known (its own, else the title's), so a title that does not
-         * resolve is retried by that number, a `(c. N)` as a UK Act chapter, and
-         * a pre-1963 chapter shared across sessions is settled by the title. A
+         * A number can recover a misspelt title, but cannot verify an unrelated
+         * one. A pre-1963 chapter shared across sessions needs an exact title. A
          * number read that cannot start, or that upstream refuses or fails,
          * leaves the title miss.
          */
@@ -2666,9 +2679,14 @@ export class LegislationService {
             titleMiss.candidates,
           );
         }
-        const titled = entries.filter((e) => normalizeTitle(e.title) === wanted);
-        const match =
-          entries.length === 1 ? entries[0] : titled.length === 1 ? titled[0] : undefined;
+        const choices = titleMiss.candidates ?? [];
+        const titled = entries.filter((entry) => {
+          const titles = entry.title_cy ? [entry.title, entry.title_cy] : [entry.title];
+          if (entries.length > 1) return titles.some((name) => normalizeTitle(name) === wanted);
+          const listed = choices.some((choice) => choice.item === entry.item);
+          return titles.some((name) => corroboratesTitle(wanted, name, listed));
+        });
+        const match = titled.length === 1 ? titled[0] : undefined;
         if (!match) {
           if (entries.length === 0) {
             return miss(
@@ -2676,9 +2694,19 @@ export class LegislationService {
               titleMiss.candidates,
             );
           }
+          const numbered = entries.slice(0, MAX_CANDIDATES).map(asCandidate);
+          const paths = new Set(numbered.map((e) => e.item));
+          const candidates = [
+            ...choices.filter((c) => !paths.has(c.item)).slice(0, MAX_CANDIDATES - numbered.length),
+            ...numbered,
+          ];
+          const reason =
+            entries.length === 1
+              ? `the title of the item numbered ${cited} does not match`
+              : `${entries.length} items carry this number (${cited})`;
           return miss(
-            `"${title}" did not resolve as a short title, and ${entries.length} items carry this number (${cited}); pick one and call uklaw_get_document with its item path.`,
-            entries.slice(0, 20).map((e) => ({ item: e.item, id_uri: e.id_uri, title: e.title })),
+            `"${title}" did not resolve as a short title, and ${reason}; pick one and call uklaw_get_document with its item path.`,
+            candidates,
           );
         }
         outcome = this.foundFields(match);

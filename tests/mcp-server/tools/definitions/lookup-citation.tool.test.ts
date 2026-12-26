@@ -1996,20 +1996,37 @@ describe('written citation forms', () => {
       expect(up.paths()).toEqual([title, number]);
     });
 
-    it('keeps the disclosed chapter fallback when the title does not resolve', async () => {
+    it('recovers a transposed pair of letters by chapter, disclosing the fallback', async () => {
+      const title = '/id?title=Human%20Rigths%20Act%201998';
+      const up = createUpstream(
+        routes([title, notFound()], [NUMBER_1998_42, feed('number-ukpga-1998-42.feed')]),
+      );
+      const result = await runToolContract(lookupCitationTool, {
+        citation: 'Human Rigths Act 1998 (c. 42)',
+      });
+      const guidance =
+        '"Human Rigths Act 1998" did not resolve as a short title; the item was found by its chapter number, 1998 c. 42.';
+      expect(result.structuredContent).toMatchObject({ found: true, item: HRA.item, guidance });
+      expect(contentText(result)).toContain(guidance);
+      expect(up.paths()).toEqual([title, NUMBER_1998_42]);
+    });
+
+    it('offers the Greater London Authority Act as a choice for an unrelated title, even on a unique chapter hit', async () => {
       const title = '/id?title=Human%20Rights%20Act%201999';
       const number = '/ukpga/1999/data.feed?number=29';
       const up = createUpstream(
         routes([title, notFound()], [number, feed('number-ukpga-1999-29.feed')]),
       );
-      const result = await lookup('Human Rights Act 1999 (c. 29)');
-      expect(result).toMatchObject({
-        found: true,
-        item: 'ukpga/1999/29',
-        title: 'Greater London Authority Act 1999',
-        guidance:
-          '"Human Rights Act 1999" did not resolve as a short title; the item was found by its chapter number, 1999 c. 29.',
+      const result = await runToolContract(lookupCitationTool, {
+        citation: 'Human Rights Act 1999 (c. 29)',
       });
+      expect(result.structuredContent).toMatchObject({
+        found: false,
+        candidates: [{ item: 'ukpga/1999/29', title: 'Greater London Authority Act 1999' }],
+        guidance: expect.stringContaining('1999 c. 29'),
+      });
+      expect(contentText(result)).toContain('Greater London Authority Act 1999');
+      expect(contentText(result)).toContain('**Found:** false');
       expect(up.paths()).toEqual([title, number]);
     });
   });
@@ -2042,6 +2059,155 @@ describe('written citation forms', () => {
         [NUMBER_UKSI_2018_625, feed('number-uksi-2018-625.feed')],
         [NUMBER_UKSI_2020_565, feed('number-uksi-2020-565.feed')],
       );
+
+    const abbreviated = 'Data Protection Act 2018 (Commencement) Regulations 2018';
+    it.each([
+      [
+        'Rheoliadau Casglu a Rheoli Trethi (Costau Ardoll Ymwelwyr) (Cymru) 2026',
+        'W.S.I. 2026/26',
+        'wsi/2026/26',
+      ],
+      [
+        'Tax Collection & Management (Visitor Levy Costs) (Wales) Regulations 2026',
+        'W.S.I. 2026/26',
+        'wsi/2026/26',
+      ],
+      ['Justice Act (NI) 2016', 'c. 21 (N.I.)', 'nia/2016/21'],
+      ['Justice Act (N.I.) 2016', 'c. 21 (N.I.)', 'nia/2016/21'],
+      [
+        'The Mobile Homes Act 2013 (Commencement Number 2) (England) Order 2020',
+        'S.I. 2020/565',
+        'uksi/2020/565',
+      ],
+      ['HRA 1998', 'c. 42', 'ukpga/1998/42'],
+      ['D.P.A. 2018', 'c. 12', 'ukpga/2018/12'],
+    ])(
+      'checks the published title or its abbreviation for %s after a title miss',
+      async (title, suffix, item) => {
+        const [type, year, number] = item.split('/');
+        const listing = `/${type}/${year}/data.feed?number=${number}`;
+        const up = createUpstream(
+          routes(
+            [titlePath(title), notFound()],
+            [listing, feed(`number-${type}-${year}-${number}.feed`)],
+          ),
+        );
+        const result = await runToolContract(lookupCitationTool, {
+          citation: `${title} (${suffix})`,
+        });
+        expect(result.structuredContent).toMatchObject({
+          found: true,
+          item,
+          guidance: expect.stringContaining(title),
+        });
+        expect(contentText(result)).toContain(`- Item: \`${item}\``);
+        expect(up.paths()).toEqual([titlePath(title), listing]);
+      },
+    );
+
+    const choices = () =>
+      new Response(
+        `<div id="content">
+        <li><a href="/id/uksi/2019/1434">The Data Protection Act 2018 (Commencement No. 3) Regulations 2019</a></li>
+        <li><a href="/id/uksi/2019/1188">The Data Protection Act 2018 (Commencement No. 2) Regulations 2019</a></li>
+        <li><a href="/id/uksi/2018/625">${DPA_COMMENCEMENT_ITEM.title}</a></li>
+      </div>`,
+        { status: 300, headers: { 'content-type': 'text/html' } },
+      );
+
+    it.each(['C. 5', 'c. 5', 'S.I. 2020/565'])(
+      'keeps the title choices on a miss with (%s), without checking a provision',
+      async (suffix) => {
+        const series = suffix.startsWith('S.');
+        const up = createUpstream(
+          routes(
+            [titlePath(abbreviated), choices()],
+            [NUMBER_UKSI_2020_565, feed('number-uksi-2020-565.feed')],
+          ),
+        );
+        const result = await runToolContract(lookupCitationTool, {
+          citation: `${abbreviated} (${suffix}) reg. 2`,
+        });
+        const items = ['uksi/2019/1434', 'uksi/2019/1188', 'uksi/2018/625'];
+        if (series) items.push('uksi/2020/565');
+        expect(result.structuredContent).toMatchObject({
+          found: false,
+          candidates: items.map((item) => ({ item })),
+          guidance: expect.stringContaining('uklaw_get_document'),
+        });
+        expect(result.structuredContent).not.toHaveProperty('provision_found');
+        const text = contentText(result);
+        expect(text).toContain('**Found:** false');
+        expect(text).toContain('uklaw_get_document');
+        for (const item of items) expect(text).toContain(item);
+        if (!series) {
+          expect(result.structuredContent).not.toHaveProperty('parsed.type');
+          expect(result.structuredContent).not.toHaveProperty('parsed.number');
+          expect(text).not.toContain('ukpga');
+        }
+        expect(up.paths()).toEqual([
+          titlePath(abbreviated),
+          ...(series ? [NUMBER_UKSI_2020_565] : []),
+        ]);
+        expect(up.unhandled).toEqual([]);
+      },
+    );
+
+    it.each([
+      ['2020/565', NUMBER_UKSI_2020_565, 'number-uksi-2020-565.feed'],
+      ['2018/625', NUMBER_UKSI_2018_625, 'number-uksi-2018-625.feed'],
+    ])(
+      'reserves room for SI %s once even in a full list of choices',
+      async (number, path, file) => {
+        const title = 'Data Protection 2018';
+        createUpstream(
+          routes([titlePath(title), multipleChoices('id-title-300')], [path, feed(file)]),
+        );
+        const result = await runToolContract(lookupCitationTool, {
+          citation: `${title} (SI ${number})`,
+        });
+        const output = lookupCitationTool.output.parse(result.structuredContent);
+        expect(output.found).toBe(false);
+        expect(output.candidates).toHaveLength(20);
+        expect(output.candidates?.filter((c) => c.item === `uksi/${number}`)).toHaveLength(1);
+        expect(contentText(result)).toContain(`uksi/${number}`);
+      },
+    );
+
+    it('recovers the abbreviated title by its own series number', async () => {
+      const up = createUpstream(
+        routes(
+          [titlePath(abbreviated), choices()],
+          [NUMBER_UKSI_2018_625, feed('number-uksi-2018-625.feed')],
+        ),
+      );
+      const result = await lookup(`${abbreviated} (SI 2018/625)`);
+      expect(result).toMatchObject({
+        found: true,
+        item: 'uksi/2018/625',
+        guidance: expect.stringContaining('found by'),
+      });
+      expect(up.paths()).toEqual([titlePath(abbreviated), NUMBER_UKSI_2018_625]);
+    });
+
+    it.each([
+      DPA_COMMENCEMENT.replace('No. 1', 'No. 2'),
+      DPA_COMMENCEMENT.replace('2018', '2017'),
+      DPA_COMMENCEMENT.replace('Saving', 'Housing'),
+      'Regulations 2018',
+      'Data Protection Act 2018',
+    ])('does not verify %s by a series number alone', async (title) => {
+      createUpstream(
+        routes(
+          [titlePath(title), notFound()],
+          [NUMBER_UKSI_2018_625, feed('number-uksi-2018-625.feed')],
+        ),
+      );
+      expect(await lookup(`${title} (SI 2018/625)`)).toMatchObject({
+        found: false,
+        candidates: [DPA_COMMENCEMENT_ITEM],
+      });
+    });
 
     it('resolves a title followed by its S.I. number in two requests, echoing the number, on both surfaces', async () => {
       const up = createUpstream(commencementRoutes());

@@ -385,6 +385,21 @@ export function typeByCode(code: string): LegislationType | undefined {
   return TYPES_BY_CODE.get(code);
 }
 
+/** Changes-feed segments refused across all statuses. An affecting item matched locally sends no segment. */
+const NO_AFFECTING = ['uksro', 'eut'];
+const NO_AFFECTED = ['ukci', 'ukmo', ...NO_AFFECTING];
+
+/** Whether the publisher accepts this type on the given side, independent of year. */
+export function supportsChangesFeed(type: string, side: 'affected' | 'affecting'): boolean {
+  return (
+    typeByCode(type)?.category !== 'draft' &&
+    !(side === 'affected' ? NO_AFFECTED : NO_AFFECTING).includes(type)
+  );
+}
+
+/** Coverage applies equally to item and counterpart, including partial paths. */
+export const CHANGES_COVERAGE = `Changes feeds exclude drafts and reject ${NO_AFFECTED.join(', ')} as affected filters and ${NO_AFFECTING.join(', ')} as affecting filters.`;
+
 /** Human label for a type code, falling back to the code itself. */
 export function typeLabel(code: string): string {
   return TYPES_BY_CODE.get(code)?.label ?? code;
@@ -866,7 +881,7 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       key: 'short title',
       label: 'Short title',
       description:
-        "Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). The item's own number written in brackets after the title — a UK Act chapter, Human Rights Act 1998 (c. 42) or (c. 34, SIF 28:1); a Local Act's lower-case roman chapter, London Local Authorities Act 2007 (c. ii); a Northern Ireland Act's chapter marked (N.I.), Charities Act (Northern Ireland) 2008 (c. 12) (N.I.) or (c. 12 (N.I.)); or a series number, (S.I. 2018/625), (S.I. 2017/1098 (W. 278)), (S.S.I. 2026/355), (S.R. 1997 No. 195), (W.S.I. 2026/26), (asp 8), (2014 asp 8), (anaw 2), (asc 3), (nawm 1) — is left out of the title lookup, and resolves the item by that number when the title does not; a number naming a different item than the title leaves the citation unresolved, with both items as candidates. A year-less Act number takes the title's year; a title closing on no year of its own takes the year of a number that carries one, Children and Young People (Scotland) Act (2014 asp 8) being looked up as Children and Young People (Scotland) Act 2014. A Local Act's chapter is read as its arabic ukla number, and a Northern Ireland Act's in the series of the title's year (nia from 2000, apni 1921–1972): as a chapter after a title with no year, and left in the title when the year is in neither series. An instrument's (C. 24) is its commencement number and is not compared. A title written without its year (Human Rights Act) resolves to the one item of primary legislation with that title and a year; followed by its number (Criminal Justice Act (c. 44)), to the one carrying that number. When several or none do, the candidates list items with that title and a year first, then other primary legislation.",
+        "Anything else is resolved as a short title, with its year if present (Data Protection Act 2018). The item's own number written in brackets after the title — a UK Act chapter, Human Rights Act 1998 (c. 42) or (c. 34, SIF 28:1); a Local Act's lower-case roman chapter, London Local Authorities Act 2007 (c. ii); a Northern Ireland Act's chapter marked (N.I.), Charities Act (Northern Ireland) 2008 (c. 12) (N.I.) or (c. 12 (N.I.)); or a series number, (S.I. 2018/625), (S.I. 2017/1098 (W. 278)), (S.S.I. 2026/355), (S.R. 1997 No. 195), (W.S.I. 2026/26), (asp 8), (2014 asp 8), (anaw 2), (asc 3), (nawm 1) — is left out of the title lookup. The number can recover a misspelt or abbreviated title. If the numbered item has a different title, the citation stays unresolved and the candidates include that item alongside the title matches. A year-less Act number takes the title's year; a title closing on no year of its own takes the year of a number that carries one, Children and Young People (Scotland) Act (2014 asp 8) being looked up as Children and Young People (Scotland) Act 2014. A Local Act's chapter is read as its arabic ukla number, and a Northern Ireland Act's in the series of the title's year (nia from 2000, apni 1921–1972): as a chapter after a title with no year, and left in the title when the year is in neither series. An instrument's (C. 24) is a commencement number. It supplies no Act chapter or item number. A title written without its year (Human Rights Act) resolves to the one item of primary legislation with that title and a year; followed by its number (Criminal Justice Act (c. 44)), to the one carrying that number. When several or none do, the candidates list items with that title and a year first, then other primary legislation.",
     },
   ],
   publication_log: [
@@ -879,7 +894,7 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
       key: 'changes',
       label: 'Content type: changes',
       description:
-        'Effects recorded against (affected) or by (affecting) an item; use direction to filter. The event carries no effect detail: uklaw_get_amendments has it.',
+        'Effects recorded against (affected) or by (affecting) an item. Use direction to filter. The event carries no effect detail. For supported filters (see coverage), use uklaw_get_amendments.',
     },
     { key: 'draft', label: 'Content type: draft', description: 'Draft legislation.' },
     {
@@ -938,8 +953,7 @@ const REFERENCE: Record<ReferenceTopic, ReferenceEntry[]> = {
     {
       key: 'effects',
       label: 'Effects',
-      description:
-        'Recorded normally only from amending legislation of 1994 onwards; an effect not yet recorded is invisible.',
+      description: `Recorded normally only from amending legislation of 1994 onwards. An effect not yet recorded is invisible. ${CHANGES_COVERAGE} With both sides given, an affecting path dated before 2002 is matched locally over the affected feed. Where there is no affected feed, uklaw_get_document reports only effects attached to the document.`,
     },
     {
       key: 'pdf_only',

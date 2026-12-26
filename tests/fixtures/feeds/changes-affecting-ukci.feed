@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:leg="http://www.legislation.gov.uk/namespaces/legislation" xmlns:ukm="http://www.legislation.gov.uk/namespaces/metadata" xmlns:openSearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:parameters="http://a9.com/-/spec/opensearch/extensions/parameters/1.0/">
+			<id>http://www.legislation.gov.uk/changes/affecting/ukci/data.feed?results-count=1&amp;sort=modified</id>
+			<link rel="self" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/affecting/ukci/data.feed?results-count=1&amp;sort=modified"/>
+			<link rel="alternate" type="text/csv" href="http://www.legislation.gov.uk/changes/affecting/ukci/data.csv?results-count=1&amp;sort=modified"/>
+			<updated>2026-12-26T14:26:21.377084Z</updated>
+			<title>Changes to Legislation</title>
+			<openSearch:itemsPerPage>1</openSearch:itemsPerPage>
+			<openSearch:startIndex>1</openSearch:startIndex>
+			<openSearch:Query role="request" ukm:affecting-type="ukci"> </openSearch:Query>
+		<leg:page>1</leg:page><leg:morePages>1199</leg:morePages><leg:totalPages>1200</leg:totalPages><openSearch:totalResults>1200</openSearch:totalResults><link rel="first" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/affecting/ukci/data.feed?results-count=1&amp;sort=modified"/><link rel="next" type="application/atom+xml" href="http://www.legislation.gov.uk/changes/affecting/ukci/data.feed?results-count=1&amp;sort=modified&amp;page=2"/><entry>
+							<id>http://www.legislation.gov.uk/changes/affected/ukpga/1965/56/affecting/ukci/2006/2/fixture-ukci-2006-2-commencement/modified/2026-12-14T13:19:28Z</id>
+							<content type="text/xml">
+								<ukm:Effect AffectedProvisions="specified amended provision(s)" Modified="2026-12-14T13:19:28Z" Type="Commencement Order" AffectedNumber="56" URI="http://www.legislation.gov.uk/id/effect/fixture-ukci-2006-2-commencement" Notes="commencement order for 2006 gsm 1" AffectingProvisions="Instrument made by Archbishops" AffectingYear="2006" AffectingClass="UnitedKingdomChurchInstrument" Row="1337" AffectedYear="1965" EffectId="fixture-ukci-2006-2-commencement" Applied="true" RequiresApplied="true" AffectedURI="http://www.legislation.gov.uk/id/ukpga/1965/56" AppliedModified="2017-08-25T15:39:55.87979+01:00" AffectedClass="UnitedKingdomPublicGeneralAct" AffectingURI="http://www.legislation.gov.uk/id/ukci/2006/2" AffectingNumber="2" AffectedExtent="E+W" AffectedEffectsExtent="E+W"><ukm:AffectedTitle>Compulsory Purchase Act 1965</ukm:AffectedTitle><ukm:AffectedProvisions>specified amended provision(s)</ukm:AffectedProvisions><ukm:AffectingTitle>Church of England (Miscellaneous Provisions) Measure 2006 (Appointed Day Instrument 2006)</ukm:AffectingTitle><ukm:AffectingProvisions>Instrument made by Archbishops</ukm:AffectingProvisions><ukm:Commenced>commencement order for <ukm:Citation Class="UnitedKingdomChurchMeasure" URI="http://www.legislation.gov.uk/id/ukcm/2006/1" Year="2006" Number="1" Title="Church of England (Miscellaneous Provisions) Measure 2006">2006 gsm 1</ukm:Citation></ukm:Commenced><ukm:InForceDates><ukm:InForce Applied="true" Prospective="true" Qualification=""/></ukm:InForceDates></ukm:Effect>
+							</content>
+							<title>Church of England (Miscellaneous Provisions) Measure 2006 (Appointed Day Instrument 2006) effect on Compulsory Purchase Act 1965</title>
+							<updated>2026-12-14T13:19:28Z</updated>
+							<author><name>editorial.legislation.gov.uk</name></author>
+						</entry>
+		</feed>

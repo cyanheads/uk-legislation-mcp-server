@@ -34,6 +34,15 @@ describe('uklaw_list_reference', () => {
     },
   );
 
+  it('distinguishes affected and affecting filters from local matching on both surfaces', async () => {
+    const result = await runToolContract(listReferenceTool, { topic: 'coverage' });
+    for (const surface of [JSON.stringify(result.structuredContent), contentText(result)]) {
+      expect(surface).toContain('ukci, ukmo, uksro, eut as affected filters');
+      expect(surface).toContain('uksro, eut as affecting filters');
+      expect(surface).toContain('before 2002 is matched locally');
+    }
+  });
+
   it('renders type details as name: value pairs', async () => {
     const text = contentText(await runToolContract(listReferenceTool, { topic: 'types' }));
     expect(text).toMatch(

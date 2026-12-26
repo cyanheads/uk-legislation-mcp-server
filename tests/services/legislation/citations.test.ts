@@ -9,6 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  corroboratesTitle,
   extractTitleCandidates,
   normalizeTitle,
   type ParsedCitation,
@@ -79,6 +80,37 @@ const collapse = (input: string) => input.trim().replace(/\s+/g, ' ');
 /** The whole input read as a title. */
 const wholeTitle = (parsed: ParsedCitation, input: string) =>
   expect(parsed).toEqual({ kind: 'title', title: collapse(input) });
+
+describe('a title corroborating a unique numbered entry', () => {
+  it.each([
+    ['Humn Act 1998', 'Human Act 1998', true],
+    ['Hman Rights Act 1998', 'Human Rights Act 1998', true],
+    ['Dtaa Protection Act 2018', 'Data Protection Act 2018', true],
+    ['Dta Protection Act 2018', 'Data Protection Act 2018', true],
+    ['Data Protectio Act 2018', 'Data Protection Act 2018', true],
+    ['Data Protectionn Act 2018', 'Data Protection Act 2018', true],
+    ['Public Oder Act 1986', 'Public Order Act 1986', true],
+    ['Road Act 1986', 'Roam Act 1986', false],
+    ['Gas Act 1986', 'Gap Act 1986', false],
+    ['Human Lights Act 1998', 'Human Rights Act 1998', false],
+    ['Crime (Scotland) Act 1998', 'Crime (England) Act 1998', false],
+    ['Crime (Ireland) Act 1998', 'Crime (Iceland) Act 1998', false],
+    ['Crime (Wales) Act 1998', 'Crime (Sales) Act 1998', false],
+    ['Finance (No. 2) Act 1986', 'Finance (No. 3) Act 1986', false],
+    ['Data Protecton Act 2018', 'Data Protection Act 2018 (repealed)', true],
+    ['Human Rigths Act 1999', 'Human Rights Act 1998', false],
+    ['HRA 1998', 'Human Rights Act 1999', false],
+    ['HRA 1998', 'Data Protection Act 1998', false],
+    ['HRA 1998', 'Human Rights (No. 2) Act 1998', false],
+    ['Justice Act (NI) 2016', 'Justice Act (Scotland) 2016', false],
+    ['Justice Act (N. I.) 2016', 'Justice Act (Northern Ireland) 2016', true],
+    ['Health & Safety (NI) Order 2000', 'Health and Safety (Northern Ireland) Order 2000', true],
+    ['Order (Number 5) 2000', 'Order (No. 6) 2000', false],
+    ['Order (No.5) 2000', 'Order (Number 5) 2000', true],
+  ] as const)('checks %s against %s', (title, listed, matches) => {
+    expect(corroboratesTitle(normalizeTitle(title), listed, false)).toBe(matches);
+  });
+});
 
 describe('parseCitation — numbered forms', () => {
   it.each([
@@ -389,10 +421,10 @@ describe('parseCitation — written forms', () => {
       { kind: 'chapter', number: '36' },
     ],
     [
-      'The Mobile Homes Act 2013 (Commencement No. 2) (England) Order 2020 (C. 24)',
-      'The Mobile Homes Act 2013 (Commencement No. 2) (England) Order 2020',
-      2020,
-      { kind: 'chapter', number: '24' },
+      'Public Order Act 1986 (C. 64)',
+      'Public Order Act 1986',
+      1986,
+      { kind: 'chapter', number: '64' },
     ],
     // A Local Act's chapter, a lower-case roman numeral, read as the arabic number of its path.
     [
@@ -474,6 +506,28 @@ describe('parseCitation — written forms', () => {
     ],
   ])('reads the number written after the title %j', (citation, title, year, suffix) => {
     expect(parseCitation(citation)).toEqual({ kind: 'title', title, year, suffix });
+  });
+
+  it.each([
+    ['The Mobile Homes Act 2013 (Commencement No. 2) (England) Order 2020', 'C. 24', 2020],
+    [
+      'The Pharmacy (Responsible Pharmacists, Superintendent Pharmacists etc.) Order 2022 (Commencement) Order of Council 2022',
+      'c. 5',
+      2022,
+    ],
+    ['Data Protection Act 2018 (Commencement) Regulations 2018', 'C5', 2018],
+    ['Data Protection Act 2018 (Commencement)', 'c. 5', 2018],
+    ['Bankruptcy Rules (Northern Ireland) 1991', 'C. 7', 1991],
+    ['Health Act (Commencement) Order (Amendment) 2018', 'C. 7', 2018],
+    ['Health Regulations (Health Act 2006) 2018', 'C. 7', 2018],
+    ['Health Act 2018 ((Commencement Regulations 2018', 'C. 7', 2018],
+  ])('strips a commencement number from %s without inventing a chapter', (title, number, year) => {
+    expect(parseCitation(`${title} (${number}) reg. 3`)).toEqual({
+      kind: 'title',
+      title,
+      year,
+      provision: 'regulation/3',
+    });
   });
 
   it('keeps the provision of a title followed by its series number', () => {

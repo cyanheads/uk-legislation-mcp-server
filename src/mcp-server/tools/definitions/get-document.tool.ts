@@ -20,6 +20,7 @@ import {
   parseItemInput,
   splitProvisionExtent,
 } from '@/services/legislation/provision-path.js';
+import { CHANGES_COVERAGE, supportsChangesFeed } from '@/services/legislation/reference-data.js';
 import { attributionLines, blockquote, inline, renderEffect, uri } from './_markdown.js';
 import {
   AttributionSchema,
@@ -37,8 +38,7 @@ const MAX_OUTLINE_INDENT = 6;
 
 export const getDocumentTool = tool('uklaw_get_document', {
   title: 'Read UK legislation text',
-  description:
-    'Read one item or one provision of UK legislation from legislation.gov.uk — as it stands now (revised), as enacted/made, or as it stood on a date — in Markdown, with its editorial status, annotations (the applied amendment history), the unapplied effects touching it, the versions available, the item’s made, laid and coming-into-force dates, links to its explanatory notes or memorandum and other associated documents, and attribution. Provision-level reads are the main path; an item-level read returns the whole text only for small items and otherwise an outline of provision paths to read next. A provision too large to return whole comes back as an outline of its child provisions, or, with none to list, in chunks; text_offset reads any provision’s whole text in chunks. With match_text (item level), returns the provisions whose text matches. Revised text is an editorial consolidation that can lag: read editorial.caveat and unapplied_effects before relying on it, and use uklaw_get_amendments for every recorded effect on an item, applied or not.',
+  description: `Read one item or one provision of UK legislation from legislation.gov.uk — as it stands now (revised), as enacted/made, or as it stood on a date — in Markdown, with its editorial status, annotations where available, the unapplied effects touching it, the versions available, the item’s made, laid and coming-into-force dates, links to its explanatory notes or memorandum and other associated documents, and attribution. Provision-level reads are the main path; an item-level read returns the whole text only for small items and otherwise an outline of provision paths to read next. A provision too large to return whole comes back as an outline of its child provisions, or, with none to list, in chunks; text_offset reads any provision’s whole text in chunks. With match_text (item level), returns the provisions whose text matches. Revised text is an editorial consolidation that can lag: read editorial.caveat and unapplied_effects before relying on it, and use uklaw_get_amendments for supported feeds. ${CHANGES_COVERAGE} Without an affected feed, only attached effects are counted.`,
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
   auth: ['tool:uklaw_get_document:read'],
   input: z.object({
@@ -244,7 +244,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
         outstanding_effects: z
           .number()
           .describe(
-            'Effects requiring a text change not yet applied: at provision level those touching the provision, an element enclosing it (Part, Chapter, cross-heading) or a provision inside it; at item level every such effect on the item. The full count, beyond the 20 unapplied_effects lists and the effects inside an outlined provision, which it does not list. A lower bound when caveat or a notice says effects were not checked: the item’s unapplied changes feed could not be read, or only its first 500 effects were.',
+            'Effects requiring a text change not yet applied: at provision level those touching the provision, an element enclosing it (Part, Chapter, cross-heading) or a provision inside it; at item level every such effect on the item. The full count, beyond the 20 unapplied_effects lists and the effects inside an outlined provision, which it does not list. A lower bound when caveat or a notice says effects were not checked: the item has no affected feed, its feed could not be read, or only its first 500 effects were.',
           ),
         caveat: z.string().describe('How far to rely on this text, given its status.'),
       })
@@ -291,7 +291,7 @@ export const getDocumentTool = tool('uklaw_get_document', {
       .array(EffectRecordSchema)
       .optional()
       .describe(
-        'Recorded effects not yet applied to the revised text that touch this provision — whole-item effects, those on an element enclosing it (Part, Chapter, cross-heading), and when kind is full those on a provision inside it — or at item level the item’s, with those its unapplied changes feed adds when the item’s document carries none outstanding: the first 20, outstanding first, with a notice when more exist; empty when none was found, and caveat or a notice says what was not checked. An outlined provision does not list the effects inside it; a notice counts them. Absent on an item-level outline, where a notice gives the item’s count. uklaw_get_amendments with the item (for a pre-1963 Act, its calendar-year path, as the notices name it) and status "unapplied", without provision, lists them all.',
+        'Recorded effects not yet applied to the revised text that touch this provision — whole-item effects, those on an element enclosing it (Part, Chapter, cross-heading), and when kind is full those on a provision inside it — or at item level the item’s, with those its unapplied changes feed adds when the item’s document carries none outstanding: the first 20, outstanding first, with a notice when more exist; empty when none was found, and caveat or a notice says what was not checked. An outlined provision does not list the effects inside it; a notice counts them. Absent on an item-level outline, where a notice gives the item’s count. Where the affected feed exists, uklaw_get_amendments with the item (for a pre-1963 Act, its calendar-year path, as the notices name it) and status "unapplied", without provision, lists the feed’s effects.',
       ),
     outline: z
       .array(
@@ -721,7 +721,9 @@ export const getDocumentTool = tool('uklaw_get_document', {
       lines.push(
         '',
         '### Unapplied effects',
-        `Not listed on an item outline; call uklaw_get_amendments with ${unappliedArgs(item.path, item.year, 'item', { code: (p) => `\`${uri(p)}\`` })} for them.`,
+        supportsChangesFeed(item.type, 'affected')
+          ? `Not listed on an item outline; call uklaw_get_amendments with ${unappliedArgs(item.path, item.year, 'item', { code: (p) => `\`${uri(p)}\`` })} for them.`
+          : 'Not listed on an item outline.',
       );
     }
     const docs = result.associated_documents;

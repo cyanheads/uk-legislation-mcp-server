@@ -1,6 +1,6 @@
 # uk-legislation-mcp-server - Directory Structure
 
-Generated on: 2026-12-10 07:50:48
+Generated on: 2026-12-26 14:50:08
 
 ```text
 uk-legislation-mcp-server/
@@ -199,6 +199,7 @@ uk-legislation-mcp-server/
 │   │   │   ├── eur-2016-679-article-28.xml
 │   │   │   ├── eur-2016-679-introduction.xml
 │   │   │   ├── ssi-2026-1-contents-made.xml
+│   │   │   ├── ukci-2016-1-section-1.xml
 │   │   │   ├── ukdsi-2026-9780348288018-contents.xml
 │   │   │   ├── ukla-Eliz2-4-5-1-contents-enacted.xml
 │   │   │   ├── ukpga-1972-68-contents-1991-02-01.xml
@@ -247,6 +248,7 @@ uk-legislation-mcp-server/
 │   │   │   ├── uksi-2019-419-regulation-5-2019-03-01.xml
 │   │   │   ├── uksi-2026-1156-contents-made.xml
 │   │   │   ├── uksi-2026-82-regulation-3-b-made.xml
+│   │   │   ├── uksro-1947-2662-contents-made.xml
 │   │   │   ├── wsi-2002-808-contents.xml
 │   │   │   ├── wsi-2024-1337-article-1-made.xml
 │   │   │   ├── wsi-2024-1337-contents-made.xml
@@ -262,6 +264,7 @@ uk-legislation-mcp-server/
 │   │   │   ├── changes-affected-ukpga-2018-12-affecting-ukpga-2025-18.feed
 │   │   │   ├── changes-affected-ukpga-2018-12.feed
 │   │   │   ├── changes-affected-uksi-2020-1609.feed
+│   │   │   ├── changes-affecting-ukci.feed
 │   │   │   ├── changes-affecting-uksi-2026.feed
 │   │   │   ├── changes-empty.feed
 │   │   │   ├── changes-unapplied-affected-ukpga-1925-20.feed
@@ -354,6 +357,7 @@ uk-legislation-mcp-server/
 │   │   └── tools.fuzz.test.ts
 │   ├── helpers/
 │   │   ├── scan-work.ts
+│   │   ├── thread-cpu.test.ts
 │   │   ├── thread-cpu.ts
 │   │   └── upstream.ts
 │   ├── mcp-server/
@@ -417,6 +421,7 @@ uk-legislation-mcp-server/
 ├── server.json
 ├── tsconfig.build.json
 ├── tsconfig.json
+├── tsconfig.scripts.json
 └── vitest.config.ts
 ```
 

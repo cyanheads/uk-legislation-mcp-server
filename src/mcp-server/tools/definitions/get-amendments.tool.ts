@@ -18,7 +18,12 @@ import {
   parseItemInput,
   splitProvisionExtent,
 } from '@/services/legislation/provision-path.js';
-import { codesIn, EU_TYPE_CODES } from '@/services/legislation/reference-data.js';
+import {
+  CHANGES_COVERAGE,
+  codesIn,
+  EU_TYPE_CODES,
+  supportsChangesFeed,
+} from '@/services/legislation/reference-data.js';
 import type { ItemPath } from '@/services/legislation/types.js';
 import { attributionLines, renderEffect } from './_markdown.js';
 import {
@@ -159,8 +164,7 @@ function regnalRefusal(
 
 export const getAmendmentsTool = tool('uklaw_get_amendments', {
   title: 'List amendments to or by legislation',
-  description:
-    "List the effects — amendments, repeals, revocations, commencements, modifications — recorded against an item (direction affected) or made by an item (direction affecting), from legislation.gov.uk's changes feeds. Filter by the other item (counterpart), by applied status (unapplied = the outstanding work on the revised text), and by provision. item may be partial (ukpga/2018 = all effects on 2018 Acts). Each effect names both sides with provision links, in-force dates, and why it is not applied. For the applied history of one provision in prose, read its annotations with uklaw_get_document.",
+  description: `List effects (amendments, repeals, revocations, commencements, modifications) recorded against an item (affected) or made by it (affecting). Filter by the other item (counterpart), applied status (unapplied = work not yet applied to the revised text) and provision. item may be partial (ukpga/2018 = effects on 2018 Acts). ${CHANGES_COVERAGE} With both sides given, an affecting path dated before 2002 is matched locally over the affected feed. Each effect names both sides with provision links, in-force dates and reasons where recorded. For a provision's applied history, see its annotations where available in uklaw_get_document.`,
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
   auth: ['tool:uklaw_get_amendments:read'],
   input: z.object({
@@ -268,6 +272,15 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       when: `item or counterpart is draft legislation (${DRAFT_TYPES.join(', ')}), which the changes feeds do not index.`,
       recovery:
         "Once made, an instrument is published under its own path with a calendar year and number: find it by title with uklaw_search_legislation (types secondary) and pass that path as item. uklaw_get_document reads a draft's own text.",
+    },
+    {
+      reason: 'unsupported_feed',
+      code: JsonRpcErrorCode.ValidationError,
+      severity: 'notice',
+      retryable: false,
+      when: `item or counterpart requires an unavailable feed filter. ${CHANGES_COVERAGE}`,
+      recovery:
+        'Use uklaw_list_reference topic coverage to check available filters and uklaw_get_document for effects attached to a specific document.',
     },
     {
       reason: 'invalid_provision',
@@ -401,6 +414,44 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         },
       );
     }
+    // Only the affected segment goes upstream when matching an older amending item locally.
+    const affected = input.direction === 'affected' ? parsed.item : counterpart?.item;
+    const affecting = input.direction === 'affected' ? counterpart?.item : parsed.item;
+    const refused = affecting !== undefined && refusedAsAffecting(affecting.path);
+    if (affected && !supportsChangesFeed(affected.type, 'affected')) {
+      const field = input.direction === 'affected' ? 'item' : 'counterpart';
+      const hint =
+        affected.type === 'eut'
+          ? 'Find the treaty in https://www.legislation.gov.uk/eut/data.feed and follow its document link to check the text directly.'
+          : affected.full
+            ? `Read ${affected.path} with uklaw_get_document for effects attached to the document. These may be incomplete.`
+            : `Use uklaw_search_legislation with types ["${affected.type}"]${affected.year ? ` and year ${affected.year}` : ''}, then pass a full item path to uklaw_get_document for any attached effects.`;
+      throw ctx.fail(
+        'unsupported_feed',
+        `legislation.gov.uk does not accept ${field} "${affected.path}" as an affected filter for any status.`,
+        { recovery: { hint } },
+      );
+    }
+    if (
+      affecting &&
+      !(refused && counterpart) &&
+      !supportsChangesFeed(affecting.type, 'affecting')
+    ) {
+      const field = input.direction === 'affecting' ? 'item' : 'counterpart';
+      const target = affected ? `item ${affected.path}` : 'a supported amended item';
+      const match = affecting.full ? `is ${affecting.path}` : `starts with ${affecting.path}/`;
+      throw ctx.fail(
+        'unsupported_feed',
+        `legislation.gov.uk does not accept ${field} "${affecting.path}" as an affecting filter for any status.`,
+        {
+          recovery: {
+            hint: refused
+              ? `Pass a supported amended item as counterpart to match ${affecting.path} locally over its feed.`
+              : `Call uklaw_get_amendments with ${target}, direction affected and no counterpart. Keep effects whose affecting.item ${match}.`,
+          },
+        },
+      );
+    }
     if (provision && !parsed.item.full) {
       throw ctx.fail(
         'provision_needs_full_item',
@@ -419,8 +470,6 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       );
     }
     // legislation.gov.uk 404s every changes feed whose affecting segment is dated 2001 or earlier (Design Decision 90).
-    const affecting = input.direction === 'affected' ? counterpart?.item : parsed.item;
-    const refused = affecting !== undefined && refusedAsAffecting(affecting.path);
     if (refused && !counterpart) {
       const path = parsed.item.path;
       throw ctx.fail(
@@ -482,6 +531,11 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
     );
 
     const nextCursor = outcome.next ? encodeCursor(queryKey, outcome.next) : undefined;
+    // A document's annotations describe changes to it, not changes it makes to other items.
+    const provisionRoute =
+      input.direction === 'affected'
+        ? HEADING_ROUTE
+        : 'Call again without provision to see effects made by the item, including those that name no amending provision.';
     /** A branch's notice: the clamp sentence first, then the local-match note, then any stale-copy disclosure. */
     const say = (text: string) =>
       withClamp(served, [text, local].filter(Boolean).join(' '), outcome.staleNotice);
@@ -490,7 +544,7 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
         say(
           outcome.hasMore
             ? `No further matches in the ${outcome.scan.effects_scanned} effects scanned this call; call again with cursor set to next_cursor to scan further.`
-            : `No further matches: this call scanned the last ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects, so the scan is complete.${provision ? ` If earlier pages returned no match either, no effect references this provision by URI. ${HEADING_ROUTE}` : ''}`,
+            : `No further matches: this call scanned the last ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects, so the scan is complete.${provision ? ` If earlier pages returned no match either, no effect references this provision by URI. ${provisionRoute}` : ''}`,
         ),
       );
     } else if (outcome.effects.length === 0) {
@@ -506,10 +560,10 @@ export const getAmendmentsTool = tool('uklaw_get_amendments', {
       if (input.status !== 'all') fragments.push('Retry with status "all".');
       if (outcome.scan && outcome.hasMore) {
         fragments.push(
-          `Only the first ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects were scanned; call again with cursor to continue${provision ? ", or read the provision's applied history in the annotations of uklaw_get_document" : ''}.`,
+          `Only the first ${outcome.scan.effects_scanned} of ${outcome.scan.total_effects} effects were scanned; call again with cursor to continue${provision && input.direction === 'affected' ? ", or read the provision's applied history in the annotations of uklaw_get_document" : ''}.`,
         );
       } else if (outcome.scan && provision) {
-        fragments.push(`No effect references this provision by URI. ${HEADING_ROUTE}`);
+        fragments.push(`No effect references this provision by URI. ${provisionRoute}`);
       }
       ctx.enrich.notice(say(fragments.join(' ')));
     } else if (outcome.capped) {
