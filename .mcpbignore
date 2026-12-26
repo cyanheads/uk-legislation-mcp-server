@@ -18,6 +18,7 @@
 /node_modules/.vitest-cache/
 /logs/
 /.cache/
+/.tsbuildinfo*
 /.github/
 /.vscode/
 /.claude-plugin/
@@ -36,6 +37,5 @@
 /biome.json
 /tsconfig*.json
 /vitest.config.ts
-# Repo-local paths of this server: git metadata and the TypeScript build cache.
+# Repo-local Git metadata
 /.gitignore
-/.tsbuildinfo
